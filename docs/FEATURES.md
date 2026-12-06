@@ -68,6 +68,10 @@ flowchart TD
   (`$lib/chesscom.ts`, `$lib/games.ts`). Past months are cached in IndexedDB.
 - Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
   signed in or not.
+- Time control picker (rapid, blitz, bullet, daily, all) under the header: every tab (openings,
+  blunder search, cards, reviews, daily session) looks at just those games. Defaults to the one
+  they play most; the pick is remembered per player on this device (`$lib/timeControl.ts`,
+  `player.timeControl`).
 
 ## Blunder flashcards
 

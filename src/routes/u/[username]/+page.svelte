@@ -81,7 +81,7 @@
 					<SegmentedControl.Item value={c}>
 						<SegmentedControl.ItemText>
 							As {c === 'white' ? 'White' : 'Black'}
-							<span class="text-xs opacity-70"
+							<span class="hidden text-xs opacity-70 sm:inline"
 								>· {plural(ofColor(c).length, 'opening')} · {plural(gamesAs(c), 'game')}</span
 							>
 						</SegmentedControl.ItemText>

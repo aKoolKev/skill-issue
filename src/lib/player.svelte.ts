@@ -14,7 +14,14 @@ import { classifyAll, families, loadBook, type Book } from './openings';
 import { Engine } from './engine';
 import { engineCount, findBlunders, type Card } from './analysis';
 import { grade, type Progress } from './review';
-import { load, remove, save } from './storage';
+import { load, readLocal, remove, save, writeLocal } from './storage';
+import {
+	countByTimeControl,
+	inTimeControl,
+	isTimeControl,
+	mostPlayed,
+	type TimeControl
+} from './timeControl';
 import { extendStreak, lineKey, type Streak } from './daily';
 
 /** How far back to look, and the most games to keep */
@@ -56,7 +63,20 @@ class Player {
 	username = $state('');
 	profile = $state<Profile | null>(null);
 	ratings = $state<Ratings>({});
-	games = $state.raw<Game[]>([]);
+	/** Every game loaded, whatever the time control */
+	allGames = $state.raw<Game[]>([]);
+	/** The time control picked on this device, or null for the one they play most */
+	picked = $state<TimeControl | null>(null);
+	/** Games per time control, for the picker */
+	timeControlCounts = $derived(countByTimeControl(this.allGames));
+	/** What every page shows: the pick, unless they have no games of it (then the most played) */
+	timeControl = $derived<TimeControl>(
+		this.picked === 'all' || (this.picked && this.timeControlCounts[this.picked])
+			? this.picked
+			: mostPlayed(this.allGames)
+	);
+	/** The games of the picked time control: what every page shows */
+	games = $derived(inTimeControl(this.allGames, this.timeControl));
 	status = $state<'idle' | 'loading' | 'ready' | 'missing' | 'error'>('idle');
 	loadingLabel = $state('');
 	error = $state('');
@@ -66,7 +86,10 @@ class Player {
 	classified = $derived(this.book ? classifyAll(this.book, this.games) : []);
 	openings = $derived(families(this.classified));
 
-	cards = $state.raw<Card[]>([]);
+	/** Every blunder card found, whatever the time control */
+	allCards = $state.raw<Card[]>([]);
+	/** The cards of the picked time control: lists, reviews and the daily session */
+	cards = $derived(inTimeControl(this.allCards, this.timeControl));
 	analyzed = $state.raw<Record<string, number>>({});
 	progress = $state.raw<Progress>({});
 	/** Practice progress for opening lines, keyed by lineKey(color, id) */
@@ -85,8 +108,10 @@ class Player {
 		this.username = key;
 		this.profile = null;
 		this.ratings = {};
-		this.games = [];
-		this.cards = [];
+		this.allGames = [];
+		this.allCards = [];
+		const saved = readLocal<unknown>(`time-control:${key}`, null);
+		this.picked = isTimeControl(saved) ? saved : null;
 		this.analyzed = {};
 		this.progress = {};
 		this.linesProgress = {};
@@ -110,7 +135,7 @@ class Player {
 				getRatings(key).catch(() => ({}))
 			]);
 			if (!stillCurrent()) return;
-			this.cards = blunders?.cards ?? [];
+			this.allCards = blunders?.cards ?? [];
 			this.analyzed = blunders?.analyzed ?? {};
 			this.progress = progress ?? {};
 			this.linesProgress = linesProgress ?? {};
@@ -124,7 +149,7 @@ class Player {
 				if (!stillCurrent()) return;
 				this.loadingLabel = `Loading ${monthLabel(url)}…`;
 				games.push(...(await this.month(url, key)));
-				this.games = [...games].sort(byNewest).slice(0, MAX_GAMES);
+				this.allGames = [...games].sort(byNewest).slice(0, MAX_GAMES);
 				if (games.length >= MAX_GAMES) break;
 			}
 			if (!stillCurrent()) return;
@@ -175,11 +200,13 @@ class Player {
 				const game = queue[next++];
 				const found = await findBlunders(engine, game, abort.signal);
 				if (!found || this.username !== key) return;
-				this.cards = [...this.cards, ...found].sort((a, b) => byNewest(a, b) || a.ply - b.ply);
+				this.allCards = [...this.allCards, ...found].sort(
+					(a, b) => byNewest(a, b) || a.ply - b.ply
+				);
 				this.analyzed = { ...this.analyzed, [game.id]: found.length };
 				if (this.job) this.job = { ...this.job, done: this.job.done + 1 };
 				await save(`blunders:${key}`, {
-					cards: this.cards,
+					cards: this.allCards,
 					analyzed: this.analyzed
 				} satisfies SavedBlunders);
 			}
@@ -194,6 +221,12 @@ class Player {
 				this.job = null;
 			}
 		}
+	}
+
+	/** Picks the time control every page shows, remembered on this device */
+	pickTimeControl(tc: TimeControl) {
+		this.picked = tc;
+		writeLocal(`time-control:${this.username}`, tc);
 	}
 
 	/** Stops after the positions being evaluated right now */
@@ -225,7 +258,7 @@ class Player {
 	/** Forgets this player's cards and progress on this device */
 	async clearBlunders() {
 		this.stopAnalysis();
-		this.cards = [];
+		this.allCards = [];
 		this.analyzed = {};
 		this.progress = {};
 		await remove(`blunders:${this.username}`);
