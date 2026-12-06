@@ -113,7 +113,9 @@
 			{/if}
 
 			{#if ready && !player.cards.length}
-				<div class="flex flex-wrap items-center gap-3 border-t border-surface-200-800 pt-4 text-sm">
+				<div
+					class="flex flex-col items-start gap-3 border-t border-surface-200-800 pt-4 text-sm sm:flex-row sm:items-center"
+				>
 					<p class="flex-1 text-muted">
 						No blunder cards yet, so today is openings only. Let Stockfish check your games to add
 						cards.
