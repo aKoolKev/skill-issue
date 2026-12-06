@@ -100,6 +100,11 @@ class Player {
 	streak = $state.raw<Streak | undefined>(undefined);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
+	/**
+	 * What didn't load even after retries: chess.com month archive URLs, or 'lichess' for a
+	 * Lichess top-up. The games that did load are shown, with a notice and a Retry button.
+	 */
+	missing = $state<string[]>([]);
 	/** What the last background check found, for a short note; null when there's nothing to say */
 	autoChecked = $state<{ games: number; cards: number } | null>(null);
 	/** The newest month's archive URL, refetched when stale */
@@ -173,6 +178,7 @@ class Player {
 		this.linesProgress = {};
 		this.streak = undefined;
 		this.autoChecked = null;
+		this.missing = [];
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -219,13 +225,19 @@ class Player {
 				const archives = (await getArchives(name)).slice(-MONTHS).reverse();
 				this.latestArchive = archives[0] ?? '';
 				const games: Game[] = [];
+				const missing: string[] = [];
 				for (const url of archives) {
 					if (!stillCurrent()) return;
 					this.loadingLabel = `Loading ${monthLabel(url)}…`;
-					games.push(...(await this.month(url, key, name)));
+					try {
+						games.push(...(await this.month(url, key, name)));
+					} catch {
+						missing.push(url); // still busy after retries: keep going with the rest
+					}
 					this.allGames = [...games].sort(byNewest).slice(0, MAX_GAMES);
 					if (games.length >= MAX_GAMES) break;
 				}
+				this.missing = missing;
 			}
 			if (!stillCurrent()) return;
 			this.status = 'ready';
@@ -258,6 +270,42 @@ class Player {
 			return; // the site is busy: what's loaded is still good
 		}
 		await this.checkNew(key);
+	}
+
+	/** Tries again to load what didn't load the first time (the notice's Retry button) */
+	async retryMissing() {
+		const key = this.username;
+		const { source, username: name } = parsePlayer(key);
+		const urls = this.missing;
+		this.missing = [];
+		const added: Game[] = [];
+		const still: string[] = [];
+		for (const url of urls) {
+			try {
+				added.push(
+					...(source === 'lichess'
+						? await this.lichessGames(key, name)
+						: await this.month(url, key, name))
+				);
+			} catch {
+				still.push(url);
+			}
+			if (this.username !== key) return;
+		}
+		const known = new Set(this.allGames.map((game) => game.id));
+		this.allGames = [...this.allGames, ...added.filter((game) => !known.has(game.id))]
+			.sort(byNewest)
+			.slice(0, MAX_GAMES);
+		this.missing = [...still, ...this.missing];
+	}
+
+	/** The months (or site) that didn't load, for the notice: "March 2026 and April 2026" */
+	get missingLabel() {
+		if (this.missing.includes('lichess')) return 'the newest games from Lichess';
+		const months = this.missing.map(monthLabel);
+		return months.length > 1
+			? `${months.slice(0, -1).join(', ')} and ${months.at(-1)} from chess.com`
+			: `${months[0]} from chess.com`;
 	}
 
 	/**
@@ -296,7 +344,16 @@ class Player {
 		if (saved && Date.now() - saved.fetchedAt < FRESH_MS) return saved.games;
 		const oldest = Date.now() - MONTHS * 31 * 24 * 60 * 60_000;
 		const since = saved?.games[0] ? saved.games[0].endTime + 1 : oldest;
-		const fresh = await lichess.getGames(name, since, MAX_GAMES, onProgress);
+		let fresh: Game[];
+		try {
+			fresh = await lichess.getGames(name, since, MAX_GAMES, onProgress);
+		} catch (error) {
+			// Lichess busy after retries: the games saved earlier are better than nothing
+			if (!saved || error instanceof PlayerNotFound) throw error;
+			if (this.username === key) this.missing = ['lichess'];
+			return saved.games;
+		}
+		if (this.username === key) this.missing = this.missing.filter((m) => m !== 'lichess');
 		const known = new Set(fresh.map((game) => game.id));
 		const games = [...fresh, ...(saved?.games ?? []).filter((game) => !known.has(game.id))]
 			.filter((game) => game.endTime >= oldest)

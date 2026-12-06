@@ -74,6 +74,9 @@ flowchart TD
   cached and topped up after 15 minutes). The search picks the site (`$lib/source.ts`); the
   `@lichess` key keeps each site's saved data and account copy separate. Lichess speeds map onto
   the same time controls (classical added; correspondence counts as daily).
+- Busy sites: 429s, 5xx and dropped connections are retried twice with backoff (`Retry-After`
+  honoured, `$lib/fetchRetry.ts`). A month that still fails is skipped; the rest show, with a
+  notice and a Retry button for just what's missing (`player.missing`, `retryMissing`).
 - Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
   signed in or not.
 - Signed in, it's also saved to the account (`player_data`, one row per player and kind) through

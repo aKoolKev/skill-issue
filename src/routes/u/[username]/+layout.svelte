@@ -6,6 +6,7 @@
 		BookOpen,
 		CalendarCheck,
 		Cloud,
+		CloudOff,
 		ExternalLink,
 		UserCheck,
 		UserRound,
@@ -37,6 +38,13 @@
 	// "This is me": saved on the profile; opening the app then comes straight here (/api/me)
 	const isMe = $derived(page.data.chessUsername === username.toLowerCase());
 	let savingMe = $state(false);
+
+	let retrying = $state(false);
+	async function retry() {
+		retrying = true;
+		await player.retryMissing();
+		retrying = false;
+	}
 	async function setMe(chessUsername: string | null) {
 		savingMe = true;
 		await sendJson('/api/me', 'PUT', { chessUsername });
@@ -187,6 +195,24 @@
 				{/if}
 			</p>
 		</header>
+
+		<!-- Part of the load failed even after retries (rate limits, a dropped connection): what did
+		     load is shown, and Retry fetches just the rest (player.retryMissing) -->
+		{#if player.missing.length && player.status === 'ready'}
+			<div
+				class="flex flex-wrap items-center gap-3 card bg-warning-500/15 py-2 pr-2 pl-4 text-sm"
+				role="status"
+			>
+				<CloudOff class="size-4 shrink-0 text-tint-warning" aria-hidden="true" />
+				<p class="min-w-0 flex-1">
+					Couldn’t load {player.missingLabel}, which may be busy. Showing the games that did load.
+				</p>
+				<button type="button" class="btn-secondary btn-sm" disabled={retrying} onclick={retry}>
+					<RotateCw class="size-4 {retrying ? 'animate-spin' : ''}" aria-hidden="true" />
+					Retry
+				</button>
+			</div>
+		{/if}
 
 		<!-- New losses checked in the background (player.checkNew), until dismissed -->
 		{#if player.autoChecked}

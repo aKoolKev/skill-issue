@@ -2,6 +2,8 @@
 // from the browser. https://www.chess.com/news/view/published-data-api
 // chess.com asks clients not to send requests in parallel, so callers fetch one at a time.
 
+import { fetchWithRetry } from './fetchRetry';
+
 const API = 'https://api.chess.com/pub/player';
 
 /** The username doesn't exist on chess.com */
@@ -30,7 +32,7 @@ export interface RawGame {
 }
 
 async function getJson(url: string) {
-	const res = await fetch(url);
+	const res = await fetchWithRetry(url);
 	if (res.status === 404) throw new PlayerNotFound();
 	if (!res.ok) throw new Error(`chess.com answered ${res.status}`);
 	return res.json();
