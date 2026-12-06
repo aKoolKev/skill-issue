@@ -3,7 +3,7 @@ import { themeOrDefault } from '$lib/themes';
 export const load = async ({ locals, depends }) => {
 	// ThemePicker.svelte re-runs just this load after saving a theme
 	depends('app:theme');
-	// The player layout re-runs this after "This is me" changes
+	// The link page re-runs this after linking a chess account
 	depends('app:me');
 	return {
 		user: locals.user,

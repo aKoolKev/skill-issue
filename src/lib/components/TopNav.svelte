@@ -26,7 +26,7 @@
 		{#snippet tab()}
 			<a
 				href={link.href}
-				aria-current={isActive(link.href, page.url.pathname) ? 'page' : undefined}
+				aria-current={isActive(link.section ?? link.href, page.url.pathname) ? 'page' : undefined}
 				aria-label={link.label}
 				class="group btn-ghost hidden btn-sm aria-[current=page]:text-accent md:inline-flex"
 			>

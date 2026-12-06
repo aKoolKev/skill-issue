@@ -9,22 +9,24 @@ in the browser if the app shows code).
 ```mermaid
 flowchart TD
     V([Visitor]) --> HOME{Signed in?}
-    HOME -- No --> WEL[Welcome page + search]
-    WEL --> LOGIN[Sign in / Sign up]
+    HOME -- No --> WEL[Welcome page]
+    WEL --> LOGIN[Sign up / Sign in]
     WEL --> LEGAL[Terms + Privacy]
-    LOGIN --> DASH
-    HOME -- Yes --> DASH[Home: search]
-    WEL --> PLAYER
-    DASH --> PLAYER[Player page /u/name]
+    LOGIN --> LINKED{Chess account linked?}
+    HOME -- Yes --> LINKED
+    LINKED -- No --> LINK[Link chess.com or Lichess]
+    LINK --> PLAYER
+    LINKED -- Yes --> PLAYER[Your games /u/name]
     PLAYER --> CARDS[Blunder flashcards + patterns]
     CARDS --> BOSS[Weakness bosses]
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
-    DASH --> PROF[Profile]
+    PLAYER --> PROF[Profile]
+    PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
     PROF --> P2[Delete account]
-    DASH --> THEME[Themes + light/dark]
+    V --> THEME[Themes + light/dark]
 ```
 
 ## Sign in and accounts
@@ -35,16 +37,20 @@ flowchart TD
 - After signing in, people go back to where they were headed (`$lib/server/destination.js`, which
   only allows paths on this site).
 
-## Home and Welcome
+## Home, Welcome and linking your chess account
 
-- Signed out: `Welcome.svelte` pitches the app, with the player search as its call to action.
-  Keep it in step with the features.
-- Signed in: a greeting, the search and a link to the library.
-- The search (`SearchForm.svelte`) keeps recent and pinned usernames in this browser.
-- "This is me" on a player page (signed in) saves that chess.com player on the profile
-  (`profiles.chess_username`, `/api/me`). Opening the app then goes straight to their Today page
-  (`src/routes/+page.server.js`, full loads only), a My games tab joins the nav, and the
-  signed-in home shows a shortcut. "Not you?" clears it.
+- The app is about your own games: you sign up, link your chess.com or Lichess account, and
+  review your blunders. There's no searching other players.
+- Signed out: `Welcome.svelte` pitches the app, with signing up as its call to action. Keep it in
+  step with the features. The library stays open to everyone.
+- Signed in: home goes to your Today page, or to `/link` until an account is linked
+  (`src/routes/+page.server.js`).
+- `/link` (`LinkForm.svelte`): pick chess.com or Lichess, type the username; it's checked on that
+  site, then saved on the profile (`profiles.chess_username`, `/api/me`). No ownership check:
+  the games are public. Profile shows the linked account with a Change button.
+- `/u/...` needs sign-in (`PROTECTED`) and only shows your linked account: any other name
+  redirects to yours, keeping the rest of the path (`src/routes/u/[username]/+layout.server.js`).
+- The nav's first tab is My games (or Link account), then Library and Profile.
 
 ## Profile
 
@@ -72,15 +78,14 @@ flowchart TD
 - `/u/[username]`: the last 6 months of games (up to 400) from chess.com's public API
   (`$lib/chesscom.ts`, `$lib/games.ts`; past months cached in IndexedDB) or, for
   `/u/name@lichess`, Lichess's games export (`$lib/lichess.ts`, streamed with a running count,
-  cached and topped up after 15 minutes). The search picks the site (`$lib/source.ts`); the
+  cached and topped up after 15 minutes). The link page picks the site (`$lib/source.ts`); the
   `@lichess` key keeps each site's saved data and account copy separate. Lichess speeds map onto
   the same time controls (classical added; correspondence counts as daily).
 - Busy sites: 429s, 5xx and dropped connections are retried twice with backoff (`Retry-After`
   honoured, `$lib/fetchRetry.ts`). A month that still fails is skipped; the rest show, with a
   notice and a Retry button for just what's missing (`player.missing`, `retryMissing`).
-- Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
-  signed in or not.
-- Signed in, it's also saved to the account (`player_data`, one row per player and kind) through
+- Runs in the browser only (`ssr = false`); everything is saved on the device (`$lib/storage.ts`)
+  and to the account (`player_data`, one row per player and kind) through
   `/api/players/[player]` (`$lib/sync.ts`): opening a player merges the account's copy with the
   browser's (`$lib/merge.ts`: every card, the more-answered progress per card, the later streak),
   and every save goes to both. Clearing cards clears the account's copy too.
