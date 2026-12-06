@@ -29,6 +29,8 @@ const MONTHS = 6;
 const MAX_GAMES = 400;
 /** The current month's archive changes as games are played, so it's refetched after this long */
 const FRESH_MS = 15 * 60_000;
+/** New losses checked by themselves each time a player is opened; older games stay manual */
+const AUTO_CHECK = 10;
 
 interface SavedMonth {
 	fetchedAt: number;
@@ -98,11 +100,18 @@ class Player {
 	streak = $state.raw<Streak | undefined>(undefined);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
+	/** What the last background check found, for a short note; null when there's nothing to say */
+	autoChecked = $state<{ games: number; cards: number } | null>(null);
+	/** The newest month's archive URL, refetched when stale */
+	private latestArchive = '';
+	/** Games that ended after this (the first visit on this device) are new: checked by themselves */
+	private since = 0;
 	private abort: AbortController | null = null;
 
 	/** Loads a player (no-op if they're already loaded or loading) */
 	async open(name: string) {
 		const key = name.toLowerCase();
+		if (this.username === key && this.status === 'ready') return this.refresh();
 		if (this.username === key && this.status !== 'error') return;
 		this.stopAnalysis();
 		this.username = key;
@@ -116,6 +125,7 @@ class Player {
 		this.progress = {};
 		this.linesProgress = {};
 		this.streak = undefined;
+		this.autoChecked = null;
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -127,12 +137,13 @@ class Player {
 			if (!stillCurrent()) return;
 			this.profile = profile;
 
-			const [blunders, progress, linesProgress, streak, ratings] = await Promise.all([
+			const [blunders, progress, linesProgress, streak, ratings, since] = await Promise.all([
 				load<SavedBlunders>(`blunders:${key}`),
 				load<Progress>(`progress:${key}`),
 				load<Progress>(`lines:${key}`),
 				load<Streak>(`streak:${key}`),
-				getRatings(key).catch(() => ({}))
+				getRatings(key).catch(() => ({})),
+				load<number>(`since:${key}`)
 			]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
@@ -141,9 +152,11 @@ class Player {
 			this.linesProgress = linesProgress ?? {};
 			this.streak = streak;
 			this.ratings = ratings;
+			this.since = since ?? 0;
 
 			// Newest months first, one request at a time (chess.com asks for no parallel calls)
 			const archives = (await getArchives(key)).slice(-MONTHS).reverse();
+			this.latestArchive = archives[0] ?? '';
 			const games: Game[] = [];
 			for (const url of archives) {
 				if (!stillCurrent()) return;
@@ -154,6 +167,7 @@ class Player {
 			}
 			if (!stillCurrent()) return;
 			this.status = 'ready';
+			await this.checkNew(key);
 		} catch (error) {
 			if (!stillCurrent()) return;
 			if (error instanceof PlayerNotFound) this.status = 'missing';
@@ -162,6 +176,44 @@ class Player {
 				this.error = error instanceof Error ? error.message : 'Something went wrong';
 			}
 		}
+	}
+
+	/** Back on a player already loaded: picks up games played since, then checks the new ones */
+	private async refresh() {
+		const key = this.username;
+		if (!this.latestArchive || this.job) return;
+		try {
+			const fresh = await this.month(this.latestArchive, key);
+			if (this.username !== key) return;
+			const known = new Set(this.allGames.map((game) => game.id));
+			const added = fresh.filter((game) => !known.has(game.id));
+			if (added.length) this.allGames = [...added, ...this.allGames].sort(byNewest);
+		} catch {
+			return; // chess.com busy: what's loaded is still good
+		}
+		await this.checkNew(key);
+	}
+
+	/**
+	 * Checks losses played since the first visit on this device, a few at a time, so they're cards
+	 * by the next daily session. The first visit only marks the time: older games stay manual.
+	 */
+	private async checkNew(key: string) {
+		if (!this.since) {
+			this.since = this.allGames[0]?.endTime ?? Date.now();
+			await save(`since:${key}`, this.since);
+			return;
+		}
+		const fresh = this.games
+			.filter(
+				(game) => game.endTime > this.since && game.result === 'loss' && !(game.id in this.analyzed)
+			)
+			.slice(0, AUTO_CHECK);
+		if (!fresh.length || this.job) return;
+		const before = this.allCards.length;
+		const done = await this.analyze(fresh);
+		if (this.username !== key || !done) return;
+		this.autoChecked = { games: done, cards: this.allCards.length - before };
 	}
 
 	/** One month of games, from the saved copy when it's still good */
@@ -178,11 +230,14 @@ class Player {
 		return games;
 	}
 
-	/** Runs the engine over these games (skipping ones already done), saving cards as it goes */
+	/**
+	 * Runs the engine over these games (skipping ones already done), saving cards as it goes.
+	 * Returns how many games it finished.
+	 */
 	async analyze(games: Game[]) {
-		if (this.job) return;
+		if (this.job) return 0;
 		const queue = games.filter((game) => !(game.id in this.analyzed));
-		if (!queue.length) return;
+		if (!queue.length) return 0;
 
 		const key = this.username;
 		const abort = new AbortController();
@@ -195,6 +250,7 @@ class Player {
 
 		// Each engine takes the next game off the queue until it's empty
 		let next = 0;
+		let finished = 0;
 		const work = async (engine: Engine) => {
 			while (!abort.signal.aborted && next < queue.length) {
 				const game = queue[next++];
@@ -204,6 +260,7 @@ class Player {
 					(a, b) => byNewest(a, b) || a.ply - b.ply
 				);
 				this.analyzed = { ...this.analyzed, [game.id]: found.length };
+				finished += 1;
 				if (this.job) this.job = { ...this.job, done: this.job.done + 1 };
 				await save(`blunders:${key}`, {
 					cards: this.allCards,
@@ -221,6 +278,7 @@ class Player {
 				this.job = null;
 			}
 		}
+		return finished;
 	}
 
 	/** Picks the time control every page shows, remembered on this device */

@@ -82,6 +82,9 @@ flowchart TD
 - A move other than the engine's counts as right when it keeps the winning chances within 5
   points of the position's value: the engine checks it (`$lib/grade.ts`) and shows its own move
   as also good.
+- New losses check themselves: opening a player picks up games played since (the current month
+  is refetched after 15 minutes) and checks up to 10 losses that ended after the first visit on
+  this device, then says how many cards it found (`player.checkNew`). Older games stay manual.
 - Missed wins: the opponent blundered and the player didn't punish it.
 - Any card can be shared as a picture (`$lib/share.ts`, `ShareCard.svelte`).
 

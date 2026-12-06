@@ -6,6 +6,8 @@
 		BookOpen,
 		CalendarCheck,
 		ExternalLink,
+		Sparkles,
+		X,
 		Flame,
 		Layers,
 		LoaderCircle,
@@ -46,6 +48,7 @@
 	]);
 
 	const RATINGS = TIME_CONTROLS;
+	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 	// The picker offers the time controls they've played (most played first), then All
 	const timeControls = $derived<TimeControl[]>([
@@ -128,11 +131,36 @@
 					<LoaderCircle class="size-4 animate-spin" />
 					{player.loadingLabel}
 					{#if player.games.length}· {player.games.length} games{/if}
+				{:else if player.job}
+					<LoaderCircle class="size-4 animate-spin" />
+					Checking games for blunders · {player.job.done} of {player.job.total}
 				{:else if player.status === 'ready'}
 					{gamesLabel}
 				{/if}
 			</p>
 		</header>
+
+		<!-- New losses checked in the background (player.checkNew), until dismissed -->
+		{#if player.autoChecked}
+			<div
+				class="flex items-center gap-3 card preset-filled-surface-100-900 py-2 pr-2 pl-4 text-sm"
+				role="status"
+			>
+				<Sparkles class="size-4 shrink-0 text-accent-icon" aria-hidden="true" />
+				<p class="flex-1">
+					{plural(player.autoChecked.games, 'new game')} checked,
+					{player.autoChecked.cards
+						? `${plural(player.autoChecked.cards, 'new card')} ready to practice.`
+						: 'no new blunders.'}
+				</p>
+				<button
+					type="button"
+					class="btn-close"
+					aria-label="Dismiss"
+					onclick={() => (player.autoChecked = null)}><X class="size-4" /></button
+				>
+			</div>
+		{/if}
 
 		<!-- Which games every tab looks at; remembered on this device (player.pickTimeControl) -->
 		{#if timeControls.length > 2}
