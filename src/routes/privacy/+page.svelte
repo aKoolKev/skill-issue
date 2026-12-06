@@ -19,7 +19,7 @@
 		<li><strong>Settings:</strong> your color theme.</li>
 		<li>
 			<strong>Chess progress:</strong> for each chess.com or Lichess player you study while signed in,
-			the blunder cards found, your answers, opening practice and streak, so they follow you to other
+			the blunder cards found, your answers, opening practice, streak and XP, so they follow you to other
 			devices.
 		</li>
 	</ul>

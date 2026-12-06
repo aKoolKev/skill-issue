@@ -72,8 +72,8 @@
 		},
 		{
 			icon: Zap,
-			title: 'Daily session and streak',
-			text: 'One short session mixes the cards that are due with the lines that hurt most. Keep the streak going and watch the same mistakes disappear.'
+			title: 'Daily session, streak and XP',
+			text: 'One short session mixes the cards that are due with the lines that hurt most. Right answers earn XP, combos multiply it, and the same mistakes disappear.'
 		}
 	];
 </script>

@@ -17,7 +17,15 @@ import { Engine } from './engine';
 import { engineCount, findBlunders, type Card } from './analysis';
 import { grade, type Progress } from './review';
 import { load, readLocal, save, writeLocal } from './storage';
-import { mergeBlunders, mergeProgress, mergeSince, mergeStreak, type SavedBlunders } from './merge';
+import {
+	mergeBlunders,
+	mergeProgress,
+	mergeSince,
+	mergeStreak,
+	mergeXp,
+	type SavedBlunders
+} from './merge';
+import { cardPoints, NEW_RUN, POINTS, scoreAnswer, type Run } from './xp';
 import { fetchSynced, pushSynced, type Kind, type Synced } from './sync';
 import {
 	countByTimeControl,
@@ -98,6 +106,9 @@ class Player {
 	linesProgress = $state.raw<Progress>({});
 	/** Days in a row with a finished daily session */
 	streak = $state.raw<Streak | undefined>(undefined);
+	/** Total XP for this player, and the current session's run (combo, XP earned) */
+	xp = $state(0);
+	run = $state<Run>(NEW_RUN);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -144,7 +155,8 @@ class Player {
 			progress: mergeProgress(this.progress, remote.progress),
 			lines: mergeProgress(this.linesProgress, remote.lines),
 			streak: mergeStreak(this.streak, remote.streak),
-			since: mergeSince(this.since, remote.since)
+			since: mergeSince(this.since, remote.since),
+			xp: mergeXp(this.xp, remote.xp)
 		};
 		this.allCards = blunders?.cards ?? [];
 		this.analyzed = blunders?.analyzed ?? {};
@@ -152,6 +164,7 @@ class Player {
 		this.linesProgress = merged.lines ?? {};
 		this.streak = merged.streak;
 		this.since = merged.since ?? 0;
+		this.xp = merged.xp ?? 0;
 		for (const kind of Object.keys(merged) as Kind[]) {
 			const value = merged[kind];
 			if (value === undefined) continue;
@@ -179,6 +192,8 @@ class Player {
 		this.streak = undefined;
 		this.autoChecked = null;
 		this.missing = [];
+		this.xp = 0;
+		this.run = NEW_RUN;
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -196,13 +211,14 @@ class Player {
 			if (!stillCurrent()) return;
 			this.profile = user.profile;
 
-			const [blunders, progress, linesProgress, streak, ratings, since] = await Promise.all([
+			const [blunders, progress, linesProgress, streak, ratings, since, xp] = await Promise.all([
 				load<SavedBlunders>(`blunders:${key}`),
 				load<Progress>(`progress:${key}`),
 				load<Progress>(`lines:${key}`),
 				load<Streak>(`streak:${key}`),
 				user.ratings ?? getRatings(name).catch(() => ({})),
-				load<number>(`since:${key}`)
+				load<number>(`since:${key}`),
+				load<number>(`xp:${key}`)
 			]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
@@ -212,6 +228,7 @@ class Player {
 			this.streak = streak;
 			this.ratings = ratings;
 			this.since = since ?? 0;
+			this.xp = xp ?? 0;
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
@@ -438,8 +455,23 @@ class Player {
 		this.job = null;
 	}
 
+	/** Starts a new session's run: combo and XP earned back to 0 */
+	startRun() {
+		this.run = NEW_RUN;
+	}
+
+	/** Adds an answer to the run and its XP to the total */
+	private score(right: boolean, points: number) {
+		this.run = scoreAnswer(this.run, right, points);
+		if (this.run.last) {
+			this.xp += this.run.last;
+			this.persist('xp', this.xp);
+		}
+	}
+
 	/** Records a flashcard answer */
 	answer(card: Card, right: boolean) {
+		this.score(right, cardPoints(this.progress[card.id], right));
 		this.progress = { ...this.progress, [card.id]: grade(this.progress[card.id], right) };
 		this.persist('progress', this.progress);
 	}
@@ -447,6 +479,7 @@ class Player {
 	/** Records a practice run of an opening line: right means no mistakes */
 	answerLine(color: Color, lineId: number, right: boolean) {
 		const key = lineKey(color, lineId);
+		this.score(right, POINTS.line);
 		this.linesProgress = { ...this.linesProgress, [key]: grade(this.linesProgress[key], right) };
 		this.persist('lines', this.linesProgress);
 	}

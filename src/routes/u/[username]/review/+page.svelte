@@ -8,6 +8,8 @@
 	import type { Card } from '$lib/analysis';
 	import { cardFilter, filterLabel } from '$lib/tactics';
 	import CardDrill from '$lib/components/CardDrill.svelte';
+	import ComboMeter from '$lib/components/ComboMeter.svelte';
+	import LevelBar from '$lib/components/LevelBar.svelte';
 
 	// A review session: each card shows the position before a blunder; play the move you should
 	// have played. Right answers push a card further out; misses come back at the end of the
@@ -33,6 +35,7 @@
 		index = 0;
 		firstTry = 0;
 		missedOnce = new Set();
+		player.startRun();
 		started = true;
 	}
 
@@ -97,6 +100,13 @@
 				{firstTry} of {size} right on the first try.
 				{#if missedOnce.size}The {missedOnce.size} you missed will come back sooner.{/if}
 			</p>
+			<p class="flex flex-wrap items-center gap-2">
+				<span class="badge preset-accent font-semibold">+{player.run.xp} XP</span>
+				{#if player.run.best > 1}<span class="text-sm text-muted"
+						>Best combo: {player.run.best} in a row</span
+					>{/if}
+			</p>
+			<LevelBar xp={player.xp} />
 			<div class="flex flex-wrap gap-2">
 				<button type="button" class="btn preset-accent" onclick={() => start()}>
 					<RotateCcw class="size-4" /> Another round
@@ -120,6 +130,7 @@
 				<Progress.Range class="bg-primary-500 transition-[width] duration-300" />
 			</Progress.Track>
 		</Progress>
+		<ComboMeter run={player.run} />
 
 		{#key `${index}:${card.id}`}
 			<CardDrill {card} onanswer={answered} onnext={() => (index += 1)} />
