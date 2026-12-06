@@ -46,7 +46,7 @@
 			</p>
 		</div>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
-		<a href={quizHref} class="btn self-start preset-filled-primary-500 btn-lg sm:self-auto">
+		<a href={quizHref} class="btn self-start preset-accent btn-lg sm:self-auto">
 			<Sparkles class="size-5" /> Quiz me{category ? ` on ${CATEGORIES[category].label}` : ''}
 		</a>
 	</header>
@@ -55,14 +55,14 @@
 		<div class="flex flex-wrap gap-2" role="group" aria-label="Category">
 			<button
 				type="button"
-				class="chip {!category ? 'preset-filled-primary-500' : 'preset-tonal'}"
+				class="chip {!category ? 'preset-accent' : 'preset-tonal'}"
 				aria-pressed={!category}
 				onclick={() => pick()}>All</button
 			>
 			{#each categories as [id, info] (id)}
 				<button
 					type="button"
-					class="chip {category === id ? 'preset-filled-primary-500' : 'preset-tonal'}"
+					class="chip {category === id ? 'preset-accent' : 'preset-tonal'}"
 					aria-pressed={category === id}
 					onclick={() => pick(id)}>{info.label}</button
 				>
@@ -89,17 +89,16 @@
 						class="flex h-full flex-col gap-2 card preset-filled-surface-100-900 p-4 transition-colors hover:preset-filled-surface-200-800"
 					>
 						<div class="flex items-start justify-between gap-2">
-							<h2 class="font-semibold">{concept.name}</h2>
+							<h2 class="text-base font-semibold">{concept.name}</h2>
 							{#if library.learned(concept.id)}
-								<CircleCheck class="size-5 shrink-0 text-success-600-400" aria-label="Learned" />
+								<CircleCheck class="size-5 shrink-0 text-tint-success" aria-label="Learned" />
 							{/if}
 						</div>
 						<p class="text-sm text-muted">{concept.summary}</p>
 						<div class="mt-auto flex flex-wrap gap-1.5 pt-1">
 							<span class="chip preset-tonal text-xs">{CATEGORIES[concept.category].label}</span>
 							{#if concept.puzzle}
-								<span class="chip preset-tonal-primary text-xs"
-									><Puzzle class="size-3" /> Puzzle</span
+								<span class="chip preset-accent-soft text-xs"><Puzzle class="size-3" /> Puzzle</span
 								>
 							{/if}
 						</div>

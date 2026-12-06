@@ -1,5 +1,7 @@
 // A blunder as a picture to share: the board with the move played (red) and the best move
 // (green), drawn on a canvas in the browser. Uses the same cburnett pieces as the board.
+// Its colors are fixed (theme-colors-ignore on each): the picture looks the same whatever theme
+// the person sharing it uses.
 import { Chess, type PieceSymbol } from 'chess.js';
 import pieceCss from 'chessground/assets/chessground.cburnett.css?raw';
 import type { Card } from './analysis';
@@ -11,10 +13,10 @@ const H = 1600;
 const PAD = 60;
 const SQ = (W - PAD * 2) / 8;
 const BOARD_Y = 230;
-const LIGHT = '#f0d9b5';
-const DARK = '#b58863';
-const RED = 'rgba(220, 38, 38, 0.85)';
-const GREEN = 'rgba(21, 128, 61, 0.85)';
+const LIGHT = '#f0d9b5'; // theme-colors-ignore
+const DARK = '#b58863'; // theme-colors-ignore
+const RED = 'rgba(220, 38, 38, 0.85)'; // theme-colors-ignore
+const GREEN = 'rgba(21, 128, 61, 0.85)'; // theme-colors-ignore
 const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
 const NAMES: Record<PieceSymbol, string> = {
@@ -97,25 +99,25 @@ export async function cardImage(card: Card, username: string): Promise<Blob> {
 	canvas.height = H;
 	const ctx = canvas.getContext('2d')!;
 
-	ctx.fillStyle = '#18181b';
+	ctx.fillStyle = '#18181b'; // theme-colors-ignore
 	ctx.fillRect(0, 0, W, H);
 
 	// Header
-	ctx.fillStyle = '#fafafa';
+	ctx.fillStyle = '#fafafa'; // theme-colors-ignore
 	ctx.beginPath();
 	ctx.roundRect(PAD, 56, 72, 72, 14);
 	ctx.fill();
-	ctx.fillStyle = '#18181b';
+	ctx.fillStyle = '#18181b'; // theme-colors-ignore
 	ctx.font = `bold 36px Georgia, serif`;
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'middle';
 	ctx.fillText('??', PAD + 36, 94);
 	ctx.textAlign = 'left';
 	ctx.textBaseline = 'alphabetic';
-	ctx.fillStyle = '#fafafa';
+	ctx.fillStyle = '#fafafa'; // theme-colors-ignore
 	ctx.font = `bold 48px ${FONT}`;
 	ctx.fillText('Skill Issue', PAD + 96, 108);
-	ctx.fillStyle = '#a1a1aa';
+	ctx.fillStyle = '#a1a1aa'; // theme-colors-ignore
 	ctx.font = `30px ${FONT}`;
 	ctx.fillText(
 		`${username} vs ${card.opponent} · move ${card.moveNumber} · ${shortDate(card.endTime)}`,
@@ -153,11 +155,11 @@ export async function cardImage(card: Card, username: string): Promise<Blob> {
 	// The verdict
 	const textY = BOARD_Y + SQ * 8 + 90;
 	ctx.font = `bold 64px ${FONT}`;
-	ctx.fillStyle = '#f87171';
+	ctx.fillStyle = '#f87171'; // theme-colors-ignore
 	ctx.fillText(`${card.played}??`, PAD, textY);
 	const playedWidth = ctx.measureText(`${card.played}?? `).width;
 	ctx.font = `40px ${FONT}`;
-	ctx.fillStyle = '#d4d4d8';
+	ctx.fillStyle = '#d4d4d8'; // theme-colors-ignore
 	ctx.fillText(
 		`${Math.round(card.before * 100)}% → ${Math.round(card.after * 100)}% winning chances`,
 		PAD + playedWidth,
@@ -165,14 +167,14 @@ export async function cardImage(card: Card, username: string): Promise<Blob> {
 	);
 	const why = explain(card);
 	let y = textY + 30;
-	if (why.played) y = wrap(ctx, why.played, y + 56, `34px ${FONT}`, '#d4d4d8');
+	if (why.played) y = wrap(ctx, why.played, y + 56, `34px ${FONT}`, '#d4d4d8'); // theme-colors-ignore
 	ctx.font = `bold 38px ${FONT}`;
-	ctx.fillStyle = '#4ade80';
+	ctx.fillStyle = '#4ade80'; // theme-colors-ignore
 	ctx.fillText(`Best was ${card.best}`, PAD, y + 76);
-	wrap(ctx, why.best, y + 76 + 52, `34px ${FONT}`, '#d4d4d8');
+	wrap(ctx, why.best, y + 76 + 52, `34px ${FONT}`, '#d4d4d8'); // theme-colors-ignore
 
 	ctx.font = `26px ${FONT}`;
-	ctx.fillStyle = '#71717a';
+	ctx.fillStyle = '#71717a'; // theme-colors-ignore
 	ctx.textAlign = 'right';
 	ctx.fillText(location.host, W - PAD, H - 40);
 

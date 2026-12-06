@@ -1,0 +1,96 @@
+# Features and how they work
+
+A map of everything the app does, then a short section on each feature. The shell's own features
+come first; add the app's below them. Mermaid charts render on GitHub (on a phone, open this file
+in the browser if the app shows code).
+
+## Feature map
+
+```mermaid
+flowchart TD
+    V([Visitor]) --> HOME{Signed in?}
+    HOME -- No --> WEL[Welcome page + search]
+    WEL --> LOGIN[Sign in / Sign up]
+    WEL --> LEGAL[Terms + Privacy]
+    LOGIN --> DASH
+    HOME -- Yes --> DASH[Home: search]
+    WEL --> PLAYER
+    DASH --> PLAYER[Player page /u/name]
+    PLAYER --> CARDS[Blunder flashcards + patterns]
+    PLAYER --> OPEN[Opening lessons]
+    PLAYER --> TODAY[Daily session + streak]
+    V --> LIB[Library: concepts, puzzles, quiz]
+    DASH --> PROF[Profile]
+    PROF --> P1[Name + username]
+    PROF --> P2[Delete account]
+    DASH --> THEME[Themes + light/dark]
+```
+
+## Sign in and accounts
+
+- Email and password through Neon Auth. Sign-up asks for a name and a username.
+- `hooks.server.js` reads the session on every request, sends signed-out visitors away from
+  `PROTECTED` paths, and makes the `profiles` row on the first visit (`ensureProfile`).
+- After signing in, people go back to where they were headed (`$lib/server/destination.js`, which
+  only allows paths on this site).
+
+## Home and Welcome
+
+- Signed out: `Welcome.svelte` pitches the app, with the player search as its call to action.
+  Keep it in step with the features.
+- Signed in: a greeting, the search and a link to the library.
+- The search (`SearchForm.svelte`) keeps recent and pinned usernames in this browser.
+
+## Profile
+
+- Change name (stored by Neon Auth) and username (unique, in `profiles`).
+- Delete account: password plus typing DELETE. The database deletes everything tied to the user
+  (`on delete cascade`).
+
+## Themes and layout
+
+- Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
+  (`app.html`), so nothing flashes.
+- Signature themes (`src/lib/custom-themes/`) and a short pick of Skeleton's; the choice is saved
+  to the profile.
+- Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).
+- Theme-safe colour utilities (`text-accent`, `text-muted`, ...) with contrast checked for every
+  theme; `npm run lint` fails on raw Tailwind colours.
+
+## Security
+
+- Content-Security-Policy in `vite.config.ts`, plus frame, sniffing, referrer and HTTPS headers in
+  `hooks.server.js`.
+
+## Player page
+
+- `/u/[username]`: the last 6 months of chess.com games (up to 400) from the public API
+  (`$lib/chesscom.ts`, `$lib/games.ts`). Past months are cached in IndexedDB.
+- Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
+  signed in or not.
+
+## Blunder flashcards
+
+- Stockfish (`$lib/engine.ts`, a Web Worker) checks every move; a drop of 15+ points in winning
+  chances that wasn't the engine's move becomes a card (`$lib/analysis.ts`).
+- Cards are tagged by kind and phase (`$lib/tactics.ts`), explained in words (`$lib/explain.ts`),
+  and come back on a spaced-repetition schedule (`$lib/review.ts`, `/u/[username]/review`).
+- Missed wins: the opponent blundered and the player didn't punish it.
+- Any card can be shared as a picture (`$lib/share.ts`, `ShareCard.svelte`).
+
+## Openings
+
+- Named from lichess-org/chess-openings by position (`$lib/openings.ts`, `$lib/family.ts`).
+- Each family and line shows the record and the points lost against the Elo expectation; each line
+  has a lesson to step through and then play from memory (`LessonPlayer.svelte`).
+
+## Daily session
+
+- `/u/[username]/today`: due cards mixed with the costliest opening lines, with a day streak
+  (`$lib/daily.ts`).
+
+## Library
+
+- `/library`: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz
+  (`$lib/data/library.ts`, `$lib/library.svelte.ts`). No username needed. `npm run library:check`
+  checks every puzzle.

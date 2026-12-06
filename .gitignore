@@ -43,10 +43,13 @@ playwright-report/
 # Claude Code: per-user settings and local notes
 .claude/settings.local.json
 CLAUDE.local.md
+.claude/worktrees/
 
 # Local scratch files
 *.local
 .cache/
+.neon
+.claude/pr-status/
 
 # Copied from node_modules/stockfish by scripts/copy-engine.js on install
 /static/engine/

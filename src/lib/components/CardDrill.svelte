@@ -81,8 +81,8 @@
 		{:else}
 			<div
 				class="flex flex-col gap-2 card p-4 {answer.right
-					? 'preset-tonal-success'
-					: 'preset-tonal-error'}"
+					? 'bg-success-500/15'
+					: 'bg-error-500/15'}"
 				aria-live="polite"
 			>
 				<p class="flex items-center gap-2 font-semibold">
@@ -110,14 +110,14 @@
 			</div>
 			<div class="flex flex-col gap-1 text-sm">
 				<div class="flex flex-wrap gap-1.5">
-					<span class="chip preset-tonal-warning text-xs">{type.label}</span>
+					<span class="chip bg-warning-500/15 text-xs">{type.label}</span>
 					<span class="chip preset-tonal text-xs">{PHASES[gamePhase(card)]}</span>
-					{#if missed}<span class="chip preset-tonal-primary text-xs">Missed win</span>{/if}
+					{#if missed}<span class="chip preset-accent-soft text-xs">Missed win</span>{/if}
 				</div>
 				<p class="text-muted">{type.about}</p>
 			</div>
 			<div class="flex flex-wrap items-center gap-2">
-				<button type="button" class="btn preset-filled-primary-500" onclick={onnext}>
+				<button type="button" class="btn preset-accent" onclick={onnext}>
 					Next <ArrowRight class="size-4" />
 				</button>
 				<ShareCard {card} />

@@ -78,27 +78,27 @@
 			<p>No cards yet. Check some games for blunders first.</p>
 			<a
 				href={resolve('/u/[username]/blunders', { username: page.params.username ?? '' })}
-				class="btn preset-filled-primary-500">Find blunders</a
+				class="btn preset-accent">Find blunders</a
 			>
 		</div>
 	{:else if started && !queue.length}
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">
 			<p class="font-semibold">All caught up. Nothing is due right now.</p>
-			<button type="button" class="btn preset-filled-primary-500" onclick={() => start(true)}>
+			<button type="button" class="btn preset-accent" onclick={() => start(true)}>
 				<RotateCcw class="size-4" /> Practice anyway
 			</button>
 		</div>
 	{:else if finished}
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">
 			<p class="flex items-center gap-2 h4">
-				<PartyPopper class="size-6 text-primary-600-400" /> Session done
+				<PartyPopper class="size-6 text-accent-icon" /> Session done
 			</p>
 			<p>
 				{firstTry} of {size} right on the first try.
 				{#if missedOnce.size}The {missedOnce.size} you missed will come back sooner.{/if}
 			</p>
 			<div class="flex flex-wrap gap-2">
-				<button type="button" class="btn preset-filled-primary-500" onclick={() => start()}>
+				<button type="button" class="btn preset-accent" onclick={() => start()}>
 					<RotateCcw class="size-4" /> Another round
 				</button>
 				<a

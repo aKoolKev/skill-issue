@@ -122,14 +122,14 @@
 	/>
 	<div class="flex min-w-0 flex-col gap-3">
 		<p class="flex items-start gap-2 font-semibold">
-			<Lightbulb class="mt-0.5 size-5 shrink-0 text-primary-600-400" />
+			<Lightbulb class="mt-0.5 size-5 shrink-0 text-accent-icon" />
 			<span>{color === 'white' ? 'White' : 'Black'} to move. {puzzle.prompt}</span>
 		</p>
 		{#if note}
 			<p
 				class="flex items-center gap-2 card p-3 text-sm {note.right
-					? 'preset-tonal-success'
-					: 'preset-tonal-error'}"
+					? 'bg-success-500/15'
+					: 'bg-error-500/15'}"
 				aria-live="polite"
 			>
 				{#if note.right}<Check class="size-4" />{:else}<X class="size-4" />{/if}

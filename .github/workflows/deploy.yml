@@ -1,7 +1,9 @@
 # Each push to main is built here and uploaded to Netlify with its CLI, so Netlify spends no
 # build minutes. Needs two repository secrets: NETLIFY_AUTH_TOKEN (Netlify → User settings →
 # Applications → Personal access tokens) and NETLIFY_SITE_ID (Site configuration → General).
-# Kept cheap: one Linux job, npm cache, docs-only pushes skipped, a newer push cancels an
+# The app's own secrets (database, auth, storage) stay in Netlify's environment variables;
+# `netlify deploy --build` reads them from the site for the build.
+# Kept cheap: one Linux job, cached node_modules and Netlify CLI, docs-only pushes skipped, a newer push cancels an
 # older deploy still running, and a time limit. Checks ran on the PR (ci.yml).
 name: Deploy
 
@@ -21,15 +23,18 @@ concurrency:
 
 jobs:
   deploy:
+    # The template itself has no site; apps made from it deploy
+    if: github.repository != 'aKoolKev/sveltekit-starter'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/setup
+      # npx keeps the Netlify CLI here; cached, it isn't downloaded again on every deploy
+      - uses: actions/cache@v4
         with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+          path: ~/.npm/_npx
+          key: npx-netlify-cli-27-${{ runner.os }}
       - name: Build and deploy to Netlify
         run: npx --yes netlify-cli@27 deploy --build --prod --message "${{ github.event.head_commit.message || 'Manual deploy' }}"
         env:

@@ -1,6 +1,7 @@
-# Every pull request must lint, type-check, check the library and build before it merges.
-# No secrets needed: the app is static.
-# Kept cheap on GitHub minutes: one Linux job, npm cache, docs-only changes skipped, an older
+# Every pull request must lint, type-check, test, check the library and build before it merges.
+# No secrets needed: the build uses a placeholder database (see src/lib/server/db/index.js).
+# Kept cheap on GitHub minutes: one Linux job, cached node_modules and ESLint results
+# (.github/actions/setup, `.cache/`), docs-only changes skipped, an older
 # run on the same PR cancelled by a newer push, and a time limit. Pushes to main don't re-run
 # these checks: the PR already passed them (deploy.yml builds and ships main).
 name: CI
@@ -22,12 +23,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/setup
+      # ESLint only re-checks files whose content changed since the last run's cache
+      - uses: actions/cache@v4
         with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+          path: .cache/eslint
+          key: eslint-${{ github.sha }}
+          restore-keys: eslint-
       - run: npm run lint
       - run: npm run check
+      - run: npm test
       - run: npm run library:check
       - run: npm run build

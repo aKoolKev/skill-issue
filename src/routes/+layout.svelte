@@ -1,40 +1,80 @@
 <script lang="ts">
 	import './layout.css';
-	import { AppBar } from '@skeletonlabs/skeleton-svelte';
+	import { navigating, page } from '$app/state';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Library } from '@lucide/svelte';
+	import { CircleAlert, CircleCheck, Info, X } from '@lucide/svelte';
+	import { Toast } from '@skeletonlabs/skeleton-svelte';
+	import BottomNav from '$lib/components/BottomNav.svelte';
+	import ThemePicker from '$lib/components/ThemePicker.svelte';
+	import TopNav from '$lib/components/TopNav.svelte';
+	import { APP_NAME } from '$lib/title';
+	import { toaster } from '$lib/toaster';
 
-	let { children } = $props();
+	let { data, children } = $props();
+
+	// The header's bottom border shows once the page has scrolled under it
+	let scrollY = $state(0);
+	let scrolled = $derived(scrollY > 0);
+
+	// Each toast's icon and its color, by type (toaster.success / .error / .create = info)
+	const TOAST_KINDS = {
+		success: { icon: CircleCheck, color: 'text-tint-success' },
+		error: { icon: CircleAlert, color: 'text-tint-error' },
+		warning: { icon: CircleAlert, color: 'text-tint-warning' },
+		info: { icon: Info, color: 'text-accent-icon' }
+	};
+
+	// The server renders the saved theme into <html data-theme> (see
+	// hooks.server.js); this keeps it in step on later navigations, e.g. back to
+	// the default after signing out.
+	$effect(() => {
+		document.documentElement.dataset.theme = data.theme;
+	});
+
+	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
+	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL
+	// (afterNavigate also runs on the first load, once the router is ready for replaceState)
+	afterNavigate(() => {
+		if (page.url.pathname !== '/' || !page.url.searchParams.has('signed-out')) return;
+		toaster.success({ title: 'Signed out' });
+		replaceState(resolve('/'), page.state);
+	});
 </script>
 
-<svelte:head>
-	<title>Skill Issue</title>
-</svelte:head>
+{#if navigating.to}
+	<div class="nav-progress" role="progressbar" aria-label="Loading page"></div>
+{/if}
 
-<div class="flex min-h-dvh flex-col bg-surface-50-950">
-	<AppBar class="border-b border-surface-200-800 bg-surface-50-950 px-4 py-3">
-		<AppBar.Toolbar class="mx-auto flex w-full max-w-5xl items-center justify-between">
-			<AppBar.Lead>
-				<a href={resolve('/')} class="flex items-center gap-2 text-lg font-bold">
-					<span
-						class="flex size-8 items-center justify-center rounded-base preset-filled-surface-900-100 font-serif text-sm"
-						aria-hidden="true">??</span
-					>
-					Skill Issue
-				</a>
-			</AppBar.Lead>
-			<AppBar.Trail>
-				<a href={resolve('/library')} class="btn btn-sm hover:preset-tonal">
-					<Library class="size-4" /> Library
-				</a>
-			</AppBar.Trail>
-		</AppBar.Toolbar>
-	</AppBar>
+<!-- Sticks to the top on every screen, with the page scrolling under it, so the theme picker and
+     nav are always in reach. Its height is --header-h (layout.css): 56px on phones, 64px wider,
+     plus the notch inset when installed. The bottom border only shows once the page has scrolled. -->
+<svelte:window bind:scrollY />
+<div
+	class="sticky top-0 z-30 border-b bg-root pt-[env(safe-area-inset-top)] transition-colors {scrolled
+		? 'border-surface-200-800'
+		: 'border-transparent'}"
+	data-covers="top"
+>
+	<header class="flex h-14 items-center justify-between gap-4 px-4 select-none md:h-16 md:px-6">
+		<a href={resolve('/')} class="flex min-w-0 items-center gap-2" aria-label="{APP_NAME} home">
+			<img src="/favicon.svg" alt="" class="size-7 shrink-0" />
+			<span class="truncate text-lg leading-tight font-bold">{APP_NAME}</span>
+		</a>
+		<!-- The theme picker sits just left of Profile (or Sign in), which ends the row: where
+		     people look for their account. Phones hide the tabs, so the picker keeps the corner. -->
+		<TopNav>
+			<ThemePicker theme={data.theme} signedIn={Boolean(data.user)} />
+		</TopNav>
+	</header>
+</div>
 
-	<div class="flex-1">
-		{@render children()}
-	</div>
+<!-- room for the bottom nav on phones -->
+<div class="pb-20 md:pb-0">
+	{@render children()}
 
+	<!-- Credits: chess.com's terms ask for attribution, and Stockfish and the opening names are
+	     other people's open work -->
 	<footer class="border-t border-surface-200-800 px-4 py-6 text-center text-xs text-muted">
 		<p>
 			Games from chess.com’s public API · Not affiliated with chess.com · Analysis by
@@ -49,6 +89,47 @@
 				rel="noreferrer">lichess-org/chess-openings</a
 			>
 		</p>
-		<p class="mt-1">Everything is saved in this browser only.</p>
+		<p class="mt-1">
+			<a class="anchor" href={resolve('/terms')}>Terms</a> ·
+			<a class="anchor" href={resolve('/privacy')}>Privacy</a>
+		</p>
 	</footer>
 </div>
+
+<BottomNav />
+
+<!-- popups from $lib/toaster; Skeleton leaves toasts unstyled, so they're cards like the rest
+     of the app. The text gets the full width (the ✕ sits in the corner), an icon says what kind
+     it is, and an action like Undo goes on its own line under the text. -->
+<Toast.Group {toaster}>
+	{#snippet children(toast)}
+		{@const kind = TOAST_KINDS[toast.type as keyof typeof TOAST_KINDS] ?? TOAST_KINDS.info}
+		<Toast
+			{toast}
+			class="flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 card preset-filled-surface-100-900 p-3 shadow-xl"
+		>
+			<!-- Icon, title and ✕ all center on the title's first line (24px tall, leading-6) -->
+			<span class="flex h-6 shrink-0 items-center">
+				<kind.icon class="size-5 {kind.color}" aria-hidden="true" />
+			</span>
+			<div class="flex min-w-0 flex-1 flex-col items-start gap-2">
+				<Toast.Message class="flex min-w-0 flex-col gap-0.5">
+					<Toast.Title class="leading-6 font-semibold break-words">{toast.title}</Toast.Title>
+					{#if toast.description}
+						<Toast.Description class="text-sm leading-5 break-words text-muted">
+							{toast.description}
+						</Toast.Description>
+					{/if}
+				</Toast.Message>
+				{#if toast.action}
+					<Toast.ActionTrigger class="preset-tonal btn-sm">{toast.action.label}</Toast.ActionTrigger
+					>
+				{/if}
+			</div>
+			<!-- 36px ✕ pulled up 6px, so its middle lines up with the title's first line -->
+			<Toast.CloseTrigger class="-mt-1.5 -mr-1.5 btn-close shrink-0" aria-label="Dismiss"
+				><X class="size-4" /></Toast.CloseTrigger
+			>
+		</Toast>
+	{/snippet}
+</Toast.Group>

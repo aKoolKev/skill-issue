@@ -181,7 +181,7 @@
 				</button>
 				<button
 					type="button"
-					class="btn preset-filled-primary-500"
+					class="btn preset-accent"
 					onclick={() => goTo(ply + 1)}
 					disabled={done}
 					aria-label="Next move"
@@ -225,7 +225,7 @@
 							<button
 								type="button"
 								class="btn justify-start btn-sm {ply === i + 1
-									? 'preset-filled-primary-500'
+									? 'preset-accent'
 									: 'hover:preset-tonal'}"
 								onclick={() => goTo(i + 1)}>{san}</button
 							>
@@ -233,7 +233,7 @@
 								<button
 									type="button"
 									class="btn justify-start btn-sm {ply === i + 2
-										? 'preset-filled-primary-500'
+										? 'preset-accent'
 										: 'hover:preset-tonal'}"
 									onclick={() => goTo(i + 2)}>{line.moves[i + 1]}</button
 								>
@@ -248,7 +248,7 @@
 			<div class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
 				{#if done}
 					<p class="flex items-center gap-2 font-semibold">
-						<PartyPopper class="size-5 text-primary-600-400" />
+						<PartyPopper class="size-5 text-accent-icon" />
 						Line complete{mistakes === 0
 							? ' with no mistakes!'
 							: ` with ${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}.`}
@@ -260,9 +260,7 @@
 				{/if}
 				{#if feedback && !done}
 					<p
-						class="text-sm {feedback.kind === 'right'
-							? 'text-success-700-300'
-							: 'text-error-700-300'}"
+						class="text-sm {feedback.kind === 'right' ? 'text-tint-success' : 'text-danger'}"
 						aria-live="polite"
 					>
 						{feedback.text}

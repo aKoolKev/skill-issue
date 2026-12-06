@@ -1,0 +1,25 @@
+# Node plus the project's packages, shared by ci.yml and deploy.yml. node_modules itself is
+# cached (keyed on the lockfile and Node version), so a run whose dependencies didn't change
+# skips `npm ci` (about a minute) and restores it in seconds.
+name: Setup
+description: Node and node_modules, restored from cache when the lockfile is unchanged
+runs:
+  using: composite
+  steps:
+    - id: node
+      uses: actions/setup-node@v5
+      with:
+        node-version: lts/*
+    - id: modules
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+    - if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci
+    # npm ci runs these as `prepare` and `postinstall`; a cache hit skips npm ci, so run them
+    # here: .svelte-kit, and the Stockfish engine copied into static/engine/ (gitignored)
+    - if: steps.modules.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx svelte-kit sync && npm run postinstall --if-present

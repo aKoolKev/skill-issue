@@ -1,0 +1,214 @@
+/* The custom themes' finishing kit: the same kinds of touches Phantom has (extras.css),
+   driven by a few --kit-* values each theme sets below. A theme leaves out what it
+   doesn't want. Dark mode only, except Paper and Typewriter, which are made for both.
+   (Brutal and Clay draw their own cards in extras.css, so they skip the kit.)
+
+   --kit-rim / --kit-glow     card outline and its tight glow (kept small, so stacked
+                              cards don't light each other up)
+   --kit-due                  glow on Overdue / Due today flags
+   --kit-focus                the focused task's ring
+   --kit-selection / --kit-caret / --kit-scrollbar   text selection, typing cursor, scrollbars
+   --kit-tab-height / --kit-tab-mask / --kit-tab-fill  the selected tab's underline shape
+   --kit-add                  an animation for the floating + button
+   --leave-blur               removed cards blur away ($lib/motion.ts) */
+
+/* Which themes use the kit, and in which mode */
+:is(
+	[data-mode='dark']:is(
+			[data-theme='abyss'],
+			[data-theme='sakura'],
+			[data-theme='mono'],
+			[data-theme='library']
+		),
+	[data-theme='paper'],
+	[data-theme='typewriter']
+) {
+	& .card {
+		--tw-shadow:
+			0 0 0 1px var(--kit-rim, transparent), 0 0.25rem 0.625rem var(--kit-glow, transparent);
+		box-shadow:
+			var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+			var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+	}
+	& :is([data-due='overdue'], [data-due='today']) {
+		text-shadow: 0 0 0.5rem var(--kit-due, transparent);
+	}
+	& [data-focused].card {
+		--tw-ring-color: var(--kit-focus, var(--color-primary-400));
+	}
+	& ::selection {
+		background: var(--kit-selection, color-mix(in oklch, var(--color-primary-500) 40%, transparent));
+	}
+	& :is(input, textarea) {
+		caret-color: var(--kit-caret, auto);
+	}
+	& {
+		scrollbar-color: var(--kit-scrollbar, auto) transparent;
+	}
+	& [data-scope='tabs'][data-part='indicator'] {
+		height: var(--kit-tab-height, 0.125rem);
+		mask: var(--kit-tab-mask, none);
+		background-image: var(--kit-tab-fill, none);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	:is(
+		[data-mode='dark']:is([data-theme='abyss'], [data-theme='sakura'], [data-theme='library']),
+		[data-theme='paper'],
+		[data-theme='typewriter']
+	) {
+		/* Cards lift a little on hover (Mono stays still: it's the calm one) */
+		& :is(a.card, [data-task-id].card) {
+			transition:
+				translate 200ms ease-out,
+				box-shadow 200ms ease-out;
+			&:hover {
+				translate: 0 -2px;
+				--tw-shadow:
+					0 0 0 1px var(--kit-rim, transparent), 0 0.5rem 1rem var(--kit-glow, transparent);
+			}
+		}
+		& [data-add-task] {
+			animation: var(--kit-add, none);
+		}
+	}
+}
+
+/* ---- Each theme's values --------------------------------------------------------------- */
+
+/* Abyss: aqua rims, violet focus, a wave underline, a + button rising like a bubble, and
+   cards that sink out of sight */
+[data-theme='abyss'] {
+	--kit-rim: color-mix(in oklch, var(--color-primary-400) 16%, transparent);
+	--kit-glow: color-mix(in oklch, var(--color-primary-500) 10%, transparent);
+	--kit-due: color-mix(in oklch, var(--color-secondary-500) 70%, transparent);
+	--kit-focus: var(--color-tertiary-400);
+	--kit-selection: color-mix(in oklch, var(--color-primary-500) 35%, transparent);
+	--kit-caret: var(--color-primary-400);
+	--kit-scrollbar: var(--color-surface-700);
+	--kit-tab-height: 0.3rem;
+	--kit-tab-mask: radial-gradient(circle at 50% 100%, #000 0.25rem, transparent 0.27rem) 0 0 /
+		0.5rem 100%;
+	--kit-add: float-bob 4s ease-in-out infinite;
+	--leave-blur: 5px;
+}
+
+/* Sakura: pink rims, sky-blue focus, a petal-dot underline, a + button floating like a
+   petal, and cards that drift away */
+[data-theme='sakura'] {
+	--kit-rim: color-mix(in oklch, var(--color-primary-400) 16%, transparent);
+	--kit-glow: color-mix(in oklch, var(--color-primary-500) 14%, transparent);
+	--kit-due: color-mix(in oklch, var(--color-primary-500) 75%, transparent);
+	--kit-focus: var(--color-secondary-400);
+	--kit-selection: color-mix(in oklch, var(--color-primary-400) 40%, transparent);
+	--kit-caret: var(--color-primary-400);
+	--kit-scrollbar: var(--color-primary-800);
+	--kit-tab-height: 0.375rem;
+	--kit-tab-mask: radial-gradient(circle, #000 0.17rem, transparent 0.19rem) 0 0 / 0.55rem 100%;
+	--kit-add: float-bob 3.5s ease-in-out infinite;
+	--leave-blur: 3px;
+}
+
+/* Mono: just a crisp hairline around cards and grey selection. Calm on purpose. */
+[data-theme='mono'] {
+	--kit-rim: color-mix(in oklch, var(--color-surface-50) 10%, transparent);
+	--kit-selection: color-mix(in oklch, var(--color-surface-50) 25%, transparent);
+	--kit-focus: var(--color-surface-200);
+}
+
+/* Paper (light mode first): cards sit on the page like paper on a desk, a highlighter
+   selection, an ink-blue cursor, and a hand-drawn wavy underline */
+[data-theme='paper'] {
+	--kit-rim: color-mix(in oklch, var(--color-surface-950) 10%, transparent);
+	--kit-glow: color-mix(in oklch, var(--color-surface-950) 8%, transparent);
+	--kit-focus: var(--color-primary-500);
+	--kit-selection: color-mix(in oklch, var(--color-warning-300) 60%, transparent);
+	--kit-caret: var(--color-primary-600);
+	--kit-tab-height: 0.375rem;
+	--kit-tab-mask: radial-gradient(circle at 50% 0, transparent 0.2rem, #000 0.22rem 0.3rem, transparent 0.32rem)
+		0 0 / 0.75rem 100%;
+}
+[data-mode='dark'][data-theme='paper'] {
+	--kit-rim: color-mix(in oklch, var(--color-surface-50) 10%, transparent);
+	--kit-glow: transparent;
+	--kit-selection: color-mix(in oklch, var(--color-warning-500) 40%, transparent);
+	--kit-caret: var(--color-primary-300);
+}
+
+/* Shared motion */
+@keyframes float-bob {
+	50% {
+		transform: translateY(-5px);
+	}
+}
+
+/* Typewriter: index cards (a hairline edge and a red rule along the top), a red-ribbon
+   selection, a typed underscore underline under the selected tab, and no glow at all:
+   it's ink on paper. */
+[data-theme='typewriter'] {
+	--kit-rim: color-mix(in oklch, var(--color-surface-950) 14%, transparent);
+	--kit-focus: var(--color-primary-500);
+	--kit-selection: color-mix(in oklch, var(--color-primary-500) 30%, transparent);
+	--kit-caret: var(--color-primary-600);
+	--kit-tab-height: 0.1875rem;
+	--kit-tab-mask: repeating-linear-gradient(90deg, #000 0 0.5rem, transparent 0.5rem 0.625rem);
+}
+[data-mode='dark'][data-theme='typewriter'] {
+	--kit-rim: color-mix(in oklch, var(--color-surface-50) 12%, transparent);
+	--kit-caret: var(--color-primary-400);
+}
+[data-theme='typewriter'] {
+	/* The red rule along the top of each index card (a background, so nothing moves) */
+	& .card {
+		background-image: linear-gradient(
+			to bottom,
+			color-mix(in oklch, var(--color-primary-500) 70%, transparent) 0 2px,
+			transparent 2px
+		);
+	}
+	/* Big headings underlined, the way a typist underlines: backspace and type _ */
+	& :is(h1, h2) {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.3em;
+	}
+	/* Typed letters bleed a touch of ink into the paper (light mode only: light type on
+	   a dark page just looks blurry) */
+	&:not([data-mode='dark']) body {
+		text-shadow: 0 0 0.6px currentColor;
+	}
+	/* Late and due-today flags are typed in red and underlined, not glowing */
+	& :is([data-due='overdue'], [data-due='today']) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	/* A block cursor where the browser supports it, like a typing cursor */
+	& :is(input, textarea) {
+		caret-shape: block;
+	}
+}
+/* Typewriter at night: the red ribbon reads brighter, so the card rule and the heading
+   underlines are typed in red */
+[data-mode='dark'][data-theme='typewriter'] {
+	--kit-selection: color-mix(in oklch, var(--color-primary-500) 38%, transparent);
+	& .card {
+		background-image: linear-gradient(to bottom, var(--color-primary-400) 0 2px, transparent 2px);
+	}
+	& :is(h1, h2) {
+		text-decoration-color: var(--color-primary-400);
+	}
+}
+
+/* Library: gilt rims in a deep shadow, oxblood focus and due flags, a double rule under
+   the selected tab. Quiet: no moving parts */
+[data-theme='library'] {
+	--kit-rim: color-mix(in oklch, var(--color-primary-500) 18%, transparent);
+	--kit-glow: color-mix(in oklch, var(--color-surface-950) 60%, transparent);
+	--kit-due: color-mix(in oklch, var(--color-secondary-500) 60%, transparent);
+	--kit-focus: var(--color-secondary-400);
+	--kit-selection: color-mix(in oklch, var(--color-secondary-500) 40%, transparent);
+	--kit-caret: var(--color-primary-400);
+	--kit-scrollbar: var(--color-surface-700);
+	--kit-tab-height: 0.3125rem;
+	--kit-tab-mask: linear-gradient(to bottom, #000 0 30%, transparent 30% 70%, #000 70%);
+}
