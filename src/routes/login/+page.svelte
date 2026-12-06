@@ -6,6 +6,9 @@
 	import { LogIn, UserRoundPlus } from '@lucide/svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
+	import ChessAccountField from '$lib/components/ChessAccountField.svelte';
+	import { accountProblem } from '$lib/chessAccount';
+	import { USERNAME } from '$lib/source';
 
 	let { form } = $props(); // what the action returned: { email, message } on error
 	// 'signin' | 'signup'. ?mode=signup opens on Create account (the invite page's button).
@@ -18,12 +21,19 @@
 	let username = $state('');
 	let email = $state('');
 	let password = $state('');
+	// The chess account, optional at sign-up (otherwise home asks for it)
+	/** @type {import('$lib/source').Source} */
+	let chessSource = $state('chesscom');
+	let chessUsername = $state('');
+	let chessProblem = $state('');
 	// A failed sign-in or sign-up sends the fields back: keep them filled in
 	$effect(() => {
 		if (form?.email) email = form.email;
 		if (form && 'username' in form) {
 			name = form.name ?? '';
 			username = form.username ?? '';
+			chessSource = form.chessSource === 'lichess' ? 'lichess' : 'chesscom';
+			chessUsername = form.chessUsername ?? '';
 		}
 	});
 
@@ -37,8 +47,21 @@
 
 	// use:enhance submits without a full page reload; this drives the button's spinner and text
 	/** @type {import('@sveltejs/kit').SubmitFunction} */
-	const submit = () => {
+	const submit = async ({ cancel }) => {
 		loading = true;
+		// A chess account typed in at sign-up: check it exists before making the account
+		const chess = chessUsername.trim();
+		chessProblem = '';
+		if (isSignUp && chess) {
+			chessProblem = USERNAME.test(chess)
+				? ((await accountProblem(chessSource, chess)) ?? '')
+				: 'That doesn’t look like a username: letters, numbers, - or _.';
+			if (chessProblem) {
+				loading = false;
+				cancel();
+				return;
+			}
+		}
 		return async ({ update }) => {
 			await update();
 			loading = false;
@@ -125,6 +148,27 @@
 				<p id="login-password-hint" class="text-sm text-muted">At least 8 characters.</p>
 			{/if}
 		</div>
+
+		{#if isSignUp}
+			<!-- Optional: skip it and the app asks once you're in (home) -->
+			<fieldset class="flex flex-col gap-3 border-t border-surface-200-800 pt-4">
+				<legend class="sr-only">Chess account</legend>
+				<div class="flex flex-col gap-0.5">
+					<p class="font-semibold">
+						Link your chess account <span class="font-normal text-muted">· optional</span>
+					</p>
+					<p class="text-sm text-muted">The games Skill Issue reviews. You can also do it later.</p>
+				</div>
+				<ChessAccountField
+					id="login-chess"
+					sourceName="chessSource"
+					usernameName="chessUsername"
+					problem={chessProblem}
+					bind:source={chessSource}
+					bind:username={chessUsername}
+				/>
+			</fieldset>
+		{/if}
 
 		{#if form?.message}
 			<p class="text-sm text-danger" role="alert">{form.message}</p>

@@ -12,9 +12,9 @@ flowchart TD
     HOME -- No --> WEL[Welcome page]
     WEL --> LOGIN[Sign up / Sign in]
     WEL --> LEGAL[Terms + Privacy]
-    LOGIN --> LINKED{Chess account linked?}
+    LOGIN --> LINKED{Chess account linked? optional at sign-up}
     HOME -- Yes --> LINKED
-    LINKED -- No --> LINK[Link chess.com or Lichess]
+    LINKED -- No --> LINK[Home: link chess.com or Lichess]
     LINK --> PLAYER
     LINKED -- Yes --> PLAYER[Your games /u/name]
     PLAYER --> CARDS[Blunder flashcards + patterns]
@@ -41,16 +41,18 @@ flowchart TD
 
 - The app is about your own games: you sign up, link your chess.com or Lichess account, and
   review your blunders. There's no searching other players.
-- Signed out: `Welcome.svelte` pitches the app, with signing up as its call to action. Keep it in
+- Signed out: `Welcome.svelte` pitches the app, with one Get started button (sign-up) as its call to action. Keep it in
   step with the features. The library stays open to everyone.
-- Signed in: home goes to your Today page, or to `/link` until an account is linked
-  (`src/routes/+page.server.js`).
-- `/link` (`LinkForm.svelte`): pick chess.com or Lichess, type the username; it's checked on that
-  site, then saved on the profile (`profiles.chess_username`, `/api/me`). No ownership check:
-  the games are public. Profile shows the linked account with a Change button.
+- Sign-up has an optional chess account field (`ChessAccountField.svelte`): checked on that
+  site in the browser first (`$lib/chessAccount.ts`), then saved with the new account.
+- Signed in: home goes to your Today page; until an account is linked, home shows the link form
+  (`LinkForm.svelte`) instead (`src/routes/+page.server.js`). There's no separate link page or tab.
+- Linking: pick chess.com or Lichess, type the username; it's checked on that site, then saved on
+  the profile (`profiles.chess_username`, `/api/me`). No ownership check: the games are public.
+  Profile's Chess account card opens the same form to change it.
 - `/u/...` needs sign-in (`PROTECTED`) and only shows your linked account: any other name
   redirects to yours, keeping the rest of the path (`src/routes/u/[username]/+layout.server.js`).
-- The nav's first tab is My games (or Link account), then Library and Profile.
+- The nav's first tab is My games (Home until an account is linked), then Library and Profile.
 
 ## Profile
 

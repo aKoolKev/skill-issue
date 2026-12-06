@@ -89,3 +89,14 @@ export async function setUsername(userId, value) {
 	}
 	return cleaned;
 }
+
+/**
+ * Links the user's chess account (a player key: "name", or "name@lichess"), or unlinks it with
+ * null. /api/me and sign-up check the key's shape first (PLAYER_KEY).
+ *
+ * @param {string} userId the signed-in user (locals.user.id), never from the browser
+ * @param {string | null} key
+ */
+export async function setChessUsername(userId, key) {
+	await db.update(profiles).set({ chessUsername: key }).where(eq(profiles.userId, userId));
+}
