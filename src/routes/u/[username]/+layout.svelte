@@ -266,7 +266,7 @@
 				<a
 					href={tab.href}
 					aria-current={tab.active ? 'page' : undefined}
-					class="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 font-medium whitespace-nowrap text-muted hover:text-surface-950-50 aria-[current=page]:border-primary-500 aria-[current=page]:text-surface-950-50 sm:px-4"
+					class="-mb-px flex items-center gap-1.5 border-b-2 border-transparent px-2 py-2 text-sm font-medium whitespace-nowrap text-muted hover:text-surface-950-50 aria-[current=page]:border-primary-500 aria-[current=page]:text-surface-950-50 min-[380px]:px-3 min-[380px]:text-base sm:gap-2 sm:px-4"
 				>
 					<tab.icon class="size-4" />
 					{tab.label}

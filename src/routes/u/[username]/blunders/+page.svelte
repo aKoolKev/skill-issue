@@ -160,14 +160,14 @@
 							{@const count = phases.find(([p]) => p === phase)?.[1] ?? 0}
 							<button
 								type="button"
-								class="flex flex-1 flex-col items-start rounded-base border border-surface-200-800 px-3 py-2 text-left hover:preset-tonal {filter.query ===
+								class="flex min-w-0 flex-1 flex-col items-start rounded-base border border-surface-200-800 px-2 py-2 text-left hover:preset-tonal sm:px-3 {filter.query ===
 								f.query
 									? 'preset-accent-soft'
 									: ''}"
 								aria-pressed={filter.query === f.query}
 								onclick={() => pick(f)}
 							>
-								<span class="text-xs text-muted">{f.label}</span>
+								<span class="text-xs whitespace-nowrap text-muted">{f.label}</span>
 								<span class="text-xl font-bold"
 									>{Math.round((count / player.cards.length) * 100)}%</span
 								>
@@ -190,7 +190,7 @@
 								>Your opponent blundered and you let them off the hook</span
 							>
 						</span>
-						<span class="text-xl font-bold">{missedWins}</span>
+						<span class="shrink-0 text-xl font-bold tabular-nums">{missedWins}</span>
 					</button>
 				</div>
 			</div>
@@ -270,7 +270,14 @@
 				{#if player.status === 'loading'}
 					Loading games…
 				{:else if toAnalyze.length}
-					Check {toAnalyze.length} {which === 'losses' ? 'losses' : 'games'}
+					Check {toAnalyze.length}
+					{which === 'losses'
+						? toAnalyze.length === 1
+							? 'loss'
+							: 'losses'
+						: toAnalyze.length === 1
+							? 'game'
+							: 'games'}
 				{:else}
 					No unchecked {which === 'losses' ? 'losses' : 'games'} left
 				{/if}
