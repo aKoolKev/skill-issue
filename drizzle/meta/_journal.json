@@ -15,6 +15,13 @@
 			"when": 1796587098037,
 			"tag": "0001_luxuriant_madame_web",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1796587911520,
+			"tag": "0002_condemned_mindworm",
+			"breakpoints": true
 		}
 	]
 }

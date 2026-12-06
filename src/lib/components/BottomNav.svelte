@@ -5,7 +5,9 @@
 	import UserAvatar from '$lib/components/UserAvatar.svelte';
 
 	// Desktop-only tabs stay out, so phones keep 5 tabs at most
-	let links = $derived(navLinks(Boolean(page.data.user)).filter((l) => !l.desktopOnly));
+	let links = $derived(
+		navLinks(Boolean(page.data.user), page.data.chessUsername).filter((l) => !l.desktopOnly)
+	);
 </script>
 
 <!-- Phones only (md:hidden); TopNav covers wider screens. Fixed to the bottom
