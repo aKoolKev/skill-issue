@@ -1,0 +1,37 @@
+# Each push to main is built here and uploaded to Netlify with its CLI, so Netlify spends no
+# build minutes. Needs two repository secrets: NETLIFY_AUTH_TOKEN (Netlify → User settings →
+# Applications → Personal access tokens) and NETLIFY_SITE_ID (Site configuration → General).
+# Kept cheap: one Linux job, npm cache, docs-only pushes skipped, a newer push cancels an
+# older deploy still running, and a time limit. Checks ran on the PR (ci.yml).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.claude/**'
+  # Run it by hand from the Actions tab (e.g. after changing an environment variable)
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Build and deploy to Netlify
+        run: npx --yes netlify-cli@27 deploy --build --prod --message "${{ github.event.head_commit.message || 'Manual deploy' }}"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
