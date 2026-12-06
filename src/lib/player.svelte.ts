@@ -14,7 +14,9 @@ import { classifyAll, families, loadBook, type Book } from './openings';
 import { Engine } from './engine';
 import { engineCount, findBlunders, type Card } from './analysis';
 import { grade, type Progress } from './review';
-import { load, readLocal, remove, save, writeLocal } from './storage';
+import { load, readLocal, save, writeLocal } from './storage';
+import { mergeBlunders, mergeProgress, mergeSince, mergeStreak, type SavedBlunders } from './merge';
+import { fetchSynced, pushSynced, type Kind, type Synced } from './sync';
 import {
 	countByTimeControl,
 	inTimeControl,
@@ -35,12 +37,6 @@ const AUTO_CHECK = 10;
 interface SavedMonth {
 	fetchedAt: number;
 	games: Game[];
-}
-
-interface SavedBlunders {
-	cards: Card[];
-	/** gameId → number of blunders found, for every game analysed */
-	analyzed: Record<string, number>;
 }
 
 /** "March 2026" from an archive URL ending in /2026/03 */
@@ -107,6 +103,53 @@ class Player {
 	/** Games that ended after this (the first visit on this device) are new: checked by themselves */
 	private since = 0;
 	private abort: AbortController | null = null;
+	/** Signed in: saves also go to the account, and opening a player merges the account's copy */
+	private signedIn = false;
+
+	/** Set by the player layout from the session; signing in mid-visit merges in the account */
+	setSignedIn(signedIn: boolean) {
+		const justSignedIn = signedIn && !this.signedIn;
+		this.signedIn = signedIn;
+		if (justSignedIn && this.status === 'ready') this.syncWithAccount(this.username);
+	}
+
+	/** Saves one kind of data in this browser and, when signed in, to the account */
+	private persist<K extends Kind>(kind: K, data: Synced[K], key = this.username) {
+		save(`${kind}:${key}`, data);
+		if (this.signedIn) pushSynced(key, kind, data);
+	}
+
+	/**
+	 * Merges the account's copy of this player with what's loaded (see $lib/merge.ts), keeps the
+	 * result here and in this browser, and sends back whatever the account didn't have.
+	 */
+	private async syncWithAccount(key: string) {
+		const remote = await fetchSynced(key);
+		if (!remote || this.username !== key) return;
+		const blunders = mergeBlunders(
+			{ cards: this.allCards, analyzed: this.analyzed },
+			remote.blunders
+		);
+		const merged: Partial<Synced> = {
+			blunders,
+			progress: mergeProgress(this.progress, remote.progress),
+			lines: mergeProgress(this.linesProgress, remote.lines),
+			streak: mergeStreak(this.streak, remote.streak),
+			since: mergeSince(this.since, remote.since)
+		};
+		this.allCards = blunders?.cards ?? [];
+		this.analyzed = blunders?.analyzed ?? {};
+		this.progress = merged.progress ?? {};
+		this.linesProgress = merged.lines ?? {};
+		this.streak = merged.streak;
+		this.since = merged.since ?? 0;
+		for (const kind of Object.keys(merged) as Kind[]) {
+			const value = merged[kind];
+			if (value === undefined) continue;
+			save(`${kind}:${key}`, value);
+			if (JSON.stringify(value) !== JSON.stringify(remote[kind])) pushSynced(key, kind, value);
+		}
+	}
 
 	/** Loads a player (no-op if they're already loaded or loading) */
 	async open(name: string) {
@@ -153,6 +196,8 @@ class Player {
 			this.streak = streak;
 			this.ratings = ratings;
 			this.since = since ?? 0;
+			if (this.signedIn) await this.syncWithAccount(key);
+			if (!stillCurrent()) return;
 
 			// Newest months first, one request at a time (chess.com asks for no parallel calls)
 			const archives = (await getArchives(key)).slice(-MONTHS).reverse();
@@ -201,7 +246,7 @@ class Player {
 	private async checkNew(key: string) {
 		if (!this.since) {
 			this.since = this.allGames[0]?.endTime ?? Date.now();
-			await save(`since:${key}`, this.since);
+			this.persist('since', this.since, key);
 			return;
 		}
 		const fresh = this.games
@@ -262,10 +307,7 @@ class Player {
 				this.analyzed = { ...this.analyzed, [game.id]: found.length };
 				finished += 1;
 				if (this.job) this.job = { ...this.job, done: this.job.done + 1 };
-				await save(`blunders:${key}`, {
-					cards: this.allCards,
-					analyzed: this.analyzed
-				} satisfies SavedBlunders);
+				this.persist('blunders', { cards: this.allCards, analyzed: this.analyzed }, key);
 			}
 		};
 
@@ -297,30 +339,31 @@ class Player {
 	/** Records a flashcard answer */
 	answer(card: Card, right: boolean) {
 		this.progress = { ...this.progress, [card.id]: grade(this.progress[card.id], right) };
-		save(`progress:${this.username}`, this.progress);
+		this.persist('progress', this.progress);
 	}
 
 	/** Records a practice run of an opening line: right means no mistakes */
 	answerLine(color: Color, lineId: number, right: boolean) {
 		const key = lineKey(color, lineId);
 		this.linesProgress = { ...this.linesProgress, [key]: grade(this.linesProgress[key], right) };
-		save(`lines:${this.username}`, this.linesProgress);
+		this.persist('lines', this.linesProgress);
 	}
 
 	/** Marks today's daily session as done */
 	finishDay() {
 		this.streak = extendStreak(this.streak);
-		save(`streak:${this.username}`, this.streak);
+		if (this.streak) this.persist('streak', this.streak);
 	}
 
-	/** Forgets this player's cards and progress on this device */
-	async clearBlunders() {
+	/** Forgets this player's cards and progress (on this device, and in the account if signed in) */
+	clearBlunders() {
 		this.stopAnalysis();
 		this.allCards = [];
 		this.analyzed = {};
 		this.progress = {};
-		await remove(`blunders:${this.username}`);
-		await remove(`progress:${this.username}`);
+		// Saved empty rather than removed, so the account's copy is emptied too
+		this.persist('blunders', { cards: [], analyzed: {} });
+		this.persist('progress', {});
 	}
 }
 

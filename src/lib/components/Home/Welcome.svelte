@@ -164,7 +164,7 @@
 		<h2 id="free-heading" class="h3 text-balance">Free, and no account needed</h2>
 		<p class="text-sm text-balance text-muted">
 			Everything runs in your browser, the engine included, and your progress is saved on this
-			device. Make an account to keep your theme and profile.
+			device. Make an account to keep your progress on every device.
 		</p>
 		<a href={resolve('/login')} class="cta btn preset-accent">
 			Create a free account

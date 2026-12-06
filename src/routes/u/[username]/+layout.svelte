@@ -5,7 +5,9 @@
 	import {
 		BookOpen,
 		CalendarCheck,
+		Cloud,
 		ExternalLink,
+		HardDrive,
 		Sparkles,
 		X,
 		Flame,
@@ -15,12 +17,18 @@
 	} from '@lucide/svelte';
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
+	import { flushSynced } from '$lib/sync';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
 	import SearchForm from '$lib/components/SearchForm.svelte';
 
 	let { children } = $props();
 
 	const username = $derived(page.params.username ?? '');
+	const signedIn = $derived(Boolean(page.data.user));
+	// Before opening the player, so the first load already merges the account's copy
+	$effect.pre(() => {
+		player.setSignedIn(signedIn);
+	});
 	$effect(() => {
 		player.open(username);
 	});
@@ -197,5 +205,22 @@
 		</nav>
 
 		{@render children()}
+
+		<!-- Where this player's cards and progress are kept (player.persist, $lib/sync.ts) -->
+		<p class="flex items-center gap-2 text-sm text-muted">
+			{#if signedIn}
+				<Cloud class="size-4 shrink-0" aria-hidden="true" />
+				Progress is saved to your account, on every device you sign in on.
+			{:else}
+				<HardDrive class="size-4 shrink-0" aria-hidden="true" />
+				<span>
+					Progress is saved in this browser only.
+					<a class="anchor" href={resolve('/login')}>Sign in</a> to keep it across devices.
+				</span>
+			{/if}
+		</p>
 	{/if}
 </main>
+
+<!-- Send saves still waiting to go to the account before the tab closes -->
+<svelte:window onpagehide={flushSynced} />

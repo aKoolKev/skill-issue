@@ -12,7 +12,8 @@ Search any chess.com player and get:
 - **Daily session.** A short session that mixes due cards with the costliest opening lines, with a day streak.
 
 Searching and drilling need no account: the chess runs in the browser and progress is saved on
-that device. Signing in (Neon Auth) adds a profile and a saved theme.
+that device. Signing in (Neon Auth) saves progress to the account too, so it follows you to
+other devices, and adds a profile and a saved theme.
 
 Built on the shell template ([aKoolKev/sveltekit-starter](https://github.com/aKoolKev/sveltekit-starter)):
 SvelteKit, Skeleton, Neon Postgres and Neon Auth, hosted on Netlify and built on GitHub Actions.
