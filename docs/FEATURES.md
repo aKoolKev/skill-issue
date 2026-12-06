@@ -17,6 +17,7 @@ flowchart TD
     WEL --> PLAYER
     DASH --> PLAYER[Player page /u/name]
     PLAYER --> CARDS[Blunder flashcards + patterns]
+    CARDS --> BOSS[Weakness bosses]
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
@@ -113,6 +114,16 @@ flowchart TD
 
 - `/u/[username]/today`: due cards mixed with the costliest opening lines, with a day streak
   (`$lib/daily.ts`).
+
+## Weakness bosses
+
+- Each kind of blunder with cards (hung piece, allowed fork...) is a boss (`$lib/bosses.ts`).
+  Its health is its cards not learned yet (below the top two boxes), so learning them does damage;
+  new blunders of that kind found later heal it. Beaten once every card is learned.
+- The current boss is the one with the most health, skipping Positional. Today shows it with its
+  health bar and a Fight boss button: a review of just that kind (`/review?type=...`,
+  `BossCard.svelte`).
+- Blunders lists every boss, beaten ones crossed out with a trophy.
 
 ## XP, combos and levels
 

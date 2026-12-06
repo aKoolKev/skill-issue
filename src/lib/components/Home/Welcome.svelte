@@ -53,7 +53,7 @@
 		{
 			icon: ChartPie,
 			title: 'Your blunder patterns',
-			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate. See which one keeps costing you, and whether it’s the opening, middlegame or endgame.'
+			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate. Each kind is a boss to beat by learning its cards, and you see whether it’s the opening, middlegame or endgame.'
 		},
 		{
 			icon: Target,

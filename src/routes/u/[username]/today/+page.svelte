@@ -9,6 +9,8 @@
 	import LessonPlayer from '$lib/components/LessonPlayer.svelte';
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
 	import LevelBar from '$lib/components/LevelBar.svelte';
+	import BossCard from '$lib/components/BossCard.svelte';
+	import { bosses, currentBoss } from '$lib/bosses';
 
 	// Today's session: a handful of due blunder cards with an opening line or two mixed in.
 	// Finishing it counts toward the streak.
@@ -33,6 +35,7 @@
 	const doneLines = $derived(steps.length - doneCards);
 	const finished = $derived(started && index >= steps.length);
 	const ready = $derived(player.status === 'ready' && player.book);
+	const boss = $derived(currentBoss(bosses(player.cards, player.progress)));
 
 	function start() {
 		steps = plan;
@@ -121,6 +124,9 @@
 				</div>
 			{/if}
 		</div>
+		{#if ready && boss}
+			<BossCard {boss} />
+		{/if}
 	{:else if finished}
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">
 			<p class="flex items-center gap-2 h4">
