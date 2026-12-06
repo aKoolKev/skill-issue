@@ -20,6 +20,7 @@
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
 	import { flushSynced } from '$lib/sync';
+	import { parsePlayer, SOURCES } from '$lib/source';
 	import { sendJson } from '$lib/api';
 	import { invalidate } from '$app/navigation';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
@@ -29,6 +30,9 @@
 
 	const username = $derived(page.params.username ?? '');
 	const signedIn = $derived(Boolean(page.data.user));
+	// "name@lichess" → name, on Lichess
+	const who = $derived(parsePlayer(username));
+	const site = $derived(SOURCES[who.source].label);
 
 	// "This is me": saved on the profile; opening the app then comes straight here (/api/me)
 	const isMe = $derived(page.data.chessUsername === username.toLowerCase());
@@ -87,13 +91,13 @@
 </script>
 
 <svelte:head>
-	<title>{player.profile?.username ?? username} · Skill Issue</title>
+	<title>{player.profile?.username ?? who.username} · Skill Issue</title>
 </svelte:head>
 
 <main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
 	{#if player.status === 'missing'}
 		<section class="flex max-w-lg flex-col gap-4 card preset-filled-surface-100-900 p-5">
-			<h1 class="h4">No chess.com player called “{username}”</h1>
+			<h1 class="h4">No {site} player called “{who.username}”</h1>
 			<p class="text-muted">Check the spelling and try again.</p>
 			<SearchForm />
 		</section>
@@ -101,8 +105,8 @@
 		<section
 			class="flex max-w-lg flex-col items-start gap-3 card preset-filled-surface-100-900 p-5"
 		>
-			<h1 class="h4">Couldn’t load {username}</h1>
-			<p class="text-muted">{player.error}. chess.com may be busy; try again in a moment.</p>
+			<h1 class="h4">Couldn’t load {who.username}</h1>
+			<p class="text-muted">{player.error}. {site} may be busy; try again in a moment.</p>
 			<button type="button" class="btn preset-accent" onclick={() => player.open(username)}>
 				<RotateCw class="size-4" /> Try again
 			</button>
@@ -114,7 +118,7 @@
 				{#if player.profile?.avatar}
 					<Avatar.Image src={player.profile.avatar} alt="" />
 				{/if}
-				<Avatar.Fallback>{username.slice(0, 2).toUpperCase()}</Avatar.Fallback>
+				<Avatar.Fallback>{who.username.slice(0, 2).toUpperCase()}</Avatar.Fallback>
 			</Avatar>
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
 				<h1 class="flex flex-wrap items-center gap-2 h3">
@@ -123,13 +127,13 @@
 					{/if}
 					{player.profile?.username ?? username}
 					{#if player.profile}
-						<!-- eslint-disable svelte/no-navigation-without-resolve -- chess.com, not this app -->
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- chess.com or Lichess, not this app -->
 						<a
 							href={player.profile.url}
 							target="_blank"
 							rel="noreferrer"
 							class="btn-icon btn-icon-sm hover:preset-tonal"
-							aria-label="Open profile on chess.com"><ExternalLink class="size-4" /></a
+							aria-label="Open profile on {site}"><ExternalLink class="size-4" /></a
 						>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{/if}

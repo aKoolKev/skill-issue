@@ -10,6 +10,8 @@ import {
 	type Ratings
 } from './chesscom';
 import { toGame, type Color, type Game } from './games';
+import * as lichess from './lichess';
+import { parsePlayer, type Source } from './source';
 import { classifyAll, families, loadBook, type Book } from './openings';
 import { Engine } from './engine';
 import { engineCount, findBlunders, type Card } from './analysis';
@@ -59,6 +61,8 @@ const byNewest = (a: { endTime: number }, b: { endTime: number }) => b.endTime -
 class Player {
 	/** Lowercase username */
 	username = $state('');
+	/** Where the games come from (parsed from the username key: "name@lichess" is Lichess) */
+	source = $state<Source>('chesscom');
 	profile = $state<Profile | null>(null);
 	ratings = $state<Ratings>({});
 	/** Every game loaded, whatever the time control */
@@ -176,16 +180,22 @@ class Player {
 		const stillCurrent = () => this.username === key;
 		try {
 			this.loadingLabel = 'Finding player…';
-			const profile = await getProfile(key);
+			const { source, username: name } = parsePlayer(key);
+			this.source = source;
+			// Lichess sends the profile and ratings together; chess.com needs two requests
+			const user =
+				source === 'lichess'
+					? await lichess.getUser(name)
+					: { profile: await getProfile(name), ratings: null };
 			if (!stillCurrent()) return;
-			this.profile = profile;
+			this.profile = user.profile;
 
 			const [blunders, progress, linesProgress, streak, ratings, since] = await Promise.all([
 				load<SavedBlunders>(`blunders:${key}`),
 				load<Progress>(`progress:${key}`),
 				load<Progress>(`lines:${key}`),
 				load<Streak>(`streak:${key}`),
-				getRatings(key).catch(() => ({})),
+				user.ratings ?? getRatings(name).catch(() => ({})),
 				load<number>(`since:${key}`)
 			]);
 			if (!stillCurrent()) return;
@@ -199,16 +209,23 @@ class Player {
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
-			// Newest months first, one request at a time (chess.com asks for no parallel calls)
-			const archives = (await getArchives(key)).slice(-MONTHS).reverse();
-			this.latestArchive = archives[0] ?? '';
-			const games: Game[] = [];
-			for (const url of archives) {
-				if (!stillCurrent()) return;
-				this.loadingLabel = `Loading ${monthLabel(url)}…`;
-				games.push(...(await this.month(url, key)));
-				this.allGames = [...games].sort(byNewest).slice(0, MAX_GAMES);
-				if (games.length >= MAX_GAMES) break;
+			if (source === 'lichess') {
+				this.loadingLabel = 'Loading games…';
+				this.allGames = await this.lichessGames(key, name, (count) => {
+					if (stillCurrent()) this.loadingLabel = `Loading games… ${count}`;
+				});
+			} else {
+				// Newest months first, one request at a time (chess.com asks for no parallel calls)
+				const archives = (await getArchives(name)).slice(-MONTHS).reverse();
+				this.latestArchive = archives[0] ?? '';
+				const games: Game[] = [];
+				for (const url of archives) {
+					if (!stillCurrent()) return;
+					this.loadingLabel = `Loading ${monthLabel(url)}…`;
+					games.push(...(await this.month(url, key, name)));
+					this.allGames = [...games].sort(byNewest).slice(0, MAX_GAMES);
+					if (games.length >= MAX_GAMES) break;
+				}
 			}
 			if (!stillCurrent()) return;
 			this.status = 'ready';
@@ -226,15 +243,19 @@ class Player {
 	/** Back on a player already loaded: picks up games played since, then checks the new ones */
 	private async refresh() {
 		const key = this.username;
-		if (!this.latestArchive || this.job) return;
+		const { source, username: name } = parsePlayer(key);
+		if ((source === 'chesscom' && !this.latestArchive) || this.job) return;
 		try {
-			const fresh = await this.month(this.latestArchive, key);
+			const fresh =
+				source === 'lichess'
+					? await this.lichessGames(key, name)
+					: await this.month(this.latestArchive, key, name);
 			if (this.username !== key) return;
 			const known = new Set(this.allGames.map((game) => game.id));
 			const added = fresh.filter((game) => !known.has(game.id));
 			if (added.length) this.allGames = [...added, ...this.allGames].sort(byNewest);
 		} catch {
-			return; // chess.com busy: what's loaded is still good
+			return; // the site is busy: what's loaded is still good
 		}
 		await this.checkNew(key);
 	}
@@ -261,15 +282,39 @@ class Player {
 		this.autoChecked = { games: done, cards: this.allCards.length - before };
 	}
 
+	/**
+	 * A Lichess player's last few months of games. Lichess exports them in one list, so the saved
+	 * copy is topped up with games since its newest once it's older than FRESH_MS.
+	 */
+	private async lichessGames(
+		key: string,
+		name: string,
+		onProgress?: (count: number) => void
+	): Promise<Game[]> {
+		const cacheKey = `lichess:${key}`;
+		const saved = await load<SavedMonth>(cacheKey);
+		if (saved && Date.now() - saved.fetchedAt < FRESH_MS) return saved.games;
+		const oldest = Date.now() - MONTHS * 31 * 24 * 60 * 60_000;
+		const since = saved?.games[0] ? saved.games[0].endTime + 1 : oldest;
+		const fresh = await lichess.getGames(name, since, MAX_GAMES, onProgress);
+		const known = new Set(fresh.map((game) => game.id));
+		const games = [...fresh, ...(saved?.games ?? []).filter((game) => !known.has(game.id))]
+			.filter((game) => game.endTime >= oldest)
+			.sort(byNewest)
+			.slice(0, MAX_GAMES);
+		await save(cacheKey, { fetchedAt: Date.now(), games } satisfies SavedMonth);
+		return games;
+	}
+
 	/** One month of games, from the saved copy when it's still good */
-	private async month(url: string, key: string): Promise<Game[]> {
+	private async month(url: string, key: string, name: string): Promise<Game[]> {
 		const cacheKey = `month:${key}:${url}`;
 		const saved = await load<SavedMonth>(cacheKey);
 		if (saved && (!isCurrentMonth(url) || Date.now() - saved.fetchedAt < FRESH_MS)) {
 			return saved.games;
 		}
 		const games = (await getMonth(url))
-			.map((raw) => toGame(raw, key))
+			.map((raw) => toGame(raw, name))
 			.filter((game): game is Game => game !== null);
 		await save(cacheKey, { fetchedAt: Date.now(), games } satisfies SavedMonth);
 		return games;

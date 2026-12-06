@@ -14,7 +14,8 @@ already decided: build the app's own features, don't re-decide these.
 ## The chess side
 
 - The chess pages (`/u/[username]/...`, `/library`) run in the browser only (`ssr = false` in their
-  `+layout.ts`): chess.com's public API (`$lib/chesscom.ts`), Stockfish in a Web Worker
+  `+layout.ts`): chess.com's and Lichess's public APIs (`$lib/chesscom.ts`, `$lib/lichess.ts`;
+  a player key is `name` or `name@lichess`, `$lib/source.ts`), Stockfish in a Web Worker
   (`$lib/engine.ts`, copied to `static/engine/` on install) and the board (chessground).
 - Their progress (engine results, flashcards, streak) is saved in IndexedDB through
   `$lib/storage.ts`, and for signed-in users also to `player_data` (`$lib/sync.ts`, merged on load

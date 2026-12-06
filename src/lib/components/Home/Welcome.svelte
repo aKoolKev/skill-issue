@@ -23,13 +23,13 @@
 	// everything. The search is the call to action: it works without an account.
 	const TAGLINE = 'It’s not bad luck. It’s a skill issue.';
 	const PITCH =
-		'Search any chess.com player. Their blunders become flashcards you drill until they stick, and their openings become lessons for the lines they actually play.';
+		'Search any chess.com or Lichess player. Their blunders become flashcards you drill until they stick, and their openings become lessons for the lines they actually play.';
 
 	const steps = [
 		{
 			icon: Search,
 			title: 'Search your username',
-			text: 'Your last six months of chess.com games load in seconds.'
+			text: 'Your last six months of chess.com or Lichess games load in seconds.'
 		},
 		{
 			icon: Cpu,

@@ -68,8 +68,12 @@ flowchart TD
 
 ## Player page
 
-- `/u/[username]`: the last 6 months of chess.com games (up to 400) from the public API
-  (`$lib/chesscom.ts`, `$lib/games.ts`). Past months are cached in IndexedDB.
+- `/u/[username]`: the last 6 months of games (up to 400) from chess.com's public API
+  (`$lib/chesscom.ts`, `$lib/games.ts`; past months cached in IndexedDB) or, for
+  `/u/name@lichess`, Lichess's games export (`$lib/lichess.ts`, streamed with a running count,
+  cached and topped up after 15 minutes). The search picks the site (`$lib/source.ts`); the
+  `@lichess` key keeps each site's saved data and account copy separate. Lichess speeds map onto
+  the same time controls (classical added; correspondence counts as daily).
 - Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
   signed in or not.
 - Signed in, it's also saved to the account (`player_data`, one row per player and kind) through

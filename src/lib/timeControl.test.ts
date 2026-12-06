@@ -24,7 +24,8 @@ describe('time controls', () => {
 	it('only accepts known values from storage', () => {
 		expect(isTimeControl('rapid')).toBe(true);
 		expect(isTimeControl('all')).toBe(true);
-		expect(isTimeControl('classical')).toBe(false);
+		expect(isTimeControl('classical')).toBe(true);
+		expect(isTimeControl('correspondence')).toBe(false);
 		expect(isTimeControl(null)).toBe(false);
 	});
 });
