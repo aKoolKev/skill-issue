@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { ArrowRight, Check, Eye, X } from '@lucide/svelte';
+	import { grade as gradeMove, type Verdict } from '$lib/grade';
+	import Spinner from './Spinner.svelte';
 	import { shortDate } from '$lib/games';
 	import type { Card } from '$lib/analysis';
 	import { blunderType, gamePhase, isMissedWin, PHASES, TYPES } from '$lib/tactics';
@@ -15,22 +17,27 @@
 		onnext
 	}: {
 		card: Card;
-		/** Called once, with whether the move played was the engine's */
+		/** Called once, with whether the move played was right (the engine's, or as good) */
 		onanswer: (right: boolean) => void;
 		onnext: () => void;
 	} = $props();
 
-	let answer = $state<{ right: boolean; uci: string } | null>(null);
+	let answer = $state<{ verdict: Verdict; uci: string } | null>(null);
+	/** A move the engine is checking (not its own, not the game's) */
+	let checking = $state('');
 	let revision = $state(0);
 
-	function grade(uci: string) {
-		if (answer) return;
-		// Promotions: compare squares only, since the board always promotes to a queen
-		const right = uci.slice(0, 4) === card.bestUci.slice(0, 4);
-		answer = { right, uci };
+	async function grade(uci: string) {
+		if (answer || checking) return;
+		checking = uci || 'none';
+		const verdict = await gradeMove(card, uci);
+		checking = '';
+		answer = { verdict, uci };
 		revision += 1;
-		onanswer(right);
+		onanswer(verdict !== 'wrong');
 	}
+
+	const right = $derived(answer !== null && answer.verdict !== 'wrong');
 
 	const type = $derived(TYPES[blunderType(card)]);
 	const why = $derived(explain(card));
@@ -40,7 +47,8 @@
 	const arrows = $derived.by((): Arrow[] => {
 		if (!answer) return [];
 		const shown: Arrow[] = [{ ...squares(card.bestUci), color: 'green' }];
-		if (!answer.right && answer.uci) shown.unshift({ ...squares(answer.uci), color: 'red' });
+		if (answer.uci && answer.verdict !== 'best')
+			shown.unshift({ ...squares(answer.uci), color: right ? 'green' : 'red' });
 		return shown;
 	});
 	const pct = (chance: number) => `${Math.round(chance * 100)}%`;
@@ -50,7 +58,7 @@
 	<Board
 		fen={card.fen}
 		orientation={card.color}
-		movable={answer ? undefined : card.color}
+		movable={answer || checking ? undefined : card.color}
 		{arrows}
 		{revision}
 		onmove={grade}
@@ -74,26 +82,31 @@
 			{/if}
 		</div>
 
-		{#if !answer}
+		{#if checking}
+			<p class="flex items-center gap-2 text-sm text-muted" aria-live="polite">
+				<Spinner /> Checking your move…
+			</p>
+		{:else if !answer}
 			<button type="button" class="btn self-start preset-tonal" onclick={() => grade('')}>
 				<Eye class="size-4" /> Show answer
 			</button>
 		{:else}
 			<div
-				class="flex flex-col gap-2 card p-4 {answer.right
-					? 'bg-success-500/15'
-					: 'bg-error-500/15'}"
+				class="flex flex-col gap-2 card p-4 {right ? 'bg-success-500/15' : 'bg-error-500/15'}"
 				aria-live="polite"
 			>
 				<p class="flex items-center gap-2 font-semibold">
-					{#if answer.right}
+					{#if answer.verdict === 'best'}
 						<Check class="size-5" /> That’s it!
+					{:else if answer.verdict === 'also-good'}
+						<Check class="size-5" /> That works too!
 					{:else}
 						<X class="size-5" /> {answer.uci ? 'Not quite.' : 'Here’s the answer.'}
 					{/if}
 				</p>
 				<p>
-					Best: <strong class="font-mono">{card.best}</strong>
+					{answer.verdict === 'also-good' ? 'Also good, the engine’s pick:' : 'Best:'}
+					<strong class="font-mono">{card.best}</strong>
 					{#if card.line.length > 1}
 						<span class="font-mono text-sm opacity-80">→ {card.line.slice(1).join(' ')}</span>
 					{/if}

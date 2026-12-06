@@ -75,6 +75,9 @@ flowchart TD
   chances that wasn't the engine's move becomes a card (`$lib/analysis.ts`).
 - Cards are tagged by kind and phase (`$lib/tactics.ts`), explained in words (`$lib/explain.ts`),
   and come back on a spaced-repetition schedule (`$lib/review.ts`, `/u/[username]/review`).
+- A move other than the engine's counts as right when it keeps the winning chances within 5
+  points of the position's value: the engine checks it (`$lib/grade.ts`) and shows its own move
+  as also good.
 - Missed wins: the opponent blundered and the player didn't punish it.
 - Any card can be shared as a picture (`$lib/share.ts`, `ShareCard.svelte`).
 
