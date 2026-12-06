@@ -2,6 +2,7 @@
 // https://lichess.org/api. Like chess.com, it asks for one request at a time.
 import { PlayerNotFound, type Profile, type Ratings } from './chesscom';
 import type { Color, Game, Result } from './games';
+import { fetchWithRetry } from './fetchRetry';
 
 const SITE = 'https://lichess.org';
 
@@ -35,7 +36,7 @@ const DRAWS = new Set(['draw', 'stalemate']);
 const SKIP = new Set(['aborted', 'noStart', 'created', 'started', 'unknownFinish']);
 
 async function getJson(url: string) {
-	const res = await fetch(url, { headers: { accept: 'application/json' } });
+	const res = await fetchWithRetry(url, { headers: { accept: 'application/json' } });
 	if (res.status === 404) throw new PlayerNotFound();
 	if (!res.ok) throw new Error(`Lichess answered ${res.status}`);
 	return res.json();
@@ -104,9 +105,10 @@ export async function getGames(
 		tags: 'false',
 		opening: 'false'
 	});
-	const res = await fetch(`${SITE}/api/games/user/${encodeURIComponent(username)}?${params}`, {
-		headers: { accept: 'application/x-ndjson' }
-	});
+	const res = await fetchWithRetry(
+		`${SITE}/api/games/user/${encodeURIComponent(username)}?${params}`,
+		{ headers: { accept: 'application/x-ndjson' } }
+	);
 	if (res.status === 404) throw new PlayerNotFound();
 	if (!res.ok) throw new Error(`Lichess answered ${res.status}`);
 	const games: Game[] = [];
