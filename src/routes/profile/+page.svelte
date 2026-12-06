@@ -3,7 +3,8 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CalendarDays, LogOut, Mail, TriangleAlert } from '@lucide/svelte';
+	import { CalendarDays, LogOut, Mail, Swords, TriangleAlert } from '@lucide/svelte';
+	import { parsePlayer, SOURCES } from '$lib/source';
 	import UserAvatar from '$lib/components/UserAvatar.svelte';
 	import { pageTitle } from '$lib/title';
 	import { toaster } from '$lib/toaster';
@@ -14,6 +15,8 @@
 	let { data, form } = $props();
 
 	const user = $derived(data.user);
+	// The linked chess account, "name" or "name@lichess"
+	const chess = $derived(data.chessUsername ? parsePlayer(data.chessUsername) : null);
 	// The name field starts as the saved name; a failed save keeps what was typed
 	// untrack = "only the starting value"
 	let name = $state(untrack(() => data.user?.name ?? ''));
@@ -114,6 +117,23 @@
 			{/if}
 		</div>
 	</header>
+
+	<!-- The chess account the app reviews (/link) -->
+	<section aria-labelledby="chess-heading" class="reveal-in flex flex-col gap-3">
+		<h2 id="chess-heading" class="h6">Chess account</h2>
+		<div class="flex flex-wrap items-center gap-3 card preset-filled-surface-100-900 p-4">
+			<Swords class="size-5 shrink-0 text-accent-icon" aria-hidden="true" />
+			<p class="min-w-0 flex-1">
+				{#if chess}
+					<span class="font-semibold break-all">{chess.username}</span>
+					<span class="text-muted">on {SOURCES[chess.source].label}</span>
+				{:else}
+					<span class="text-muted">None linked yet</span>
+				{/if}
+			</p>
+			<a href={resolve('/link')} class="btn-secondary btn-sm">{chess ? 'Change' : 'Link'}</a>
+		</div>
+	</section>
 
 	<!-- Edit your name -->
 	<section aria-labelledby="account-heading" class="reveal-in flex flex-col gap-3">

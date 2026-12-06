@@ -22,7 +22,7 @@
 			{@const Icon = link.icon}
 			<Navigation.TriggerAnchor
 				href={link.href}
-				aria-current={isActive(link.href, page.url.pathname) ? 'page' : undefined}
+				aria-current={isActive(link.section ?? link.href, page.url.pathname) ? 'page' : undefined}
 				class="group gap-0.5 py-1 aria-[current=page]:text-accent"
 			>
 				{#if link.avatar && page.data.avatarUrl}

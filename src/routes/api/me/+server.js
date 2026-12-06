@@ -6,8 +6,8 @@ import { readJson } from '$lib/server/body';
 import { PLAYER_KEY } from '$lib/source';
 
 /**
- * Marks which player (a chess.com username, or a Lichess one ending in @lichess) is the signed-in user ("This is me" on a player page), or clears
- * it with null. Opening the app then goes to that player's Today page (src/routes/+page.server.js).
+ * Links the signed-in user's chess account: a chess.com username, or a Lichess one ending in
+ * @lichess (the /link page). The chess pages then show that account (src/routes/u/[username]).
  *
  * @type {import('./$types').RequestHandler}
  */

@@ -8,28 +8,30 @@
 		Cpu,
 		Layers,
 		Library,
+		Link,
 		Lock,
-		Search,
 		Target,
 		TrendingDown,
 		Zap
 	} from '@lucide/svelte';
-	import SearchForm from '$lib/components/SearchForm.svelte';
 	import { CONCEPTS } from '$lib/data/library';
 	import { APP_NAME } from '$lib/title';
 
 	// The signed-out home page: what the app is, for visitors before they sign up.
 	// Keep it in step with what the app does (CLAUDE.md): pitch the best features, don't list
-	// everything. The search is the call to action: it works without an account.
+	// everything. The call to action is an account: it's where your chess account gets linked.
+	// The login page opened on Create account
+	const signUp = resolve('/login') + '?mode=signup';
+
 	const TAGLINE = 'It’s not bad luck. It’s a skill issue.';
 	const PITCH =
-		'Search any chess.com or Lichess player. Their blunders become flashcards you drill until they stick, and their openings become lessons for the lines they actually play.';
+		'Link your chess.com or Lichess account. Your blunders become flashcards you drill until they stick, and your openings become lessons for the lines you actually play.';
 
 	const steps = [
 		{
-			icon: Search,
-			title: 'Search your username',
-			text: 'Your last six months of chess.com or Lichess games load in seconds.'
+			icon: Link,
+			title: 'Link your account',
+			text: 'Make a free account and type your chess.com or Lichess username. Your last six months of games load in seconds.'
 		},
 		{
 			icon: Cpu,
@@ -80,15 +82,20 @@
 
 <div class="flex w-full flex-col items-center gap-12">
 	<!-- Hero: rises in on load, and zooms back and fades as you scroll on (see the styles below).
-	     The search is the call to action, so it sits right under the pitch. -->
+	     Signing up is the call to action, so it sits right under the pitch. -->
 	<header class="hero flex w-full max-w-2xl flex-col items-center gap-4 pt-6 text-center sm:pt-10">
 		<div class="flex flex-col items-center gap-2">
 			<h1 class="intro h1" style:--i={0}>{APP_NAME}</h1>
 			<p class="intro h4 font-semibold text-balance" style:--i={1}>{TAGLINE}</p>
 		</div>
 		<p class="intro max-w-xl text-balance text-muted" style:--i={2}>{PITCH}</p>
-		<div class="intro w-full card preset-filled-surface-100-900 p-5 text-left sm:p-6" style:--i={3}>
-			<SearchForm autofocus />
+		<div class="intro flex flex-wrap justify-center gap-2" style:--i={3}>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+			<a href={signUp} class="btn preset-accent btn-lg">
+				Link your chess account
+				<ArrowRight class="size-5" />
+			</a>
+			<a href={resolve('/login')} class="btn preset-tonal btn-lg">Sign in</a>
 		</div>
 	</header>
 
@@ -140,7 +147,7 @@
 		</div>
 	</section>
 
-	<!-- The library: no username needed -->
+	<!-- The library: open to everyone -->
 	<a
 		href={resolve('/library')}
 		class="reveal flex w-full flex-col gap-2 card border border-surface-200-800 p-5 transition-colors hover:preset-tonal sm:flex-row sm:items-center sm:gap-4"
@@ -150,23 +157,24 @@
 			<h2 class="h5">The library</h2>
 			<p class="text-sm text-muted">
 				Forks, pins, back-rank mates, outposts, the Lucena position: {CONCEPTS.length} ideas every player
-				should know, with examples, puzzles and a quiz. No username needed.
+				should know, with examples, puzzles and a quiz. Free to read without an account.
 			</p>
 		</div>
 	</a>
 
-	<!-- Closing: free, no account needed; an account is there for those who want one -->
+	<!-- Closing: free, and the account is what keeps it all -->
 	<section
 		aria-labelledby="free-heading"
 		class="reveal flex max-w-lg flex-col items-center gap-3 pb-8 text-center"
 	>
 		<Lock class="size-5 text-accent-icon" aria-hidden="true" />
-		<h2 id="free-heading" class="h3 text-balance">Free, and no account needed</h2>
+		<h2 id="free-heading" class="h3 text-balance">Free, and yours on every device</h2>
 		<p class="text-sm text-balance text-muted">
-			Everything runs in your browser, the engine included, and your progress is saved on this
-			device. Make an account to keep your progress on every device.
+			The engine runs in your browser, so it costs nothing to check your games. Your cards, streak
+			and XP are saved to your account and follow you to every device.
 		</p>
-		<a href={resolve('/login')} class="cta btn preset-accent">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+		<a href={signUp} class="cta btn preset-accent">
 			Create a free account
 			<ArrowRight class="arrow size-4" />
 		</a>

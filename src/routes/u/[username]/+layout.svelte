@@ -8,9 +8,6 @@
 		Cloud,
 		CloudOff,
 		ExternalLink,
-		UserCheck,
-		UserRound,
-		HardDrive,
 		Sparkles,
 		X,
 		Flame,
@@ -23,10 +20,7 @@
 	import { flushSynced } from '$lib/sync';
 	import LevelBar from '$lib/components/LevelBar.svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
-	import { sendJson } from '$lib/api';
-	import { invalidate } from '$app/navigation';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
-	import SearchForm from '$lib/components/SearchForm.svelte';
 
 	let { children } = $props();
 
@@ -36,21 +30,11 @@
 	const who = $derived(parsePlayer(username));
 	const site = $derived(SOURCES[who.source].label);
 
-	// "This is me": saved on the profile; opening the app then comes straight here (/api/me)
-	const isMe = $derived(page.data.chessUsername === username.toLowerCase());
-	let savingMe = $state(false);
-
 	let retrying = $state(false);
 	async function retry() {
 		retrying = true;
 		await player.retryMissing();
 		retrying = false;
-	}
-	async function setMe(chessUsername: string | null) {
-		savingMe = true;
-		await sendJson('/api/me', 'PUT', { chessUsername });
-		await invalidate('app:me');
-		savingMe = false;
 	}
 	// Before opening the player, so the first load already merges the account's copy
 	$effect.pre(() => {
@@ -107,8 +91,10 @@
 	{#if player.status === 'missing'}
 		<section class="flex max-w-lg flex-col gap-4 card preset-filled-surface-100-900 p-5">
 			<h1 class="h4">No {site} player called “{who.username}”</h1>
-			<p class="text-muted">Check the spelling and try again.</p>
-			<SearchForm />
+			<p class="text-muted">
+				The account you linked doesn’t exist anymore, or was renamed. Link the right one.
+			</p>
+			<a href={resolve('/link')} class="btn self-start preset-accent">Change account</a>
 		</section>
 	{:else if player.status === 'error'}
 		<section
@@ -161,28 +147,6 @@
 					{/if}
 					{#if player.xp}
 						<LevelBar xp={player.xp} compact />
-					{/if}
-					{#if signedIn && player.profile}
-						{#if isMe}
-							<span class="badge flex items-center gap-1 preset-accent-soft">
-								<UserCheck class="size-3.5" aria-hidden="true" /> You
-							</span>
-							<button
-								type="button"
-								class="btn-ghost btn-sm"
-								disabled={savingMe}
-								onclick={() => setMe(null)}>Not you?</button
-							>
-						{:else}
-							<button
-								type="button"
-								class="btn-secondary btn-sm"
-								disabled={savingMe}
-								onclick={() => setMe(username)}
-							>
-								<UserRound class="size-4" aria-hidden="true" /> This is me
-							</button>
-						{/if}
 					{/if}
 				</div>
 			</div>
@@ -276,18 +240,10 @@
 
 		{@render children()}
 
-		<!-- Where this player's cards and progress are kept (player.persist, $lib/sync.ts) -->
+		<!-- Where the cards and progress are kept (player.persist, $lib/sync.ts) -->
 		<p class="flex items-center gap-2 text-sm text-muted">
-			{#if signedIn}
-				<Cloud class="size-4 shrink-0" aria-hidden="true" />
-				Progress is saved to your account, on every device you sign in on.
-			{:else}
-				<HardDrive class="size-4 shrink-0" aria-hidden="true" />
-				<span>
-					Progress is saved in this browser only.
-					<a class="anchor" href={resolve('/login')}>Sign in</a> to keep it across devices.
-				</span>
-			{/if}
+			<Cloud class="size-4 shrink-0" aria-hidden="true" />
+			Progress is saved to your account, on every device you sign in on.
 		</p>
 	{/if}
 </main>
