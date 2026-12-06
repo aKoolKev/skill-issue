@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDays, LogOut, Mail, Swords, TriangleAlert } from '@lucide/svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
+	import LinkForm from '$lib/components/LinkForm.svelte';
 	import UserAvatar from '$lib/components/UserAvatar.svelte';
 	import { pageTitle } from '$lib/title';
 	import { toaster } from '$lib/toaster';
@@ -17,6 +18,7 @@
 	const user = $derived(data.user);
 	// The linked chess account, "name" or "name@lichess"
 	const chess = $derived(data.chessUsername ? parsePlayer(data.chessUsername) : null);
+	let changingChess = $state(false);
 	// The name field starts as the saved name; a failed save keeps what was typed
 	// untrack = "only the starting value"
 	let name = $state(untrack(() => data.user?.name ?? ''));
@@ -118,7 +120,7 @@
 		</div>
 	</header>
 
-	<!-- The chess account the app reviews (/link) -->
+	<!-- The chess account the app reviews: Change opens the link form right here -->
 	<section aria-labelledby="chess-heading" class="reveal-in flex flex-col gap-3">
 		<h2 id="chess-heading" class="h6">Chess account</h2>
 		<div class="flex flex-wrap items-center gap-3 card preset-filled-surface-100-900 p-4">
@@ -131,7 +133,29 @@
 					<span class="text-muted">None linked yet</span>
 				{/if}
 			</p>
-			<a href={resolve('/link')} class="btn-secondary btn-sm">{chess ? 'Change' : 'Link'}</a>
+			{#if !changingChess}
+				<button
+					type="button"
+					class="btn-secondary btn-sm"
+					aria-expanded="false"
+					onclick={() => (changingChess = true)}>{chess ? 'Change' : 'Link'}</button
+				>
+			{/if}
+			{#if changingChess}
+				<div class="flex w-full flex-col gap-3 border-t border-surface-200-800 pt-3">
+					<LinkForm current={data.chessUsername} />
+					<button
+						type="button"
+						class="btn-ghost self-start btn-sm"
+						onclick={() => (changingChess = false)}>Cancel</button
+					>
+					{#if chess}
+						<p class="text-sm text-muted">
+							Progress on {chess.username} stays saved, and comes back if you link it again.
+						</p>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	</section>
 

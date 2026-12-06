@@ -94,7 +94,7 @@
 			<p class="text-muted">
 				The account you linked doesn’t exist anymore, or was renamed. Link the right one.
 			</p>
-			<a href={resolve('/link')} class="btn self-start preset-accent">Change account</a>
+			<a href={resolve('/profile')} class="btn self-start preset-accent">Change account</a>
 		</section>
 	{:else if player.status === 'error'}
 		<section

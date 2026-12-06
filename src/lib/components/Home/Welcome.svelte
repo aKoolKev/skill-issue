@@ -89,14 +89,11 @@
 			<p class="intro h4 font-semibold text-balance" style:--i={1}>{TAGLINE}</p>
 		</div>
 		<p class="intro max-w-xl text-balance text-muted" style:--i={2}>{PITCH}</p>
-		<div class="intro flex flex-wrap justify-center gap-2" style:--i={3}>
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
-			<a href={signUp} class="btn preset-accent btn-lg">
-				Link your chess account
-				<ArrowRight class="size-5" />
-			</a>
-			<a href={resolve('/login')} class="btn preset-tonal btn-lg">Sign in</a>
-		</div>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+		<a href={signUp} class="intro btn preset-accent btn-lg" style:--i={3}>
+			Get started
+			<ArrowRight class="size-5" />
+		</a>
 	</header>
 
 	<!-- Why: the pitch -->
@@ -175,7 +172,7 @@
 		</p>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
 		<a href={signUp} class="cta btn preset-accent">
-			Create a free account
+			Get started, it’s free
 			<ArrowRight class="arrow size-4" />
 		</a>
 	</section>
