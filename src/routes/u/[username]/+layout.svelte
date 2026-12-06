@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Avatar } from '@skeletonlabs/skeleton-svelte';
+	import { Avatar, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import {
 		BookOpen,
 		CalendarCheck,
@@ -13,6 +13,7 @@
 	} from '@lucide/svelte';
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
+	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
 	import SearchForm from '$lib/components/SearchForm.svelte';
 
 	let { children } = $props();
@@ -44,7 +45,20 @@
 		}
 	]);
 
-	const RATINGS = ['rapid', 'blitz', 'bullet', 'daily'] as const;
+	const RATINGS = TIME_CONTROLS;
+
+	// The picker offers the time controls they've played (most played first), then All
+	const timeControls = $derived<TimeControl[]>([
+		...TIME_CONTROLS.filter((tc) => player.timeControlCounts[tc]).sort(
+			(a, b) => player.timeControlCounts[b] - player.timeControlCounts[a]
+		),
+		'all'
+	]);
+	const gamesLabel = $derived(
+		player.timeControl === 'all'
+			? `${player.games.length} recent games`
+			: `${player.games.length} ${player.timeControl} games`
+	);
 </script>
 
 <svelte:head>
@@ -115,17 +129,38 @@
 					{player.loadingLabel}
 					{#if player.games.length}· {player.games.length} games{/if}
 				{:else if player.status === 'ready'}
-					{player.games.length} recent games
+					{gamesLabel}
 				{/if}
 			</p>
 		</header>
+
+		<!-- Which games every tab looks at; remembered on this device (player.pickTimeControl) -->
+		{#if timeControls.length > 2}
+			<SegmentedControl
+				value={player.timeControl}
+				onValueChange={(details) => player.pickTimeControl(details.value as TimeControl)}
+			>
+				<SegmentedControl.Label class="sr-only">Time control</SegmentedControl.Label>
+				<SegmentedControl.Control class="gap-1 self-start p-1">
+					<SegmentedControl.Indicator class="preset-accent" />
+					{#each timeControls as tc (tc)}
+						<SegmentedControl.Item value={tc} class="btn-sm">
+							<SegmentedControl.ItemText class="capitalize data-[state=checked]:text-on-accent">
+								{tc}
+							</SegmentedControl.ItemText>
+							<SegmentedControl.ItemHiddenInput />
+						</SegmentedControl.Item>
+					{/each}
+				</SegmentedControl.Control>
+			</SegmentedControl>
+		{/if}
 
 		<nav class="flex gap-1 border-b border-surface-200-800" aria-label="Sections">
 			{#each tabs as tab (tab.label)}
 				<a
 					href={tab.href}
 					aria-current={tab.active ? 'page' : undefined}
-					class="-mb-px flex items-center gap-2 border-b-2 border-transparent px-4 py-2 font-medium text-muted hover:text-surface-950-50 aria-[current=page]:border-primary-500 aria-[current=page]:text-surface-950-50"
+					class="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 font-medium whitespace-nowrap text-muted hover:text-surface-950-50 aria-[current=page]:border-primary-500 aria-[current=page]:text-surface-950-50 sm:px-4"
 				>
 					<tab.icon class="size-4" />
 					{tab.label}
