@@ -16,7 +16,8 @@ export const profiles = pgTable('profiles', {
 	// How other people find or mention you: lowercase letters, numbers, - and _
 	// (cleanUsername in profiles.js). Unique; null until you pick one.
 	username: text('username').unique(),
-	// Which chess.com player is "me" (lowercase): opening the app goes to their Today page
+	// Which player is "me": a chess.com username, or a Lichess one ending in @lichess ($lib/source).
+	// Opening the app goes to their Today page.
 	chessUsername: text('chess_username'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });

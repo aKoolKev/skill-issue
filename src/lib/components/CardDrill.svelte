@@ -116,9 +116,9 @@
 					In the game you played <strong class="font-mono">{card.played}</strong>.
 					{why.played ?? ''}
 				</p>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- chess.com, not this app -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- chess.com or Lichess, not this app -->
 				<a href={card.gameId} target="_blank" rel="noreferrer" class="anchor text-sm"
-					>Open the game on chess.com</a
+					>Open the game on {card.gameId.includes('lichess.org') ? 'Lichess' : 'chess.com'}</a
 				>
 			</div>
 			<div class="flex flex-col gap-1 text-sm">

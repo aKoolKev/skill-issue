@@ -77,7 +77,7 @@
 	     other people's open work -->
 	<footer class="border-t border-surface-200-800 px-4 py-6 text-center text-xs text-muted">
 		<p>
-			Games from chess.com’s public API · Not affiliated with chess.com · Analysis by
+			Games from chess.com’s and Lichess’s public APIs · Not affiliated with either · Analysis by
 			<a class="anchor" href="https://stockfishchess.org" target="_blank" rel="noreferrer"
 				>Stockfish</a
 			>

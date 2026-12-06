@@ -15,7 +15,7 @@ export interface Profile {
 	title?: string;
 }
 
-export type Ratings = Partial<Record<'rapid' | 'blitz' | 'bullet' | 'daily', number>>;
+export type Ratings = Partial<Record<'rapid' | 'blitz' | 'bullet' | 'classical' | 'daily', number>>;
 
 /** One game as chess.com sends it (only the fields this app reads) */
 export interface RawGame {

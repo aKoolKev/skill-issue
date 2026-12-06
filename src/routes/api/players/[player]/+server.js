@@ -3,13 +3,12 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { playerData } from '$lib/server/db/schema';
 import { readJson } from '$lib/server/body';
+import { PLAYER_KEY } from '$lib/source';
 
 // What the account keeps about one chess.com player ($lib/sync.ts): GET all of it, PUT one kind.
 // Signed in only, and always the signed-in user's own rows.
 
 const KINDS = new Set(['blunders', 'progress', 'lines', 'streak', 'since']);
-// chess.com usernames: letters, numbers, - and _
-const PLAYER = /^[a-z0-9_-]{3,25}$/;
 // Hundreds of cards fit in well under this; it stops one runaway save filling the database
 const MAX_BYTES = 2_000_000;
 
@@ -17,7 +16,7 @@ const MAX_BYTES = 2_000_000;
 function owner({ locals, params }) {
 	if (!locals.user) error(401, 'Sign in first');
 	const player = (params.player ?? '').toLowerCase();
-	if (!PLAYER.test(player)) error(400, 'Not a chess.com username');
+	if (!PLAYER_KEY.test(player)) error(400, 'Not a chess.com or Lichess username');
 	return { userId: locals.user.id, player };
 }
 

@@ -18,8 +18,9 @@
 		<li><strong>Account:</strong> your email, name, username and a hashed password.</li>
 		<li><strong>Settings:</strong> your color theme.</li>
 		<li>
-			<strong>Chess progress:</strong> for each chess.com player you study while signed in, the blunder
-			cards found, your answers, opening practice and streak, so they follow you to other devices.
+			<strong>Chess progress:</strong> for each chess.com or Lichess player you study while signed in,
+			the blunder cards found, your answers, opening practice and streak, so they follow you to other
+			devices.
 		</li>
 	</ul>
 
@@ -28,9 +29,9 @@
 		<li>A sign-in cookie.</li>
 		<li>Light or dark mode, kept in your browser's storage.</li>
 		<li>
-			The chess.com games you look up, Stockfish's results, your flashcard progress, streak and
-			recent searches, in your browser (IndexedDB and local storage). Signed out, they stay there
-			and never reach our server.
+			The chess.com and Lichess games you look up, Stockfish's results, your flashcard progress,
+			streak and recent searches, in your browser (IndexedDB and local storage). Signed out, they
+			stay there and never reach our server.
 		</li>
 		<li>No tracking or advertising cookies, and no third-party analytics.</li>
 	</ul>
@@ -40,8 +41,8 @@
 		<li><strong>Neon:</strong> database and sign-in.</li>
 		<li><strong>Netlify:</strong> hosts the app.</li>
 		<li>
-			<strong>chess.com:</strong> your browser asks its public API for the games of the player you search.
-			We don't send it anything about you.
+			<strong>chess.com and Lichess:</strong> your browser asks their public APIs for the games of the
+			player you search. We don't send them anything about you.
 		</li>
 	</ul>
 

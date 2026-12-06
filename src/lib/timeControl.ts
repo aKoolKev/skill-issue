@@ -2,7 +2,7 @@
 // player's openings get skewed by their blitz games, so every page can look at just one.
 import type { Game } from './games';
 
-export const TIME_CONTROLS = ['rapid', 'blitz', 'bullet', 'daily'] as const;
+export const TIME_CONTROLS = ['rapid', 'blitz', 'bullet', 'classical', 'daily'] as const;
 export type TimeControl = (typeof TIME_CONTROLS)[number] | 'all';
 
 /** Games (or cards) of one time control; 'all' keeps everything */

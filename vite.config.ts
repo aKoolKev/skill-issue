@@ -23,8 +23,8 @@ export default defineConfig({
 			// Styles allow inline: Svelte transitions and Skeleton set style attributes.
 			// A recipe that loads pictures from elsewhere (a bucket, a cover-art API) adds that
 			// host to img-src. Other headers: hooks.server.js.
-			// Skill Issue adds chess.com's public API (connect-src) and its avatars (img-src), and
-			// Stockfish, a WebAssembly engine run in a Web Worker from static/engine/
+			// Skill Issue adds chess.com's and Lichess's public APIs (connect-src), chess.com's avatars
+			// (img-src), and Stockfish, a WebAssembly engine run in a Web Worker from static/engine/
 			// (wasm-unsafe-eval, worker-src).
 			csp: {
 				mode: 'nonce',
@@ -35,7 +35,7 @@ export default defineConfig({
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:', 'blob:', 'https://images.chesscomfiles.com'],
 					'font-src': ['self', 'data:'],
-					'connect-src': ['self', 'https://api.chess.com'],
+					'connect-src': ['self', 'https://api.chess.com', 'https://lichess.org'],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],
