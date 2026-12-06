@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, GraduationCap, LoaderCircle } from '@lucide/svelte';
+	import { ArrowLeft, BookOpen, GraduationCap, History, LoaderCircle } from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
 	import { findFamily, isColor } from '$lib/family';
 	import { linesToKnow, type LineStats } from '$lib/openings';
@@ -122,7 +122,9 @@
 
 		{#if played.length}
 			<div class="flex flex-col gap-3">
-				<h3 class="h5">Lines you’ve played</h3>
+				<h3 class="flex items-center gap-2 h5">
+					<History class="size-5 text-accent-icon" aria-hidden="true" /> Lines you’ve played
+				</h3>
 				<ul class="flex flex-col gap-2">
 					{#each played as stats (stats.line.id)}
 						{@render lineRow(stats)}
@@ -133,7 +135,9 @@
 
 		{#if unplayed.length}
 			<div class="flex flex-col gap-3">
-				<h3 class="h5">Main variations to know</h3>
+				<h3 class="flex items-center gap-2 h5">
+					<BookOpen class="size-5 text-accent-icon" aria-hidden="true" /> Main variations to know
+				</h3>
 				<p class="-mt-2 text-sm text-muted">
 					The named variations of the {family.name}, shortest first. Worth knowing even if they
 					haven’t come up yet.

@@ -2,12 +2,22 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { BookOpen, Cpu, Flame, Layers, LoaderCircle, PartyPopper, Play } from '@lucide/svelte';
+	import {
+		BookOpen,
+		CalendarCheck,
+		Cpu,
+		Flame,
+		Layers,
+		LoaderCircle,
+		PartyPopper,
+		Play
+	} from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
 	import { buildSession, currentStreak, doneToday, type Step } from '$lib/daily';
 	import CardDrill from '$lib/components/CardDrill.svelte';
 	import LessonPlayer from '$lib/components/LessonPlayer.svelte';
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
+	import { useFocus } from '$lib/focus.svelte';
 	import LevelBar from '$lib/components/LevelBar.svelte';
 	import BossCard from '$lib/components/BossCard.svelte';
 	import { bosses, currentBoss } from '$lib/bosses';
@@ -35,6 +45,8 @@
 	const doneLines = $derived(steps.length - doneCards);
 	const finished = $derived(started && index >= steps.length);
 	const ready = $derived(player.status === 'ready' && player.book);
+	// Phones: just the session on screen while it runs
+	useFocus(() => started && !finished);
 	const boss = $derived(currentBoss(bosses(player.cards, player.progress)));
 
 	function start() {
@@ -64,7 +76,9 @@
 	{#if !started}
 		<div class="flex flex-col gap-4 card preset-filled-surface-100-900 p-5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
-				<h2 class="h4">Today’s session</h2>
+				<h2 class="flex items-center gap-2 h4">
+					<CalendarCheck class="size-6 text-accent-icon" aria-hidden="true" /> Today’s session
+				</h2>
 				<span
 					class="badge flex items-center gap-1.5 text-sm {streak
 						? 'bg-warning-500/15'
@@ -158,12 +172,16 @@
 		</div>
 	{:else if step}
 		<Progress value={index} max={steps.length} class="flex flex-col gap-1.5">
-			<Progress.Label class="text-sm text-muted">Step {index + 1} of {steps.length}</Progress.Label>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<Progress.Label class="text-sm text-muted"
+					>Step {index + 1} of {steps.length}</Progress.Label
+				>
+				<ComboMeter run={player.run} />
+			</div>
 			<Progress.Track class="h-2">
 				<Progress.Range class="bg-primary-500 transition-[width] duration-300" />
 			</Progress.Track>
 		</Progress>
-		<ComboMeter run={player.run} />
 
 		{#key index}
 			{#if step.kind === 'card'}

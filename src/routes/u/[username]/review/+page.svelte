@@ -9,6 +9,7 @@
 	import { cardFilter, filterLabel } from '$lib/tactics';
 	import CardDrill from '$lib/components/CardDrill.svelte';
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
+	import { useFocus } from '$lib/focus.svelte';
 	import LevelBar from '$lib/components/LevelBar.svelte';
 
 	// A review session: each card shows the position before a blunder; play the move you should
@@ -46,6 +47,8 @@
 
 	const card = $derived(queue[index]);
 	const finished = $derived(started && index >= queue.length);
+	// Phones: just the drill on screen while it runs
+	useFocus(() => Boolean(card) && !finished);
 
 	function answered(right: boolean) {
 		if (!card) return;
@@ -119,18 +122,20 @@
 		</div>
 	{:else if card}
 		<Progress value={index} max={queue.length} class="flex flex-col gap-1.5">
-			<Progress.Label class="text-sm text-muted">
-				{#if index < size}
-					Card {index + 1} of {size}
-				{:else}
-					Second try: {index - size + 1} of {queue.length - size}
-				{/if}
-			</Progress.Label>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<Progress.Label class="text-sm text-muted">
+					{#if index < size}
+						Card {index + 1} of {size}
+					{:else}
+						Second try: {index - size + 1} of {queue.length - size}
+					{/if}
+				</Progress.Label>
+				<ComboMeter run={player.run} />
+			</div>
 			<Progress.Track class="h-2">
 				<Progress.Range class="bg-primary-500 transition-[width] duration-300" />
 			</Progress.Track>
 		</Progress>
-		<ComboMeter run={player.run} />
 
 		{#key `${index}:${card.id}`}
 			<CardDrill {card} onanswer={answered} onnext={() => (index += 1)} />

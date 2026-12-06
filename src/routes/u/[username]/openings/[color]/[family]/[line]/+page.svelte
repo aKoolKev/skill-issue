@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, ExternalLink, LoaderCircle } from '@lucide/svelte';
+	import { ArrowLeft, ExternalLink, LoaderCircle, Swords } from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
 	import { findFamily, isColor } from '$lib/family';
 	import { nextMoves } from '$lib/openings';
@@ -57,7 +57,9 @@
 
 		<!-- How this line has gone in the player's games -->
 		<div class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
-			<h3 class="h5">In your games</h3>
+			<h3 class="flex items-center gap-2 h5">
+				<Swords class="size-5 text-accent-icon" aria-hidden="true" /> In your games
+			</h3>
 			{#if !games.length}
 				<p class="text-sm text-muted">
 					You haven’t reached this exact line as {color} in your recent games.

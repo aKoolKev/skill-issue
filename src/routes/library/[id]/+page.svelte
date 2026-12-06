@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, ChevronLeft, ChevronRight, CircleCheck } from '@lucide/svelte';
+	import { ArrowLeft, ChevronLeft, ChevronRight, CircleCheck, Puzzle } from '@lucide/svelte';
 	import { byId, CATEGORIES, CONCEPTS, parseMark } from '$lib/data/library';
 	import { library } from '$lib/library.svelte';
 	import Board from '$lib/components/Board.svelte';
@@ -63,7 +63,9 @@
 
 		{#if concept.puzzle}
 			<section class="flex flex-col gap-3">
-				<h2 class="h4">Try it</h2>
+				<h2 class="flex items-center gap-2 h4">
+					<Puzzle class="size-5 text-accent-icon" aria-hidden="true" /> Try it
+				</h2>
 				{#key concept.id}
 					<ConceptPuzzle
 						puzzle={concept.puzzle}

@@ -122,6 +122,15 @@ flowchart TD
 - `/u/[username]/today`: due cards mixed with the costliest opening lines, with a day streak
   (`$lib/daily.ts`).
 
+## Phones: one screen per drill
+
+- While a drill runs (Review, a boss fight, Today's session), phones hide the player header,
+  time control and tabs (`$lib/focus.svelte.ts`, `useFocus`). Progress, combo and hearts share one
+  row, the board shrinks on short screens, and after an answer the verdict and Next sit right under
+  the board (`CardDrill.svelte`). Each new card scrolls back into view.
+- Board coordinates are sized from the board (a CSS size container in `layout.css`).
+- A back-to-top arrow shows after scrolling down (`BackToTop.svelte`).
+
 ## Weakness bosses and boss fights
 
 - Each kind of blunder with cards (hung piece, allowed fork...) is a boss (`$lib/bosses.ts`).

@@ -19,6 +19,7 @@
 	import { player } from '$lib/player.svelte';
 	import { flushSynced } from '$lib/sync';
 	import LevelBar from '$lib/components/LevelBar.svelte';
+	import { focus } from '$lib/focus.svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
 
@@ -87,7 +88,11 @@
 	<title>{player.profile?.username ?? who.username} · Skill Issue</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+<main
+	class="mx-auto flex max-w-5xl flex-col px-4 {focus.on
+		? 'gap-3 py-3 md:gap-6 md:py-6'
+		: 'gap-6 py-6'}"
+>
 	{#if player.status === 'missing'}
 		<section class="flex max-w-lg flex-col gap-4 card preset-filled-surface-100-900 p-5">
 			<h1 class="h4">No {site} player called “{who.username}”</h1>
@@ -107,8 +112,9 @@
 			</button>
 		</section>
 	{:else}
-		<!-- Who this is, their ratings, and how many games are loaded -->
-		<header class="flex flex-wrap items-center gap-4">
+		<!-- Who this is, their ratings, and how many games are loaded. Focus mode (a drill on
+		     screen) hides it and the tabs on phones, so the board and answer fit on one screen. -->
+		<header class="flex-wrap items-center gap-4 {focus.on ? 'hidden md:flex' : 'flex'}">
 			<Avatar class="size-14 shrink-0">
 				{#if player.profile?.avatar}
 					<Avatar.Image src={player.profile.avatar} alt="" />
@@ -205,7 +211,7 @@
 		{/if}
 
 		<!-- Which games every tab looks at; remembered on this device (player.pickTimeControl) -->
-		{#if timeControls.length > 2}
+		{#if timeControls.length > 2 && !focus.on}
 			<SegmentedControl
 				value={player.timeControl}
 				onValueChange={(details) => player.pickTimeControl(details.value as TimeControl)}
@@ -225,7 +231,10 @@
 			</SegmentedControl>
 		{/if}
 
-		<nav class="flex gap-1 border-b border-surface-200-800" aria-label="Sections">
+		<nav
+			class="gap-1 border-b border-surface-200-800 {focus.on ? 'hidden md:flex' : 'flex'}"
+			aria-label="Sections"
+		>
 			{#each tabs as tab (tab.label)}
 				<a
 					href={tab.href}
@@ -241,7 +250,7 @@
 		{@render children()}
 
 		<!-- Where the cards and progress are kept (player.persist, $lib/sync.ts) -->
-		<p class="flex items-center gap-2 text-sm text-muted">
+		<p class="items-center gap-2 text-sm text-muted {focus.on ? 'hidden md:flex' : 'flex'}">
 			<Cloud class="size-4 shrink-0" aria-hidden="true" />
 			Progress is saved to your account, on every device you sign in on.
 		</p>
