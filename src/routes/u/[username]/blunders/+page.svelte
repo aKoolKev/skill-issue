@@ -9,6 +9,8 @@
 	import type { Card } from '$lib/analysis';
 	import Board from '$lib/components/Board.svelte';
 	import ShareCard from '$lib/components/ShareCard.svelte';
+	import BossCard from '$lib/components/BossCard.svelte';
+	import { bosses } from '$lib/bosses';
 	import { explain } from '$lib/explain';
 	import {
 		ALL_CARDS,
@@ -52,6 +54,8 @@
 
 	const due = $derived(dueCount(filtered, player.progress));
 	const known = $derived(knownCount(player.cards, player.progress));
+	const allBosses = $derived(bosses(player.cards, player.progress));
+	const beaten = $derived(allBosses.filter((boss) => boss.defeated).length);
 
 	let shown = $state(12);
 	let revealed = $state<Record<string, boolean>>({});
@@ -92,6 +96,25 @@
 			</a>
 		{/if}
 	</div>
+
+	<!-- Bosses: each kind of mistake, beaten by learning all its cards ($lib/bosses.ts) -->
+	{#if allBosses.length}
+		<div class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="h5">Bosses</h2>
+				<span class="text-sm text-muted">{beaten} of {allBosses.length} defeated</span>
+			</div>
+			<p class="text-sm text-muted">
+				Every kind of mistake you make is a boss. Learn its cards to bring its health down; new
+				blunders of that kind heal it.
+			</p>
+			<ul class="flex flex-col gap-2">
+				{#each allBosses as boss (boss.type)}
+					<BossCard {boss} compact />
+				{/each}
+			</ul>
+		</div>
+	{/if}
 
 	<!-- Patterns: which kinds of mistakes, and when in the game -->
 	{#if player.cards.length}
