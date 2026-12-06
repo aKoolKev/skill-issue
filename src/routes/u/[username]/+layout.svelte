@@ -56,13 +56,13 @@
 			label: 'Openings',
 			href: resolve('/u/[username]', { username }),
 			icon: BookOpen,
-			active: !/\/(blunders|review|today)/.test(page.url.pathname)
+			active: !/\/(blunders|review|fight|today)/.test(page.url.pathname)
 		},
 		{
 			label: 'Blunders',
 			href: resolve('/u/[username]/blunders', { username }),
 			icon: Layers,
-			active: /\/(blunders|review)/.test(page.url.pathname)
+			active: /\/(blunders|review|fight)/.test(page.url.pathname)
 		}
 	]);
 

@@ -6,25 +6,25 @@
 	import type { Boss } from '$lib/bosses';
 	import { byType, TYPES } from '$lib/tactics';
 
-	// A weakness boss ($lib/bosses.ts): its health bar (cards not learned yet) and a way to fight
-	// it, a review of just its cards. compact: one row, for the list of every boss.
+	// A weakness boss ($lib/bosses.ts): its HP bar (right answers its cards still need) and a way to
+	// fight it (the fight page). compact: one row, for the list of every boss.
 	let { boss, compact = false }: { boss: Boss; compact?: boolean } = $props();
 
 	const info = $derived(TYPES[boss.type]);
 	const fightHref = $derived(
-		resolve('/u/[username]/review', { username: page.params.username ?? '' }) +
+		resolve('/u/[username]/fight', { username: page.params.username ?? '' }) +
 			`?${byType(boss.type).query}`
 	);
 	const left = $derived(
 		boss.defeated
-			? `Defeated: all ${boss.total} learned`
-			: `${boss.health} of ${boss.total} cards left to learn`
+			? `Defeated: all ${boss.total} cards learned`
+			: `${boss.hp} HP · ${boss.learned} of ${boss.total} cards learned`
 	);
 </script>
 
 {#snippet health(height: string)}
-	<Progress value={boss.health} max={Math.max(1, boss.total)} class="w-full">
-		<Progress.Label class="sr-only">{info.label} health: {left}</Progress.Label>
+	<Progress value={boss.hp} max={Math.max(1, boss.maxHp)} class="w-full">
+		<Progress.Label class="sr-only">{info.label}: {left}</Progress.Label>
 		<Progress.Track class={height}>
 			<Progress.Range class="bg-error-500 transition-[width] duration-500" />
 		</Progress.Track>
@@ -38,9 +38,14 @@
 		{:else}
 			<Skull class="size-4 text-tint-error" aria-hidden="true" />
 		{/if}
-		<span class={boss.defeated ? 'text-muted line-through' : ''}>{info.label}</span>
+		{#if boss.defeated}
+			<span class="text-muted line-through">{info.label}</span>
+		{:else}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+			<a href={fightHref} class="anchor" aria-label="Fight {info.label}">{info.label}</a>
+		{/if}
 		{@render health('h-2')}
-		<span class="text-right text-xs text-muted tabular-nums">{boss.health}/{boss.total}</span>
+		<span class="text-right text-xs text-muted tabular-nums">{boss.hp} HP</span>
 	</li>
 {:else}
 	<div class="flex flex-col gap-3 card border border-error-500/40 p-4">
