@@ -58,7 +58,8 @@
 >
 	<header class="flex h-14 items-center justify-between gap-4 px-4 select-none md:h-16 md:px-6">
 		<a href={resolve('/')} class="flex min-w-0 items-center gap-2" aria-label="{APP_NAME} home">
-			<img src="/favicon.svg" alt="" class="size-7 shrink-0" />
+			<!-- Pixel art on a 16px grid: 32px keeps every pixel square -->
+			<img src="/favicon.svg" alt="" class="size-8 shrink-0" />
 			<span class="truncate text-lg leading-tight font-bold">{APP_NAME}</span>
 		</a>
 		<!-- The theme picker sits just left of Profile (or Sign in), which ends the row: where
