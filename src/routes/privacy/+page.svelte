@@ -17,6 +17,10 @@
 	<ul class="list-disc space-y-1 pl-6">
 		<li><strong>Account:</strong> your email, name, username and a hashed password.</li>
 		<li><strong>Settings:</strong> your color theme.</li>
+		<li>
+			<strong>Chess progress:</strong> for each chess.com player you study while signed in, the blunder
+			cards found, your answers, opening practice and streak, so they follow you to other devices.
+		</li>
 	</ul>
 
 	<h2 class="h4">On your device</h2>
@@ -25,8 +29,8 @@
 		<li>Light or dark mode, kept in your browser's storage.</li>
 		<li>
 			The chess.com games you look up, Stockfish's results, your flashcard progress, streak and
-			recent searches. These stay in your browser (IndexedDB and local storage), with or without an
-			account, and never reach our server.
+			recent searches, in your browser (IndexedDB and local storage). Signed out, they stay there
+			and never reach our server.
 		</li>
 		<li>No tracking or advertising cookies, and no third-party analytics.</li>
 	</ul>

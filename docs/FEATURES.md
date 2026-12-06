@@ -68,6 +68,10 @@ flowchart TD
   (`$lib/chesscom.ts`, `$lib/games.ts`). Past months are cached in IndexedDB.
 - Runs in the browser only (`ssr = false`); everything is saved per device (`$lib/storage.ts`),
   signed in or not.
+- Signed in, it's also saved to the account (`player_data`, one row per player and kind) through
+  `/api/players/[player]` (`$lib/sync.ts`): opening a player merges the account's copy with the
+  browser's (`$lib/merge.ts`: every card, the more-answered progress per card, the later streak),
+  and every save goes to both. Clearing cards clears the account's copy too.
 - Time control picker (rapid, blitz, bullet, daily, all) under the header: every tab (openings,
   blunder search, cards, reviews, daily session) looks at just those games. Defaults to the one
   they play most; the pick is remembered per player on this device (`$lib/timeControl.ts`,

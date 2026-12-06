@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { authUser } from './authUser';
 
 // The app's own tables. Neon Auth owns the neon_auth schema (users, sessions); every table here
@@ -18,3 +18,22 @@ export const profiles = pgTable('profiles', {
 	username: text('username').unique(),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
+
+// What the browser saves about each chess.com player they study, copied to the account so it
+// survives clearing the browser and follows them to other devices ($lib/sync.ts). One row per
+// kind of data: blunders (cards + games checked), progress (cards), lines (opening practice),
+// streak, since (first visit). Merged with the browser's copy on load ($lib/merge.ts).
+export const playerData = pgTable(
+	'player_data',
+	{
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => authUser.id, { onDelete: 'cascade' }),
+		// The chess.com username, lowercase
+		player: text('player').notNull(),
+		kind: text('kind').notNull(),
+		data: jsonb('data').notNull(),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.player, table.kind] })]
+);
