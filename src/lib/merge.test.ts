@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from './analysis';
-import { mergeBlunders, mergeProgress, mergeSince, mergeStreak } from './merge';
+import { mergeBlunders, mergeProgress, mergeSince, mergeStreak, mergeXp } from './merge';
 
 const card = (id: string, endTime: number) => ({ id, endTime, ply: 0 }) as Card;
 const progress = (seen: number, due: number) => ({ box: 1, due, seen, right: 0 });
@@ -53,5 +53,13 @@ describe('mergeSince', () => {
 		expect(mergeSince(5, 3)).toBe(3);
 		expect(mergeSince(undefined, 3)).toBe(3);
 		expect(mergeSince(0, 3)).toBe(3);
+	});
+});
+
+describe('mergeXp', () => {
+	it('keeps the higher total', () => {
+		expect(mergeXp(120, 300)).toBe(300);
+		expect(mergeXp(undefined, 40)).toBe(40);
+		expect(mergeXp(0, undefined)).toBe(0);
 	});
 });

@@ -21,6 +21,7 @@
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
 	import { flushSynced } from '$lib/sync';
+	import LevelBar from '$lib/components/LevelBar.svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
 	import { sendJson } from '$lib/api';
 	import { invalidate } from '$app/navigation';
@@ -157,6 +158,9 @@
 							<Flame class="size-3.5" />
 							{streak}-day streak
 						</span>
+					{/if}
+					{#if player.xp}
+						<LevelBar xp={player.xp} compact />
 					{/if}
 					{#if signedIn && player.profile}
 						{#if isMe}

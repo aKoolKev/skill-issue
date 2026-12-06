@@ -11,6 +11,8 @@ export interface Synced {
 	lines: Progress;
 	streak: Streak;
 	since: number;
+	/** Total XP ($lib/xp.ts) */
+	xp: number;
 }
 export type Kind = keyof Synced;
 

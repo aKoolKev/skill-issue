@@ -7,6 +7,8 @@
 	import { buildSession, currentStreak, doneToday, type Step } from '$lib/daily';
 	import CardDrill from '$lib/components/CardDrill.svelte';
 	import LessonPlayer from '$lib/components/LessonPlayer.svelte';
+	import ComboMeter from '$lib/components/ComboMeter.svelte';
+	import LevelBar from '$lib/components/LevelBar.svelte';
 
 	// Today's session: a handful of due blunder cards with an opening line or two mixed in.
 	// Finishing it counts toward the streak.
@@ -38,6 +40,7 @@
 		cardsRight = 0;
 		linesClean = 0;
 		lineDone = false;
+		player.startRun();
 		started = true;
 	}
 
@@ -68,6 +71,7 @@
 					{streak ? `${plural(streak, 'day')} in a row` : 'No streak yet'}
 				</span>
 			</div>
+			<LevelBar xp={player.xp} />
 			<p class="text-muted">
 				A few minutes a day beats an hour once a month. Each session mixes the blunder cards that
 				are due with the opening lines that cost you the most.
@@ -126,6 +130,13 @@
 				{#if doneCards}{cardsRight} of {doneCards} cards right.{/if}
 				{#if doneLines}{linesClean} of {doneLines} lines with no mistakes.{/if}
 			</p>
+			<p class="flex flex-wrap items-center gap-2">
+				<span class="badge preset-accent font-semibold">+{player.run.xp} XP</span>
+				{#if player.run.best > 1}<span class="text-sm text-muted"
+						>Best combo: {player.run.best} in a row</span
+					>{/if}
+			</p>
+			<LevelBar xp={player.xp} />
 			<p class="flex items-center gap-1.5 font-semibold text-tint-warning">
 				<Flame class="size-5" />
 				{plural(currentStreak(player.streak), 'day')} in a row
@@ -144,6 +155,7 @@
 				<Progress.Range class="bg-primary-500 transition-[width] duration-300" />
 			</Progress.Track>
 		</Progress>
+		<ComboMeter run={player.run} />
 
 		{#key index}
 			{#if step.kind === 'card'}

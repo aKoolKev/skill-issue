@@ -114,6 +114,16 @@ flowchart TD
 - `/u/[username]/today`: due cards mixed with the costliest opening lines, with a day streak
   (`$lib/daily.ts`).
 
+## XP, combos and levels
+
+- Right answers earn XP (`$lib/xp.ts`): 10 a card, +5 the first time a card is ever seen, +10 for
+  a card missed before, 25 for an opening line with no mistakes. Nothing for wrong answers or time.
+- Every 3 right in a row raises a combo multiplier (x2, x3, up to x5); a miss resets it
+  (`ComboMeter.svelte` during Today and Review sessions).
+- Levels from total XP (100 XP, then 50 more each level), shown on Today and in the player header
+  (`LevelBar.svelte`); the end of a session shows XP earned and the best combo.
+- Saved per player like the streak (`player.xp`), synced to the account (the higher total wins).
+
 ## Library
 
 - `/library`: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz

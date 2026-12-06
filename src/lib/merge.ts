@@ -43,6 +43,12 @@ export function mergeStreak(a: Streak | undefined, b: Streak | undefined) {
 	return a.count >= b.count ? a : b;
 }
 
+/** Total XP: the higher, since both copies count up from the same answers */
+export function mergeXp(a: number | undefined, b: number | undefined) {
+	if (a === undefined || b === undefined) return a ?? b;
+	return Math.max(a, b);
+}
+
 /** The first visit: the earlier one */
 export function mergeSince(a: number | undefined, b: number | undefined) {
 	if (!a || !b) return a || b;
