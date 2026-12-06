@@ -2,6 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Pin, PinOff, Search, X } from '@lucide/svelte';
+	import { onMount } from 'svelte';
+	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import { readLocal, writeLocal } from '$lib/storage';
 
 	// Look up a chess.com username. Remembers the last few searches on this device, and keeps
@@ -9,8 +11,13 @@
 	let { autofocus = false }: { autofocus?: boolean } = $props();
 
 	let username = $state('');
-	let recent = $state(readLocal<string[]>('recent', []));
-	let pinned = $state(readLocal<string[]>('pinned', []));
+	// Read after mount: the home page renders on the server, which can't see this device's list
+	let recent = $state<string[]>([]);
+	let pinned = $state<string[]>([]);
+	onMount(() => {
+		recent = readLocal<string[]>('recent', []);
+		pinned = readLocal<string[]>('pinned', []);
+	});
 
 	const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 	const isPinned = (name: string) => pinned.some((p) => same(p, name));
@@ -59,25 +66,24 @@
 		<span class="label-text">chess.com username</span>
 	</label>
 	<div class="field-group grid-cols-[1fr_auto]">
-		<!-- svelte-ignore a11y_autofocus -->
-		<input
+		<ClearableInput
 			id="username"
-			class="input"
 			type="text"
 			placeholder="e.g. hikaru"
 			autocomplete="off"
 			autocapitalize="off"
 			spellcheck="false"
+			clearLabel="Clear username"
 			{autofocus}
 			bind:value={username}
 		/>
-		<button type="submit" class="btn preset-filled-primary-500" disabled={!valid}>
+		<button type="submit" class="btn-primary" disabled={!valid}>
 			<Search class="size-4" /> Go
 		</button>
 	</div>
 
 	{#snippet chip(name: string, isPin: boolean)}
-		<span class="chip gap-0 p-0 {isPin ? 'preset-filled-primary-500' : 'preset-tonal'}">
+		<span class="chip gap-0 p-0 {isPin ? 'preset-accent' : 'preset-tonal'}">
 			<button type="button" class="py-1 pr-1 pl-3" onclick={() => open(name)}>{name}</button>
 			<button
 				type="button"

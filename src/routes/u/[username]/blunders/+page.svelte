@@ -80,7 +80,7 @@
 		</dl>
 		{#if player.cards.length}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
-			<a href={reviewHref} class="btn preset-filled-primary-500 btn-lg" aria-disabled={!due}>
+			<a href={reviewHref} class="btn preset-accent btn-lg" aria-disabled={!due}>
 				<Play class="size-5" />
 				{#if !due}
 					All caught up
@@ -114,7 +114,7 @@
 								type="button"
 								class="grid w-full grid-cols-[8rem_1fr_2rem] items-center gap-3 rounded-base px-2 py-1 text-left text-sm hover:preset-tonal {filter.query ===
 								f.query
-									? 'preset-tonal-primary'
+									? 'preset-accent-soft'
 									: ''}"
 								aria-pressed={filter.query === f.query}
 								title={TYPES[type].about}
@@ -139,7 +139,7 @@
 								type="button"
 								class="flex flex-1 flex-col items-start rounded-base border border-surface-200-800 px-3 py-2 text-left hover:preset-tonal {filter.query ===
 								f.query
-									? 'preset-tonal-primary'
+									? 'preset-accent-soft'
 									: ''}"
 								aria-pressed={filter.query === f.query}
 								onclick={() => pick(f)}
@@ -156,7 +156,7 @@
 						type="button"
 						class="flex items-center justify-between rounded-base border border-surface-200-800 px-3 py-2 text-left text-sm hover:preset-tonal {filter.query ===
 						MISSED_WINS.query
-							? 'preset-tonal-primary'
+							? 'preset-accent-soft'
 							: ''}"
 						aria-pressed={filter.query === MISSED_WINS.query}
 						onclick={() => pick(MISSED_WINS)}
@@ -177,9 +177,9 @@
 	<!-- Running the engine -->
 	<div class="flex flex-col gap-4 card border border-surface-200-800 p-4">
 		<div class="flex items-start gap-3">
-			<Cpu class="mt-0.5 size-5 shrink-0 text-primary-600-400" />
+			<Cpu class="mt-0.5 size-5 shrink-0 text-accent-icon" />
 			<div class="flex flex-col gap-1">
-				<h2 class="font-bold">Find blunders</h2>
+				<h2 class="text-base font-bold">Find blunders</h2>
 				<p class="text-sm text-muted">
 					Stockfish runs in your browser and checks every move. Each game takes about 5–20 seconds.
 					Keep this tab open; cards appear as each game finishes. {analyzedCount} games checked so far.
@@ -239,7 +239,7 @@
 			</div>
 			<button
 				type="button"
-				class="btn self-start preset-filled-primary-500"
+				class="btn self-start preset-accent"
 				disabled={!toAnalyze.length || player.status === 'loading'}
 				onclick={() => player.analyze(toAnalyze)}
 			>
@@ -264,7 +264,7 @@
 					{#if filter.query}
 						<button
 							type="button"
-							class="chip preset-tonal-primary text-xs"
+							class="chip preset-accent-soft text-xs"
 							onclick={() => pick(filter)}
 						>
 							{filter.label} · {filtered.length}
@@ -298,12 +298,10 @@
 						/>
 						<div class="flex flex-col gap-1 text-sm">
 							<div class="flex flex-wrap gap-1.5">
-								<span class="chip preset-tonal-warning text-xs"
-									>{TYPES[blunderType(card)].label}</span
-								>
+								<span class="chip bg-warning-500/15 text-xs">{TYPES[blunderType(card)].label}</span>
 								<span class="chip preset-tonal text-xs">{PHASES[gamePhase(card)]}</span>
 								{#if isMissedWin(card)}
-									<span class="chip preset-tonal-primary text-xs">Missed win</span>
+									<span class="chip preset-accent-soft text-xs">Missed win</span>
 								{/if}
 							</div>
 							<p class="text-muted">
@@ -319,7 +317,7 @@
 								{@const why = explain(card)}
 								{#if why.played}<p class="text-muted">{why.played}</p>{/if}
 								<p>
-									Best was <strong class="font-mono text-success-700-300">{card.best}</strong>
+									Best was <strong class="font-mono text-tint-success">{card.best}</strong>
 									<span class="font-mono text-xs text-muted">{card.line.slice(1).join(' ')}</span>
 								</p>
 								<p class="text-muted">{why.best}</p>

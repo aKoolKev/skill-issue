@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [
@@ -13,9 +13,41 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Everything runs in the browser (chess.com's API allows it), so the site is a plain
-			// single-page app: every path falls back to index.html (see netlify.toml).
-			adapter: adapter({ fallback: 'index.html' })
+			// Pinned to Netlify (not adapter-auto): the site is built on GitHub Actions and uploaded
+			// with the Netlify CLI (.github/workflows/deploy.yml), where adapter-auto can't tell
+			// it's a Netlify build.
+			adapter: adapter(),
+
+			// Content-Security-Policy: only our own scripts run (SvelteKit adds a nonce to its own
+			// inline ones, and app.html's), and no other site can show the app in a frame.
+			// Styles allow inline: Svelte transitions and Skeleton set style attributes.
+			// A recipe that loads pictures from elsewhere (a bucket, a cover-art API) adds that
+			// host to img-src. Other headers: hooks.server.js.
+			// Skill Issue adds chess.com's public API (connect-src) and its avatars (img-src), and
+			// Stockfish, a WebAssembly engine run in a Web Worker from static/engine/
+			// (wasm-unsafe-eval, worker-src).
+			csp: {
+				mode: 'nonce',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self', 'wasm-unsafe-eval'],
+					'worker-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:', 'https://images.chesscomfiles.com'],
+					'font-src': ['self', 'data:'],
+					'connect-src': ['self', 'https://api.chess.com'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			}
 		})
-	]
+	],
+
+	// Unit tests (npm test): pure logic next to the code it covers, no browser or database
+	test: {
+		include: ['src/**/*.test.ts'],
+		environment: 'node'
+	}
 });

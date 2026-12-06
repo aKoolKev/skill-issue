@@ -37,9 +37,7 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="chip preset-tonal text-xs">{CATEGORIES[concept.category].label}</span>
 				{#if library.learned(concept.id)}
-					<span class="chip preset-tonal-success text-xs"
-						><CircleCheck class="size-3" /> Learned</span
-					>
+					<span class="chip bg-success-500/15 text-xs"><CircleCheck class="size-3" /> Learned</span>
 				{/if}
 			</div>
 			<h1 class="h2">{concept.name}</h1>

@@ -64,11 +64,7 @@
 		>
 			<h1 class="h4">Couldn’t load {username}</h1>
 			<p class="text-muted">{player.error}. chess.com may be busy; try again in a moment.</p>
-			<button
-				type="button"
-				class="btn preset-filled-primary-500"
-				onclick={() => player.open(username)}
-			>
+			<button type="button" class="btn preset-accent" onclick={() => player.open(username)}>
 				<RotateCw class="size-4" /> Try again
 			</button>
 		</section>
@@ -84,7 +80,7 @@
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
 				<h1 class="flex flex-wrap items-center gap-2 h3">
 					{#if player.profile?.title}
-						<span class="badge preset-filled-warning-500 text-xs">{player.profile.title}</span>
+						<span class="badge preset-accent text-xs">{player.profile.title}</span>
 					{/if}
 					{player.profile?.username ?? username}
 					{#if player.profile}
@@ -106,7 +102,7 @@
 						{/if}
 					{/each}
 					{#if streak}
-						<span class="badge flex items-center gap-1 preset-tonal-warning">
+						<span class="badge flex items-center gap-1 bg-warning-500/15">
 							<Flame class="size-3.5" />
 							{streak}-day streak
 						</span>

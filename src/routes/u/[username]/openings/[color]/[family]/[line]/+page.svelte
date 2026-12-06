@@ -91,9 +91,9 @@
 								<span>
 									<span
 										class={game.result === 'win'
-											? 'text-success-700-300'
+											? 'text-tint-success'
 											: game.result === 'loss'
-												? 'text-error-700-300'
+												? 'text-danger'
 												: 'text-muted'}>{RESULT[game.result]}</span
 									>
 									vs {game.opponent.username} ({game.opponent.rating})

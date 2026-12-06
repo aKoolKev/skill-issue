@@ -1,32 +1,445 @@
 @import 'tailwindcss';
+/* Skeleton's checkbox (the .checkbox class) is built on the Forms plugin: without it the
+   browser draws its own box and ignores Skeleton's fill and shape. 'class' mode styles only
+   elements marked form-checkbox, so other inputs keep Skeleton's look unchanged. */
+@plugin '@tailwindcss/forms' {
+	strategy: 'class';
+}
 
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton-svelte';
+/* The Skeleton themes the header's theme picker offers as "Classic" ($lib/themes.js
+   lists them). Add or remove one here and there together. */
+@import '@skeletonlabs/skeleton/themes/catppuccin';
 @import '@skeletonlabs/skeleton/themes/cerberus';
-
+@import '@skeletonlabs/skeleton/themes/hamlindigo';
+@import '@skeletonlabs/skeleton/themes/mona';
+@import '@skeletonlabs/skeleton/themes/rosepine';
+@import '@skeletonlabs/skeleton/themes/seafoam';
+@import '@skeletonlabs/skeleton/themes/vintage';
+/* The app's own themes (the picker's Custom section), plus their few extra touches */
+@import '../lib/custom-themes/typewriter.css';
+@import '../lib/custom-themes/paper.css';
+@import '../lib/custom-themes/brutal.css';
+@import '../lib/custom-themes/clay.css';
+@import '../lib/custom-themes/mono.css';
+@import '../lib/custom-themes/abyss.css';
+@import '../lib/custom-themes/library.css';
+@import '../lib/custom-themes/sakura.css';
+@import '../lib/custom-themes/phantom.css';
+@import '../lib/custom-themes/extras.css';
+@import '../lib/custom-themes/kit.css';
 /* The board (Lichess's chessground): layout, wood colors and cburnett pieces, all open source */
 @import 'chessground/assets/chessground.base.css';
 @import 'chessground/assets/chessground.brown.css';
 @import 'chessground/assets/chessground.cburnett.css';
+/* Per-theme colors that pass WCAG contrast; generated, see the utilities below. */
+@import './theme-contrast.css';
 
-/* Light or dark follows the device setting (Skeleton's default) */
+/* Dark mode follows <html data-mode="dark"> (set by app.html and ThemePicker)
+   instead of the OS setting. Skeleton's colors and every dark: class use this
+   variant, so the whole app switches together. */
+@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
 
+/* Long words and URLs wrap instead of widening the page on phones. At least
+   the screen's height, because the Signature themes draw their backgrounds
+   (grids, glows, scanlines in extras.css) on body: without this they stop
+   where a short page's content ends. dvh follows phone toolbars; vh is the
+   fallback for older browsers. */
 body {
-	/* Long usernames and opening names wrap instead of widening the page on phones */
 	overflow-wrap: anywhere;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
+/* Nothing may make the page wider than the screen; iPhone Safari would zoom
+   the whole page out to fit it. clip, not hidden, so sticky positioning keeps
+   working. */
 html,
 body {
 	overflow-x: clip;
 }
 
+/* The sticky header's height (+layout.svelte): 56px on phones, 64px from md up, plus the notch
+   inset when installed. scroll-padding-top keeps anything
+   scrolled to on longer pages from landing under it. */
+:root {
+	--header-h: calc(3.5rem + env(safe-area-inset-top));
+	scroll-padding-top: var(--header-h);
+	@media (width >= 48rem) {
+		--header-h: calc(4rem + env(safe-area-inset-top));
+	}
+}
+
+/* App feel on phones: no double-tap zoom delay, no grey flash on tap. */
+html {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Headings get Skeleton's theme styles from the tag alone, so <h2> needs no
+   class="h2". In the base layer, so utilities like text-2xl still override. */
+@layer base {
+	h1 {
+		@apply h1;
+	}
+	h2 {
+		@apply h2;
+	}
+	h3 {
+		@apply h3;
+	}
+	h4 {
+		@apply h4;
+	}
+	h5 {
+		@apply h5;
+	}
+	h6 {
+		@apply h6;
+	}
+
+	/* Controls and app chrome can't be highlighted: a click-drag or double-click on a button,
+	   tab, menu, label or the nav bars shouldn't paint them blue. Content stays selectable
+	   (names in lists, notes), and so do text fields, said again because Safari
+	   stops typing in a field whose parent turns selection off. Mark other chrome with
+	   select-none. */
+	button,
+	summary,
+	label,
+	nav,
+	svg,
+	.btn,
+	.badge,
+	[role='button'],
+	[role='tab'],
+	[role='menuitem'],
+	[role='menuitemradio'],
+	[role='menuitemcheckbox'],
+	[role='option'],
+	[role='switch'],
+	[role='radio'],
+	[role='columnheader'],
+	[draggable='true'] {
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	input,
+	textarea,
+	[contenteditable='true'] {
+		-webkit-user-select: text;
+		user-select: text;
+	}
+
+	/* Keyboard focus: a 2px ring in the theme's primary color on every button, link and
+	   control, so it shows (3:1) in every theme instead of the browser's own blue. Text
+	   fields keep their focus ring (.input:focus below). In the base layer, so a component's
+	   own outline-none + focus-visible:ring-* still wins. */
+	:focus-visible:not(input, textarea, select) {
+		outline: 2px solid light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+		outline-offset: 2px;
+	}
+}
+
+/* Button roles, so every button is one of five looks. Size with btn-sm as usual.
+   primary: the main action or the selected toggle.
+   secondary: supporting actions, a light tint of the same primary color.
+   outline: the other choice beside a primary one (Cancel): a neutral border.
+   ghost: low-key actions (back, show more); no background until hovered.
+   danger: the one button that can't be undone (Delete). */
+@utility btn-primary {
+	@apply btn preset-accent;
+}
+@utility btn-secondary {
+	@apply btn preset-accent-soft;
+}
+@utility btn-outline {
+	@apply btn preset-outlined-surface-400-600 hover:preset-tonal;
+}
+@utility btn-ghost {
+	@apply btn hover:preset-tonal;
+}
+@utility btn-danger {
+	@apply btn preset-danger;
+}
+
+/* The ✕ that closes every dialog, pop-up and toast: one size everywhere, big
+   enough to see and tap. `> svg` outranks Skeleton's btn-icon icon size. */
+@utility btn-close {
+	@apply btn-icon size-9 shrink-0 p-0 hover:preset-tonal;
+	& > svg {
+		@apply size-5;
+	}
+}
+
+/* Small text buttons (a count on a card): on touch screens an
+   invisible ::after stretches the tap area up and down toward 44px, without moving
+   anything. */
+@utility tap-target {
+	position: relative;
+	@media (pointer: coarse) {
+		&::after {
+			content: '';
+			position: absolute;
+			inset: -0.625rem -0.25rem;
+		}
+	}
+}
+
+/* Text fields in the primary color, like the buttons: a soft ring on hover and
+   a 2px one on focus. Outside any layer, so it overrides Skeleton's utility. */
+.input:hover {
+	--tw-ring-color: var(--color-primary-300-700);
+}
+.input:focus {
+	--tw-ring-color: light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+	--default-ring-width: 2px;
+}
+
+/* Time fields: iPhone Safari gives them a wide minimum width (they overflow a narrow
+   column), centers the value and shrinks an empty one. Let them shrink to fit, keep the
+   value left like a text field, and hold a line's height while empty. */
+.input[type='time'] {
+	min-width: 0;
+	@supports (-webkit-touch-callout: none) {
+		-webkit-appearance: none;
+		appearance: none;
+	}
+	&::-webkit-date-and-time-value {
+		min-height: 1lh;
+		text-align: start;
+	}
+}
+
+/* Pressed buttons and chips shrink a touch, so a tap feels like it landed. */
+@media (prefers-reduced-motion: no-preference) {
+	:is(.btn, .btn-icon, .chip):active:not(:disabled) {
+		scale: 0.96;
+	}
+
+	/* Switching tabs: the new panel eases up into place. Inactive panels carry `hidden`,
+	   so this replays each time one is shown. */
+	[data-scope='tabs'][data-part='content']:not([hidden]) {
+		animation: rise-in 200ms ease-out;
+	}
+
+	/* A collapsible section slides open. */
+	[data-scope='collapsible'][data-part='content'][data-state='open'] {
+		animation: rise-in 200ms ease-out;
+	}
+
+	/* Menus, pickers and the date picker grow out of what opened them
+	   (Zag sets --transform-origin on the positioner to that corner). */
+	:is(
+			[data-scope='menu'],
+			[data-scope='date-picker'],
+			[data-scope='combobox']
+		)[data-part='content'][data-state='open'] {
+		transform-origin: var(--transform-origin);
+		animation: pop-in 140ms ease-out;
+	}
+}
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		translate: 0 6px;
+	}
+}
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		scale: 0.95;
+	}
+}
+
+/* The page background, whatever the theme sets it to (some themes use pure white, not
+   surface-50). For things that must blend into the page, like a sticky header. */
+@utility bg-root {
+	background-color: light-dark(var(--color-root-bg-light), var(--color-root-bg-dark));
+}
+
+/* Theme colors that meet WCAG AA in every theme and mode. The shades come from
+   theme-contrast.css (generated by scripts/theme-contrast.js), so use these instead of
+   raw shades like text-primary-600 or preset-filled-primary-500, whose contrast varies
+   by theme. `npm run lint` fails if a raw color slips into a component. */
+
+/* Text in the theme's primary color (selected tab, active nav link): 4.5:1 */
+@utility text-accent {
+	color: light-dark(var(--tc-accent-light), var(--tc-accent-dark));
+}
+/* Primary for icons with no text beside them, underlines and rings: 3:1 */
+@utility text-accent-icon {
+	color: light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+}
+@utility bg-accent-icon {
+	background-color: light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+}
+/* Accent borders: a strip of the theme's color on a card that matters most (border-l-4 etc.) */
+@utility border-accent {
+	border-color: light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+}
+@utility ring-accent {
+	--tw-ring-color: light-dark(var(--tc-accent-icon-light), var(--tc-accent-icon-dark));
+}
+/* Main action / selected option: the theme's primary fill with text that reads on it */
+@utility preset-accent {
+	background-color: var(--color-primary-500);
+	color: light-dark(var(--tc-on-accent-light), var(--tc-on-accent-dark));
+}
+@utility text-on-accent {
+	color: light-dark(var(--tc-on-accent-light), var(--tc-on-accent-dark));
+}
+/* Soft primary tint (secondary buttons, chips) */
+@utility preset-accent-soft {
+	background-color: var(--color-primary-50-950);
+	color: light-dark(var(--tc-accent-soft-light), var(--tc-accent-soft-dark));
+}
+@utility preset-danger {
+	background-color: var(--color-error-500);
+	color: light-dark(var(--tc-on-danger-light), var(--tc-on-danger-dark));
+}
+/* Secondary text (dates, counts, hints). A real color instead of opacity, so
+   links and icons inside keep full strength. */
+@utility text-muted {
+	color: light-dark(var(--tc-muted-light), var(--tc-muted-dark));
+}
+/* Error messages (form errors): 4.5:1 */
+@utility text-danger {
+	color: light-dark(var(--tc-danger-light), var(--tc-danger-dark));
+}
+/* Colored icons beside a label (a status, a kind): 3:1 */
+@utility text-tint-surface {
+	color: light-dark(var(--tc-tint-surface-light), var(--tc-tint-surface-dark));
+}
+@utility text-tint-primary {
+	color: light-dark(var(--tc-tint-primary-light), var(--tc-tint-primary-dark));
+}
+@utility text-tint-secondary {
+	color: light-dark(var(--tc-tint-secondary-light), var(--tc-tint-secondary-dark));
+}
+@utility text-tint-tertiary {
+	color: light-dark(var(--tc-tint-tertiary-light), var(--tc-tint-tertiary-dark));
+}
+@utility text-tint-success {
+	color: light-dark(var(--tc-tint-success-light), var(--tc-tint-success-dark));
+}
+@utility text-tint-warning {
+	color: light-dark(var(--tc-tint-warning-light), var(--tc-tint-warning-dark));
+}
+@utility text-tint-error {
+	color: light-dark(var(--tc-tint-error-light), var(--tc-tint-error-dark));
+}
+
+/* Thin bar across the top while a page is loading (+layout.svelte). */
+.nav-progress {
+	position: fixed;
+	inset: 0 0 auto 0;
+	z-index: 50;
+	height: 3px;
+	overflow: hidden;
+}
+.nav-progress::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	width: 40%;
+	background: var(--color-primary-500);
+	animation: nav-progress 1s ease-in-out infinite;
+}
+@keyframes nav-progress {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(250%);
+	}
+}
+
+/* Scroll reveal for the signed-in pages: a section fades up as it scrolls into view.
+   It finishes 30% of the way into its entry (entry covers the section's height, or the
+   screen's for a section taller than the screen), so a tall section isn't left faded while
+   half of it is on screen, and the bottom of a page never stays faded. No blur: on a
+   section that's partly on screen, blur just looks like a rendering glitch. A gentler cousin of the signed-out home page's (Welcome.svelte): nothing
+   fades out on the way up, since these pages are for working in. Sections already on
+   screen when the page opens are past their reveal, so they just show. Scroll-driven,
+   no JavaScript; without support or with reduced motion, sections simply show. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.reveal-in {
+			animation: reveal-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 30%;
+		}
+	}
+}
+@keyframes reveal-in {
+	from {
+		opacity: 0;
+		transform: translateY(24px) scale(0.98);
+	}
+}
+
+/* Page entrance: when a page opens, its top-level parts rise in one after another. Put
+   .page-enter on the element whose children are the page's parts. Fills backwards only, so
+   once it's done nothing is left on the element (a leftover transform would break the
+   position: fixed things inside, like the done pop). Parts with .reveal-in are left to
+   their scroll reveal. Off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+	.page-enter > :not(.reveal-in) {
+		animation: page-enter 450ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	}
+	.page-enter > :nth-child(2) {
+		animation-delay: 60ms;
+	}
+	.page-enter > :nth-child(3) {
+		animation-delay: 120ms;
+	}
+	.page-enter > :nth-child(4) {
+		animation-delay: 180ms;
+	}
+	.page-enter > :nth-child(n + 5) {
+		animation-delay: 240ms;
+	}
+}
+@keyframes page-enter {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+/* Cards in a long list (add .scroll-card): each card grows from a touch smaller to full
+   size as it comes onto the screen (done once it's fully on, so the last card at the
+   bottom of the page is never left small), and shrinks and dims a little as it scrolls off
+   the top. Animates `scale` (not transform), so it never fights the cards' flip, rise and
+   leave. Scroll-driven, no JavaScript; off with reduced motion or without support. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.scroll-card {
+			animation:
+				card-in linear both,
+				card-out linear forwards;
+			animation-timeline: view(), view();
+			animation-range:
+				entry 0% entry 100%,
+				exit 0% exit 100%;
+		}
+	}
+}
+@keyframes card-in {
+	from {
+		opacity: 0.5;
+		scale: 0.92;
+	}
+}
+@keyframes card-out {
+	to {
+		opacity: 0.4;
+		scale: 0.94;
+	}
+}
+
 /* Board coordinates: readable on both square colors */
 cg-container coords {
 	font-weight: 600;
-}
-
-/* Secondary text: dates, counts, hints */
-@utility text-muted {
-	@apply text-surface-700-300;
 }

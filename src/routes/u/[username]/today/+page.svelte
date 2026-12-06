@@ -61,7 +61,7 @@
 				<h2 class="h4">Today’s session</h2>
 				<span
 					class="badge flex items-center gap-1.5 text-sm {streak
-						? 'preset-tonal-warning'
+						? 'bg-warning-500/15'
 						: 'preset-tonal'}"
 				>
 					<Flame class="size-4" />
@@ -99,11 +99,7 @@
 					{/if}
 					<li class="chip preset-tonal">About {minutes} min</li>
 				</ul>
-				<button
-					type="button"
-					class="btn self-start preset-filled-primary-500 btn-lg"
-					onclick={start}
-				>
+				<button type="button" class="btn self-start preset-accent btn-lg" onclick={start}>
 					<Play class="size-5" />
 					{doneToday(player.streak) ? 'Practice again' : 'Start'}
 				</button>
@@ -124,13 +120,13 @@
 	{:else if finished}
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">
 			<p class="flex items-center gap-2 h4">
-				<PartyPopper class="size-6 text-primary-600-400" /> Done for today
+				<PartyPopper class="size-6 text-accent-icon" /> Done for today
 			</p>
 			<p>
 				{#if doneCards}{cardsRight} of {doneCards} cards right.{/if}
 				{#if doneLines}{linesClean} of {doneLines} lines with no mistakes.{/if}
 			</p>
-			<p class="flex items-center gap-1.5 font-semibold text-warning-700-300">
+			<p class="flex items-center gap-1.5 font-semibold text-tint-warning">
 				<Flame class="size-5" />
 				{plural(currentStreak(player.streak), 'day')} in a row
 			</p>
@@ -181,12 +177,7 @@
 					}}
 				/>
 				<div class="flex flex-wrap gap-2">
-					<button
-						type="button"
-						class="btn preset-filled-primary-500"
-						disabled={!lineDone}
-						onclick={next}
-					>
+					<button type="button" class="btn preset-accent" disabled={!lineDone} onclick={next}>
 						Next
 					</button>
 					{#if !lineDone}

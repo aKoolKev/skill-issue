@@ -68,9 +68,9 @@
 						Played <strong>{stats.games.length}×</strong>
 						<span
 							class="text-xs {cost(stats) <= -0.5
-								? 'text-error-700-300'
+								? 'text-danger'
 								: cost(stats) >= 0.5
-									? 'text-success-700-300'
+									? 'text-tint-success'
 									: 'text-muted'}"
 							title="Points scored minus points expected from the ratings"
 							>{signed(cost(stats))}</span

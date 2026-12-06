@@ -104,9 +104,9 @@
 		{#if leaks.length}
 			<div class="flex flex-col gap-3 card border border-error-500/40 p-4">
 				<div class="flex items-start gap-3">
-					<TrendingDown class="mt-0.5 size-5 shrink-0 text-error-600-400" />
+					<TrendingDown class="mt-0.5 size-5 shrink-0 text-tint-error" />
 					<div class="flex flex-col gap-1">
-						<h2 class="font-bold">Fix these first</h2>
+						<h2 class="text-base font-bold">Fix these first</h2>
 						<p class="text-sm text-muted">
 							Openings where you score less than your rating says you should against these
 							opponents. Points are wins (1) and draws (½) compared with what was expected.
@@ -118,12 +118,10 @@
 						<li>
 							<a
 								href={familyHref(family)}
-								class="flex h-full flex-col gap-1 rounded-base preset-tonal p-3 hover:preset-tonal-error"
+								class="flex h-full flex-col gap-1 rounded-base preset-tonal p-3 hover:bg-error-500/15"
 							>
 								<span class="font-semibold">{family.name}</span>
-								<span class="text-sm text-error-700-300"
-									>{signed(cost(family))} points vs. expected</span
-								>
+								<span class="text-sm text-danger">{signed(cost(family))} points vs. expected</span>
 								<span class="text-xs text-muted">{plural(family.games.length, 'game')}</span>
 							</a>
 						</li>
@@ -160,7 +158,7 @@
 						class="flex h-full flex-col gap-3 card preset-filled-surface-100-900 p-4 transition-colors hover:preset-filled-surface-200-800"
 					>
 						<div class="flex items-start justify-between gap-3">
-							<h2 class="font-bold">{family.name}</h2>
+							<h2 class="text-base font-bold">{family.name}</h2>
 							<span class="flex shrink-0 items-center gap-1 text-sm text-muted">
 								{plural(family.games.length, 'game')}
 								<ChevronRight class="size-4" />
@@ -170,15 +168,15 @@
 						<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
 							<span
 								class={points <= -0.5
-									? 'text-error-700-300'
+									? 'text-danger'
 									: points >= 0.5
-										? 'text-success-700-300'
+										? 'text-tint-success'
 										: 'text-muted'}
 								title="Points scored minus points expected from the ratings"
 								>{signed(points)} points vs. expected</span
 							>
 							{#if early}
-								<span class="text-warning-700-300">{plural(early, 'early blunder')}</span>
+								<span class="text-tint-warning">{plural(early, 'early blunder')}</span>
 							{/if}
 						</div>
 						<div class="flex flex-wrap gap-1.5">

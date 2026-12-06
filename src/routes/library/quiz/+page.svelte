@@ -59,8 +59,8 @@
 
 	const optionClass = (option: Concept) => {
 		if (!answered) return 'preset-tonal hover:preset-filled-surface-200-800';
-		if (option.id === question.concept.id) return 'preset-tonal-success';
-		if (option.id === picked) return 'preset-tonal-error';
+		if (option.id === question.concept.id) return 'bg-success-500/15';
+		if (option.id === picked) return 'bg-error-500/15';
 		return 'preset-tonal opacity-60';
 	};
 </script>
@@ -82,7 +82,7 @@
 	{#if finished}
 		<section class="flex flex-col items-start gap-4 card preset-filled-surface-100-900 p-5">
 			<p class="flex items-center gap-2 h4">
-				<PartyPopper class="size-6 text-primary-600-400" />
+				<PartyPopper class="size-6 text-accent-icon" />
 				{score} of {results.length} right
 			</p>
 			{#if results.some((r) => !r.right)}
@@ -99,7 +99,7 @@
 					</ul>
 				</div>
 			{/if}
-			<button type="button" class="btn preset-filled-primary-500" onclick={start}>
+			<button type="button" class="btn preset-accent" onclick={start}>
 				<RotateCcw class="size-4" /> Another round
 			</button>
 		</section>
@@ -166,7 +166,7 @@
 					<p class="text-sm text-muted">{question.concept.body[0]}</p>
 				{/if}
 				<div class="flex flex-wrap items-center gap-2">
-					<button type="button" class="btn preset-filled-primary-500" onclick={next}>
+					<button type="button" class="btn preset-accent" onclick={next}>
 						{index + 1 < questions.length ? 'Next' : 'See results'}
 						<ArrowRight class="size-4" />
 					</button>

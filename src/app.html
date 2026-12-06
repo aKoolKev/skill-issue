@@ -1,14 +1,29 @@
 <!doctype html>
-<html lang="en" data-theme="cerberus">
+<html lang="en" data-theme="%theme%">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta
 			name="description"
 			content="Turn your chess.com blunders into flashcards and your openings into lessons."
 		/>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		%sveltekit.head%
+		<!-- Pick light or dark before the page draws, so there's no flash of the
+		     wrong theme. Runs inline (not in Svelte) because Svelte loads too late. -->
+		<script nonce="%sveltekit.nonce%">
+			let mode;
+			// 1. Light or Dark, if picked in the header's Appearance popover (ThemePicker)
+			try {
+				mode = localStorage.getItem('mode');
+			} catch {
+				// Storage blocked: fall back to the OS preference below
+			}
+			// 2. Otherwise follow the OS / browser setting
+			mode ??= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			// layout.css turns on every dark: style when this is "dark"
+			document.documentElement.dataset.mode = mode;
+		</script>
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>

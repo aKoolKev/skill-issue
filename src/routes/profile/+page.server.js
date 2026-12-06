@@ -1,0 +1,62 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { setUsername } from '$lib/server/profiles';
+
+// Names show in the greeting and header; long enough for anyone, short enough to fit
+const NAME_MAX = 50;
+
+// The profile page: who you are, when you joined, and your account settings.
+/** @type {import('./$types').PageServerLoad} */
+export const load = async ({ locals }) => {
+	// hooks.server.js already sent signed-out users to /login; this check just tells TypeScript.
+	if (!locals.user) error(401, 'Sign in to see your profile');
+	return {
+		// The profile row is made on the first visit after sign-up, so it's when they joined
+		memberSince: locals.profile?.createdAt.toISOString(),
+		username: locals.profile?.username ?? ''
+	};
+};
+
+export const actions = {
+	// Change your display name. Neon Auth stores it, so it goes through locals.auth.
+	updateName: async ({ request, locals }) => {
+		if (!locals.user) error(401, 'Sign in to change your name');
+		const name = String((await request.formData()).get('name') ?? '').trim();
+		if (!name) return fail(400, { name, message: 'Name is required' });
+		if (name.length > NAME_MAX) {
+			return fail(400, { name, message: `Name must be ${NAME_MAX} characters or fewer` });
+		}
+
+		const { error: authError } = await locals.auth.updateUser({ name });
+		if (authError) return fail(400, { name, message: authError.message ?? "Couldn't save" });
+		return { saved: true };
+	},
+
+	// Pick or change your username
+	updateUsername: async ({ request, locals }) => {
+		if (!locals.user) error(401, 'Sign in to change your username');
+		const username = String((await request.formData()).get('username') ?? '');
+		const result = await setUsername(locals.user.id, username);
+		if ('error' in result) return fail(400, { username, usernameMessage: result.error });
+		return { usernameSaved: true };
+	},
+
+	// Delete the account for good. Neon Auth deletes the user; the database then deletes their
+	// profile and every row that references them (on delete cascade in schema.js).
+	// Asks for the password, so someone at an unlocked device can't do it in one tap.
+	deleteAccount: async ({ request, locals }) => {
+		if (!locals.user) error(401, 'Sign in to delete your account');
+		const f = await request.formData();
+		if (String(f.get('confirm') ?? '').trim() !== 'DELETE') {
+			return fail(400, { deleteMessage: 'Type DELETE to confirm' });
+		}
+		const password = String(f.get('password') ?? '');
+		if (!password) return fail(400, { deleteMessage: 'Enter your password' });
+
+		const { error: authError } = await locals.auth.deleteUser({ password });
+		if (authError) {
+			return fail(400, { deleteMessage: authError.message ?? "Couldn't delete your account" });
+		}
+		// Neon Auth clears the session cookies; back to the signed-out home page
+		redirect(303, '/');
+	}
+};

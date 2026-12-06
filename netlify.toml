@@ -1,9 +1,6 @@
+# The site is built on GitHub Actions and uploaded with `netlify deploy --build`
+# (.github/workflows/deploy.yml), so Netlify's own builds (and build minutes) aren't used.
+# Turn them off in Netlify: Site configuration → Build & deploy → Continuous deployment → Stop builds.
 [build]
   command = "npm run build"
   publish = "build"
-
-# Single-page app: every path loads index.html and the app routes in the browser
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
