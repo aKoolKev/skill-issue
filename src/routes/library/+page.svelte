@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CircleCheck, Puzzle, Sparkles } from '@lucide/svelte';
+	import { CircleCheck, LibraryBig, Puzzle, Sparkles } from '@lucide/svelte';
 	import { CATEGORIES, CONCEPTS, type Category } from '$lib/data/library';
 	import { library } from '$lib/library.svelte';
 
@@ -40,7 +40,9 @@
 <main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
 	<header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div class="flex flex-col gap-1">
-			<h1 class="h2">Library</h1>
+			<h1 class="flex items-center gap-3 h2">
+				<LibraryBig class="size-8 text-accent-icon" aria-hidden="true" /> Library
+			</h1>
 			<p class="text-muted">
 				{CONCEPTS.length} ideas every player should know. {learnedCount} learned so far.
 			</p>

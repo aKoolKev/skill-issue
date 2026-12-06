@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { ArrowRight, Check, Eye, X } from '@lucide/svelte';
 	import { grade as gradeMove, type Verdict } from '$lib/grade';
 	import Spinner from './Spinner.svelte';
@@ -23,6 +24,11 @@
 	} = $props();
 
 	let answer = $state<{ verdict: Verdict; uci: string } | null>(null);
+	let root: HTMLElement;
+	// A new card (the parent re-keys this) starts with its board on screen, not scrolled past
+	onMount(() => {
+		if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+	});
 	/** A move the engine is checking (not its own, not the game's) */
 	let checking = $state('');
 	let revision = $state(0);
@@ -54,8 +60,10 @@
 	const pct = (chance: number) => `${Math.round(chance * 100)}%`;
 </script>
 
-<div class="grid gap-6 md:grid-cols-[minmax(0,28rem)_1fr]">
+<!-- On phones the board shrinks on short screens, so the question and its buttons fit under it -->
+<div bind:this={root} class="grid scroll-mt-20 gap-3 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-6">
 	<Board
+		class="mx-auto max-w-[max(16rem,calc(100dvh-21rem))] md:max-w-none"
 		fen={card.fen}
 		orientation={card.color}
 		movable={answer || checking ? undefined : card.color}
@@ -64,14 +72,14 @@
 		onmove={grade}
 	/>
 
-	<div class="flex min-w-0 flex-col gap-4">
-		<div class="flex flex-col gap-1">
+	<div class="flex min-w-0 flex-col gap-3 md:gap-4">
+		<div class="flex flex-col gap-0.5 md:gap-1">
 			<p class="text-sm text-muted">
 				Move {card.moveNumber} vs {card.opponent} ·
 				<span class="capitalize">{card.timeClass}</span>
 				· {shortDate(card.endTime)}
 			</p>
-			<h2 class="h4">
+			<h2 class="text-lg font-semibold md:h4">
 				{card.color === 'white' ? 'White' : 'Black'} to move.
 				{missed ? 'Your opponent just blundered. Punish it.' : 'Find the best move.'}
 			</h2>
@@ -95,15 +103,21 @@
 				class="flex flex-col gap-2 card p-4 {right ? 'bg-success-500/15' : 'bg-error-500/15'}"
 				aria-live="polite"
 			>
-				<p class="flex items-center gap-2 font-semibold">
-					{#if answer.verdict === 'best'}
-						<Check class="size-5" /> That’s it!
-					{:else if answer.verdict === 'also-good'}
-						<Check class="size-5" /> That works too!
-					{:else}
-						<X class="size-5" /> {answer.uci ? 'Not quite.' : 'Here’s the answer.'}
-					{/if}
-				</p>
+				<!-- The verdict and Next first, so on a phone both are right under the board -->
+				<div class="flex items-center justify-between gap-3">
+					<p class="flex items-center gap-2 font-semibold">
+						{#if answer.verdict === 'best'}
+							<Check class="size-5" /> That’s it!
+						{:else if answer.verdict === 'also-good'}
+							<Check class="size-5" /> That works too!
+						{:else}
+							<X class="size-5" /> {answer.uci ? 'Not quite.' : 'Here’s the answer.'}
+						{/if}
+					</p>
+					<button type="button" class="btn shrink-0 preset-accent" onclick={onnext}>
+						Next <ArrowRight class="size-4" />
+					</button>
+				</div>
 				<p>
 					{answer.verdict === 'also-good' ? 'Also good, the engine’s pick:' : 'Best:'}
 					<strong class="font-mono">{card.best}</strong>
@@ -129,12 +143,7 @@
 				</div>
 				<p class="text-muted">{type.about}</p>
 			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<button type="button" class="btn preset-accent" onclick={onnext}>
-					Next <ArrowRight class="size-4" />
-				</button>
-				<ShareCard {card} />
-			</div>
+			<ShareCard {card} class="self-start" />
 		{/if}
 	</div>
 </div>

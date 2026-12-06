@@ -3,7 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CalendarDays, LogOut, Mail, Swords, TriangleAlert } from '@lucide/svelte';
+	import { CalendarDays, LogOut, Mail, Swords, TriangleAlert, UserRound } from '@lucide/svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
 	import LinkForm from '$lib/components/LinkForm.svelte';
 	import UserAvatar from '$lib/components/UserAvatar.svelte';
@@ -122,9 +122,10 @@
 
 	<!-- The chess account the app reviews: Change opens the link form right here -->
 	<section aria-labelledby="chess-heading" class="reveal-in flex flex-col gap-3">
-		<h2 id="chess-heading" class="h6">Chess account</h2>
+		<h2 id="chess-heading" class="flex items-center gap-2 h6">
+			<Swords class="size-4 text-accent-icon" aria-hidden="true" /> Chess account
+		</h2>
 		<div class="flex flex-wrap items-center gap-3 card preset-filled-surface-100-900 p-4">
-			<Swords class="size-5 shrink-0 text-accent-icon" aria-hidden="true" />
 			<p class="min-w-0 flex-1">
 				{#if chess}
 					<span class="font-semibold break-all">{chess.username}</span>
@@ -161,7 +162,9 @@
 
 	<!-- Edit your name -->
 	<section aria-labelledby="account-heading" class="reveal-in flex flex-col gap-3">
-		<h2 id="account-heading" class="h6">Account</h2>
+		<h2 id="account-heading" class="flex items-center gap-2 h6">
+			<UserRound class="size-4 text-accent-icon" aria-hidden="true" /> Account
+		</h2>
 		<form
 			method="POST"
 			action="?/updateName"

@@ -6,6 +6,7 @@
 	import { CircleAlert, CircleCheck, Info, X } from '@lucide/svelte';
 	import { Toast } from '@skeletonlabs/skeleton-svelte';
 	import BottomNav from '$lib/components/BottomNav.svelte';
+	import BackToTop from '$lib/components/BackToTop.svelte';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import { APP_NAME } from '$lib/title';
@@ -98,6 +99,7 @@
 </div>
 
 <BottomNav />
+<BackToTop />
 
 <!-- popups from $lib/toaster; Skeleton leaves toasts unstyled, so they're cards like the rest
      of the app. The text gets the full width (the ✕ sits in the corner), an icon says what kind

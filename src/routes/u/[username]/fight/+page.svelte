@@ -10,6 +10,7 @@
 	import { POINTS } from '$lib/xp';
 	import CardDrill from '$lib/components/CardDrill.svelte';
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
+	import { useFocus } from '$lib/focus.svelte';
 
 	// A boss fight ($lib/bosses.ts): a round of the boss's cards with 3 hearts. Each right answer
 	// is a hit on the boss's HP; a miss costs a heart (and heals the boss, since the card goes back
@@ -32,6 +33,8 @@
 	let answered = $state<boolean | null>(null);
 
 	const card = $derived(queue[index]);
+	// Phones: just the fight on screen while it runs
+	useFocus(() => phase === 'fight');
 	const dealt = $derived(Math.max(0, hpAtStart - (boss?.hp ?? 0)));
 
 	function start() {
@@ -72,14 +75,20 @@
 	<title>{info ? `Fight: ${info.label}` : 'Boss fight'} · Skill Issue</title>
 </svelte:head>
 
-{#snippet bossPanel()}
+<!-- The boss, its HP and (mid-fight) your hearts. compact: one tight row while fighting, so the
+     board and the answer still fit on a phone screen -->
+{#snippet bossPanel(compact = false)}
 	{#if boss}
-		<div class="flex items-center gap-4 card border border-error-500/40 p-4">
+		<div
+			class="flex items-center card border border-error-500/40 {compact
+				? 'gap-3 p-2.5 md:gap-4 md:p-4'
+				: 'gap-4 p-4'}"
+		>
 			{#key hits}
 				<span
-					class="flex size-14 shrink-0 items-center justify-center rounded-full preset-tonal {hits
-						? 'shake'
-						: ''}"
+					class="flex shrink-0 items-center justify-center rounded-full preset-tonal {compact
+						? 'size-10 md:size-14'
+						: 'size-14'} {hits ? 'shake' : ''}"
 				>
 					{#if boss.defeated}
 						<Trophy class="size-7 text-tint-success" aria-hidden="true" />
@@ -90,7 +99,9 @@
 			{/key}
 			<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 				<div class="flex items-baseline justify-between gap-2">
-					<h2 class="truncate text-lg font-semibold">{info.label}</h2>
+					<h2 class="truncate font-semibold {compact ? 'text-base md:text-lg' : 'text-lg'}">
+						{info.label}
+					</h2>
 					<span class="relative text-sm text-muted tabular-nums">
 						{boss.hp} / {boss.maxHp} HP
 						{#key hits}
@@ -107,7 +118,14 @@
 						<Progress.Range class="bg-error-500 transition-[width] duration-500" />
 					</Progress.Track>
 				</Progress>
-				<p class="text-xs text-muted">{boss.learned} of {boss.total} cards learned</p>
+				{#if compact}
+					<div class="flex items-center justify-between gap-2 text-xs text-muted">
+						<span>Card {index + 1} of {queue.length}</span>
+						{@render heartRow()}
+					</div>
+				{:else}
+					<p class="text-xs text-muted">{boss.learned} of {boss.total} cards learned</p>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -122,7 +140,7 @@
 		>
 			{#each Array.from({ length: HEARTS }, (_, i) => i) as i (i)}
 				<Heart
-					class="size-5 {i < hearts ? 'fill-current text-tint-error' : 'text-muted'}"
+					class="size-4 md:size-5 {i < hearts ? 'fill-current text-tint-error' : 'text-muted'}"
 					aria-hidden="true"
 				/>
 			{/each}
@@ -131,7 +149,10 @@
 {/snippet}
 
 <section class="flex flex-col gap-5">
-	<a href={blundersHref} class="btn self-start btn-sm hover:preset-tonal">
+	<a
+		href={blundersHref}
+		class="btn self-start btn-sm hover:preset-tonal {phase === 'fight' ? 'hidden md:flex' : ''}"
+	>
 		<ArrowLeft class="size-4" /> Bosses
 	</a>
 
@@ -213,11 +234,7 @@
 			</div>
 		</div>
 	{:else if card}
-		{@render bossPanel()}
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<span class="text-sm text-muted">Card {index + 1} of {queue.length}</span>
-			{@render heartRow()}
-		</div>
+		{@render bossPanel(true)}
 		<ComboMeter run={player.run} />
 		{#key index}
 			<CardDrill {card} onanswer={answer} onnext={next} />

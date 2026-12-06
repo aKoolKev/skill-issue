@@ -2,7 +2,19 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
-	import { Cpu, Eye, Play, Square, Trash2, X } from '@lucide/svelte';
+	import {
+		ChartPie,
+		Clock,
+		Cpu,
+		Eye,
+		GraduationCap,
+		Layers,
+		Play,
+		Skull,
+		Square,
+		Trash2,
+		X
+	} from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
 	import { shortDate } from '$lib/games';
 	import { dueCount, knownCount } from '$lib/review';
@@ -70,15 +82,21 @@
 	<div class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
 		<dl class="grid grid-cols-3 gap-3">
 			<div class="card preset-filled-surface-100-900 p-3">
-				<dt class="text-xs text-muted">Cards</dt>
+				<dt class="flex items-center gap-1 text-xs text-muted">
+					<Layers class="size-3.5" aria-hidden="true" /> Cards
+				</dt>
 				<dd class="text-2xl font-bold">{player.cards.length}</dd>
 			</div>
 			<div class="card preset-filled-surface-100-900 p-3">
-				<dt class="text-xs text-muted">Due now</dt>
+				<dt class="flex items-center gap-1 text-xs text-muted">
+					<Clock class="size-3.5" aria-hidden="true" /> Due now
+				</dt>
 				<dd class="text-2xl font-bold">{due}</dd>
 			</div>
 			<div class="card preset-filled-surface-100-900 p-3">
-				<dt class="text-xs text-muted">Learned</dt>
+				<dt class="flex items-center gap-1 text-xs text-muted">
+					<GraduationCap class="size-3.5" aria-hidden="true" /> Learned
+				</dt>
 				<dd class="text-2xl font-bold">{known}</dd>
 			</div>
 		</dl>
@@ -101,7 +119,9 @@
 	{#if allBosses.length}
 		<div class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h2 class="h5">Bosses</h2>
+				<h2 class="flex items-center gap-2 h5">
+					<Skull class="size-5 text-tint-error" aria-hidden="true" /> Bosses
+				</h2>
 				<span class="text-sm text-muted">{beaten} of {allBosses.length} defeated</span>
 			</div>
 			<p class="text-sm text-muted">
@@ -120,7 +140,9 @@
 	{#if player.cards.length}
 		<div class="flex flex-col gap-4 card preset-filled-surface-100-900 p-4">
 			<div class="flex flex-col gap-1">
-				<h2 class="h5">Your patterns</h2>
+				<h2 class="flex items-center gap-2 h5">
+					<ChartPie class="size-5 text-accent-icon" aria-hidden="true" /> Your patterns
+				</h2>
 				{#if topType}
 					<p class="text-sm">
 						Your most common mistake: <strong>{TYPES[topType[0]].plural}</strong>
