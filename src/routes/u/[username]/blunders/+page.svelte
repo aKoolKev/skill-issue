@@ -105,8 +105,8 @@
 				<span class="text-sm text-muted">{beaten} of {allBosses.length} defeated</span>
 			</div>
 			<p class="text-sm text-muted">
-				Every kind of mistake you make is a boss. Learn its cards to bring its health down; new
-				blunders of that kind heal it.
+				Every kind of mistake you make is a boss. Each right answer on its cards is a hit; misses
+				and new blunders of that kind heal it. Tap one to fight it.
 			</p>
 			<ul class="flex flex-col gap-2">
 				{#each allBosses as boss (boss.type)}

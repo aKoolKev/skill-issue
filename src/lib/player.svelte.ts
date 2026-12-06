@@ -469,6 +469,13 @@ class Player {
 		}
 	}
 
+	/** Bonus XP for a win (a boss round), on top of the answers: added to the run and the total */
+	bonus(points: number) {
+		this.run = { ...this.run, xp: this.run.xp + points };
+		this.xp += points;
+		this.persist('xp', this.xp);
+	}
+
 	/** Records a flashcard answer */
 	answer(card: Card, right: boolean) {
 		this.score(right, cardPoints(this.progress[card.id], right));

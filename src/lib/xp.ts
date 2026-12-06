@@ -11,7 +11,10 @@ export const POINTS = {
 	/** ...after missing it before: the mistake is being unlearned */
 	comeback: 10,
 	/** An opening line played with no mistakes */
-	line: 25
+	line: 25,
+	/** Finishing a boss fight's round with a heart left, and beating the boss outright */
+	round: 25,
+	bossDefeated: 100
 };
 
 /** Every 3 right answers in a row raise the multiplier by one, up to x5 */

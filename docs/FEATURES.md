@@ -122,15 +122,18 @@ flowchart TD
 - `/u/[username]/today`: due cards mixed with the costliest opening lines, with a day streak
   (`$lib/daily.ts`).
 
-## Weakness bosses
+## Weakness bosses and boss fights
 
 - Each kind of blunder with cards (hung piece, allowed fork...) is a boss (`$lib/bosses.ts`).
-  Its health is its cards not learned yet (below the top two boxes), so learning them does damage;
-  new blunders of that kind found later heal it. Beaten once every card is learned.
-- The current boss is the one with the most health, skipping Positional. Today shows it with its
-  health bar and a Fight boss button: a review of just that kind (`/review?type=...`,
-  `BossCard.svelte`).
-- Blunders lists every boss, beaten ones crossed out with a trophy.
+  Its HP is the right answers its cards still need before they're learned (top two boxes): 5 for a
+  new card. Every right answer is a hit; a miss sends that card back to box 0, so the boss heals,
+  and new blunders of that kind add HP. Beaten once every card is learned.
+- The current boss is the one with the most HP, skipping Positional. Today shows it with its HP
+  bar (`BossCard.svelte`); Blunders lists every boss, beaten ones crossed out with a trophy.
+- Fight boss (`/u/[name]/fight?type=...`): a round of up to 8 of its unlearned cards, closest to
+  learned first (`fightCards`), with 3 hearts. A hit shakes the boss and takes 1 HP; a miss costs
+  a heart. Finish with a heart left: +25 XP, +100 more for its last HP. Out of hearts: retreat and
+  try again.
 
 ## XP, combos and levels
 
