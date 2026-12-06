@@ -9,7 +9,7 @@
 	// children: the theme picker, drawn just before the last tab (Profile, or Sign in)
 	let { children }: { children?: Snippet } = $props();
 
-	let links = $derived(navLinks(Boolean(page.data.user)));
+	let links = $derived(navLinks(Boolean(page.data.user), page.data.chessUsername));
 
 	// Tabs show icons only until xl: with their words, they crowded the app name
 	// off the row on tablets and small laptops. Icon-only, each gets a hover tip.

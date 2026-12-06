@@ -3,7 +3,7 @@
 	import SearchForm from '$lib/components/SearchForm.svelte';
 	import { pageTitle } from '$lib/title';
 	import { resolve } from '$app/paths';
-	import { Library } from '@lucide/svelte';
+	import { ArrowRight, Library, Swords } from '@lucide/svelte';
 	import { CONCEPTS } from '$lib/data/library';
 
 	let { data } = $props();
@@ -22,8 +22,23 @@
 				<p class="text-muted">Whose games are we looking at?</p>
 			</header>
 
+			{#if data.chessUsername}
+				<!-- "This is me": straight back to their own games -->
+				<a
+					href={resolve('/u/[username]/today', { username: data.chessUsername })}
+					class="flex items-center gap-4 card preset-accent-soft p-5 transition-transform hover:-translate-y-0.5"
+				>
+					<Swords class="size-6 shrink-0" aria-hidden="true" />
+					<div class="flex min-w-0 flex-1 flex-col">
+						<span class="font-semibold">Your games: {data.chessUsername}</span>
+						<span class="text-sm">Today’s session, your cards and openings</span>
+					</div>
+					<ArrowRight class="size-5 shrink-0" aria-hidden="true" />
+				</a>
+			{/if}
+
 			<div class="card preset-filled-surface-100-900 p-5 sm:p-6">
-				<SearchForm autofocus />
+				<SearchForm autofocus={!data.chessUsername} />
 			</div>
 
 			<a

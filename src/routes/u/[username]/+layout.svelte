@@ -7,6 +7,8 @@
 		CalendarCheck,
 		Cloud,
 		ExternalLink,
+		UserCheck,
+		UserRound,
 		HardDrive,
 		Sparkles,
 		X,
@@ -18,6 +20,8 @@
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
 	import { flushSynced } from '$lib/sync';
+	import { sendJson } from '$lib/api';
+	import { invalidate } from '$app/navigation';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
 	import SearchForm from '$lib/components/SearchForm.svelte';
 
@@ -25,6 +29,16 @@
 
 	const username = $derived(page.params.username ?? '');
 	const signedIn = $derived(Boolean(page.data.user));
+
+	// "This is me": saved on the profile; opening the app then comes straight here (/api/me)
+	const isMe = $derived(page.data.chessUsername === username.toLowerCase());
+	let savingMe = $state(false);
+	async function setMe(chessUsername: string | null) {
+		savingMe = true;
+		await sendJson('/api/me', 'PUT', { chessUsername });
+		await invalidate('app:me');
+		savingMe = false;
+	}
 	// Before opening the player, so the first load already merges the account's copy
 	$effect.pre(() => {
 		player.setSignedIn(signedIn);
@@ -131,6 +145,28 @@
 							<Flame class="size-3.5" />
 							{streak}-day streak
 						</span>
+					{/if}
+					{#if signedIn && player.profile}
+						{#if isMe}
+							<span class="badge flex items-center gap-1 preset-accent-soft">
+								<UserCheck class="size-3.5" aria-hidden="true" /> You
+							</span>
+							<button
+								type="button"
+								class="btn-ghost btn-sm"
+								disabled={savingMe}
+								onclick={() => setMe(null)}>Not you?</button
+							>
+						{:else}
+							<button
+								type="button"
+								class="btn-secondary btn-sm"
+								disabled={savingMe}
+								onclick={() => setMe(username)}
+							>
+								<UserRound class="size-4" aria-hidden="true" /> This is me
+							</button>
+						{/if}
 					{/if}
 				</div>
 			</div>

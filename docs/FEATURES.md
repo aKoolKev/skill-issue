@@ -40,6 +40,10 @@ flowchart TD
   Keep it in step with the features.
 - Signed in: a greeting, the search and a link to the library.
 - The search (`SearchForm.svelte`) keeps recent and pinned usernames in this browser.
+- "This is me" on a player page (signed in) saves that chess.com player on the profile
+  (`profiles.chess_username`, `/api/me`). Opening the app then goes straight to their Today page
+  (`src/routes/+page.server.js`, full loads only), a My games tab joins the nav, and the
+  signed-in home shows a shortcut. "Not you?" clears it.
 
 ## Profile
 
