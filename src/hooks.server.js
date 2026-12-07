@@ -47,8 +47,14 @@ export async function handle({ event, resolve }) {
 
 // On every response, next to the Content-Security-Policy SvelteKit sets (csp in vite.config.ts):
 // no showing the app in another site's frame (clickjacking), no guessing file types, links to
-// other sites don't carry our URLs, and HTTPS only.
+// other sites don't carry our URLs, HTTPS only, browser features the app never uses switched off,
+// and pages we open in new tabs can't reach back into ours.
 const SECURITY_HEADERS = [
+	[
+		'Permissions-Policy',
+		'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+	],
+	['Cross-Origin-Opener-Policy', 'same-origin'],
 	['X-Frame-Options', 'DENY'],
 	['X-Content-Type-Options', 'nosniff'],
 	['Referrer-Policy', 'strict-origin-when-cross-origin'],

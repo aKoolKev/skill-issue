@@ -33,6 +33,8 @@
 			class="aspect-[3/4] w-full max-w-2xl rounded-base border border-surface-200-800 sm:aspect-[8/5]"
 			loading="lazy"
 			allowfullscreen
+			referrerpolicy="no-referrer"
+			sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
 		></iframe>
 		<a
 			class="flex items-center gap-1.5 self-start anchor text-sm"

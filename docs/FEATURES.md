@@ -76,8 +76,15 @@ flowchart TD
 
 ## Security
 
-- Content-Security-Policy in `vite.config.ts`, plus frame, sniffing, referrer and HTTPS headers in
-  `hooks.server.js`.
+- Content-Security-Policy in `vite.config.ts`, plus frame, sniffing, referrer, HTTPS,
+  Permissions-Policy and Cross-Origin-Opener-Policy headers in `hooks.server.js`.
+- JSON endpoints only take `application/json` bodies, capped in size before they're read whole
+  (`readJson` in `$lib/server/body.js`: 100 KB by default, 2 MB for progress).
+- Progress is only saved for the chess account you've linked (`/api/players/[player]`, 403
+  otherwise), so no one can fill the database with made-up players.
+- The Lichess lesson iframe is sandboxed and sends no referrer.
+- `overrides` in `package.json` hold Neon Auth's bundled better-auth and zod at patched versions
+  until Neon's own pins move past the advisories.
 
 ## Player page
 

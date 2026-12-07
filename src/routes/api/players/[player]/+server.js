@@ -6,7 +6,9 @@ import { readJson } from '$lib/server/body';
 import { PLAYER_KEY } from '$lib/source';
 
 // What the account keeps about one chess.com player ($lib/sync.ts): GET all of it, PUT one kind.
-// Signed in only, and always the signed-in user's own rows.
+// Signed in only, and always the signed-in user's own rows. Saving is only for the chess account
+// they've linked (the app only shows that one), so no one can fill the database with made-up
+// players: at most one player's kinds per user.
 
 const KINDS = new Set([
 	'blunders',
@@ -43,7 +45,10 @@ export async function GET(event) {
 /** @type {import('./$types').RequestHandler} */
 export async function PUT(event) {
 	const { userId, player } = owner(event);
-	const { kind, data } = await readJson(event.request);
+	if (player !== event.locals.profile?.chessUsername) {
+		error(403, 'You can only save progress for your linked chess account');
+	}
+	const { kind, data } = await readJson(event.request, MAX_BYTES);
 	if (!KINDS.has(kind)) error(400, 'Unknown kind of data');
 	if (data === undefined || data === null) error(400, 'Nothing to save');
 	if (JSON.stringify(data).length > MAX_BYTES) error(413, 'Too much to save');
