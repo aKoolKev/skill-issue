@@ -16,7 +16,8 @@ const KINDS = new Set([
 	'since',
 	'xp',
 	'quests',
-	'trophies'
+	'trophies',
+	'rematches'
 ]);
 // Hundreds of cards fit in well under this; it stops one runaway save filling the database
 const MAX_BYTES = 2_000_000;

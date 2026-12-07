@@ -10,7 +10,7 @@
 		Library,
 		Link,
 		Lock,
-		Target,
+		History,
 		TrendingDown,
 		Zap
 	} from '@lucide/svelte';
@@ -55,12 +55,12 @@
 		{
 			icon: ChartPie,
 			title: 'Your blunder patterns',
-			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate. Each kind is a boss you fight with 3 hearts: right answers hit it, misses heal it. And you see whether it’s the opening, middlegame or endgame.'
+			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate, and wins you let slip. Each kind is a boss you fight with 3 hearts: right answers hit it, misses heal it. And you see whether it’s the opening, middlegame or endgame.'
 		},
 		{
-			icon: Target,
-			title: 'Missed wins',
-			text: 'The times your opponent blundered and you let them off the hook. Learn to punish mistakes, not just avoid them.'
+			icon: History,
+			title: 'Rematch Past You',
+			text: 'Jump back into a game you lost, just before your blunder, against an engine set near that opponent’s rating. Do better than you did then and you win.'
 		},
 		{
 			icon: BookOpen,

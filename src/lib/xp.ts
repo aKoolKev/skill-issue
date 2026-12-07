@@ -12,6 +12,8 @@ export const POINTS = {
 	comeback: 10,
 	/** An opening line played with no mistakes */
 	line: 25,
+	/** Beating Past You in a rematch ($lib/rematch.ts) */
+	rematch: 40,
 	/** Finishing a boss fight's round with a heart left, and beating the boss outright */
 	round: 25,
 	bossDefeated: 100

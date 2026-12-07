@@ -51,6 +51,7 @@ import { blunderType } from './tactics';
 import { toaster } from './toaster';
 import { mergeTrophies, newlyEarned, NO_TROPHIES, type Stats, type Trophies } from './achievements';
 import { play } from './sound.svelte';
+import { mergeRematches, type RematchResult } from './rematch';
 
 /** How far back to look, and the most games to keep */
 const MONTHS = 6;
@@ -131,6 +132,8 @@ class Player {
 	quests = $state.raw<QuestDay | undefined>(undefined);
 	/** Running totals for achievements, and the badges earned ($lib/achievements.ts) */
 	trophies = $state.raw<Trophies>(NO_TROPHIES);
+	/** Rematch Past You results, newest first ($lib/rematch.ts) */
+	rematches = $state.raw<RematchResult[]>([]);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -180,7 +183,8 @@ class Player {
 			since: mergeSince(this.since, remote.since),
 			xp: mergeXp(this.xp, remote.xp),
 			quests: mergeQuests(this.quests, remote.quests),
-			trophies: mergeTrophies(this.trophies, remote.trophies)
+			trophies: mergeTrophies(this.trophies, remote.trophies),
+			rematches: mergeRematches(this.rematches, remote.rematches)
 		};
 		this.allCards = blunders?.cards ?? [];
 		this.analyzed = blunders?.analyzed ?? {};
@@ -191,6 +195,7 @@ class Player {
 		this.xp = merged.xp ?? 0;
 		this.quests = merged.quests;
 		this.trophies = merged.trophies ?? NO_TROPHIES;
+		this.rematches = merged.rematches ?? [];
 		for (const kind of Object.keys(merged) as Kind[]) {
 			const value = merged[kind];
 			if (value === undefined) continue;
@@ -223,6 +228,7 @@ class Player {
 		this.levelUp = null;
 		this.quests = undefined;
 		this.trophies = NO_TROPHIES;
+		this.rematches = [];
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -240,18 +246,29 @@ class Player {
 			if (!stillCurrent()) return;
 			this.profile = user.profile;
 
-			const [blunders, progress, linesProgress, streak, ratings, since, xp, quests, trophies] =
-				await Promise.all([
-					load<SavedBlunders>(`blunders:${key}`),
-					load<Progress>(`progress:${key}`),
-					load<Progress>(`lines:${key}`),
-					load<Streak>(`streak:${key}`),
-					user.ratings ?? getRatings(name).catch(() => ({})),
-					load<number>(`since:${key}`),
-					load<number>(`xp:${key}`),
-					load<QuestDay>(`quests:${key}`),
-					load<Trophies>(`trophies:${key}`)
-				]);
+			const [
+				blunders,
+				progress,
+				linesProgress,
+				streak,
+				ratings,
+				since,
+				xp,
+				quests,
+				trophies,
+				rematches
+			] = await Promise.all([
+				load<SavedBlunders>(`blunders:${key}`),
+				load<Progress>(`progress:${key}`),
+				load<Progress>(`lines:${key}`),
+				load<Streak>(`streak:${key}`),
+				user.ratings ?? getRatings(name).catch(() => ({})),
+				load<number>(`since:${key}`),
+				load<number>(`xp:${key}`),
+				load<QuestDay>(`quests:${key}`),
+				load<Trophies>(`trophies:${key}`),
+				load<RematchResult[]>(`rematches:${key}`)
+			]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
 			this.analyzed = blunders?.analyzed ?? {};
@@ -263,6 +280,7 @@ class Player {
 			this.xp = xp ?? 0;
 			this.quests = quests;
 			this.trophies = trophies ?? NO_TROPHIES;
+			this.rematches = rematches ?? [];
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
@@ -614,6 +632,16 @@ class Player {
 			clear ? 'All quests done!' : finished.length > 1 ? 'Quests complete' : 'Quest complete',
 			`${finished.map(questLabel).join(' · ')} · +${xp} XP`
 		);
+	}
+
+	/** Saves a rematch's result; beating Past You pays bonus XP */
+	recordRematch(result: RematchResult) {
+		this.rematches = mergeRematches([result], this.rematches) ?? [result];
+		this.persist('rematches', this.rematches);
+		if (result.won) {
+			this.bonus(POINTS.rematch);
+			play.levelUp();
+		}
 	}
 
 	/** Records a flashcard answer */
