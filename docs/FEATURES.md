@@ -74,6 +74,12 @@ flowchart TD
 - Theme-safe colour utilities (`text-accent`, `text-muted`, ...) with contrast checked for every
   theme; `npm run lint` fails on raw Tailwind colours.
 
+## App icon
+
+- Added to a phone's home screen or the Mac Dock, the app shows its logo and opens in its own
+  window: `static/manifest.webmanifest`, `apple-touch-icon.png` and `icon-*.png` (rendered from
+  `favicon.svg` on its dark background), linked in `src/app.html`.
+
 ## Security
 
 - Content-Security-Policy in `vite.config.ts`, plus frame, sniffing, referrer, HTTPS,

@@ -8,6 +8,13 @@
 		/>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<!-- The app icon when it's added to a home screen (iOS, Android) or the Dock (Safari on macOS):
+		     static/manifest.webmanifest and the PNGs next to it, rendered from favicon.svg -->
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<meta name="apple-mobile-web-app-title" content="Skill Issue" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
 		%sveltekit.head%
 		<!-- Pick light or dark before the page draws, so there's no flash of the
 		     wrong theme. Runs inline (not in Svelte) because Svelte loads too late. -->
