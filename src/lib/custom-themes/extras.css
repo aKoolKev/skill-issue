@@ -239,3 +239,21 @@
 	--clay-lo: color-mix(in oklch, black 35%, transparent);
 	--clay-drop: color-mix(in oklch, black 45%, transparent);
 }
+
+/* Staunton (the default): a faint checkerboard behind the page, in both modes, like the board
+   under the pieces. Squares of the page's own color, a shade apart, so text never sits on
+   anything louder than the plain page. */
+[data-theme='staunton'] body {
+	--square: color-mix(in oklch, var(--color-surface-950) 3.5%, transparent);
+	background-image: conic-gradient(
+		var(--square) 0 25%,
+		transparent 0 50%,
+		var(--square) 0 75%,
+		transparent 0
+	);
+	background-size: 5rem 5rem;
+	background-attachment: fixed;
+}
+[data-mode='dark'][data-theme='staunton'] body {
+	--square: color-mix(in oklch, var(--color-surface-50) 3%, transparent);
+}

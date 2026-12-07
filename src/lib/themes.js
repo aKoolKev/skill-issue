@@ -7,6 +7,7 @@
 // best: the mode a theme reads best in ('dark' or 'light'); the picker marks it with a moon
 // or sun. Left out = looks good in both.
 export const THEMES = [
+	{ id: 'staunton', label: 'Staunton', custom: true },
 	{ id: 'typewriter', label: 'Typewriter', custom: true, best: 'light' },
 	{ id: 'paper', label: 'Paper', custom: true, best: 'light' },
 	{ id: 'brutal', label: 'Brutal', custom: true, best: 'light' },
@@ -26,7 +27,7 @@ export const THEMES = [
 ];
 
 // Signed-out visitors, and anyone who hasn't picked one
-export const DEFAULT_THEME = 'cerberus';
+export const DEFAULT_THEME = 'staunton';
 
 /** @param {unknown} id */
 export function isTheme(id) {

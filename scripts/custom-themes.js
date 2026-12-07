@@ -37,6 +37,28 @@ const BRIGHT = [0.98, 0.96, 0.94, 0.92, 0.89, 0.86, 0.76, 0.65, 0.54, 0.44, 0.34
 // still, close to true black. Any color can also take its own lightness curve, l.
 export const CUSTOM_THEMES = [
 	{
+		id: 'staunton',
+		label: 'Staunton',
+		// The app's default. A tournament set: ivory and maple squares by day, walnut and ebony
+		// by night, the green of a club board for the main color, walnut brown and brass for the
+		// rest, and serif headings like an old chess book. Calm in both modes, so it's the one
+		// every visitor sees first. A faint checkerboard sits behind the page (extras.css)
+		surface: { h: 82, c: [0.018, 0.012] },
+		primary: { h: 152, c: 0.11 },
+		secondary: { h: 55, c: 0.09 },
+		tertiary: { h: 85, c: 0.11 },
+		success: { h: 140, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': SERIF,
+			'typo-heading--font-weight': '700',
+			'typo-heading--letter-spacing': '0.01em',
+			'radius-base': '0.375rem',
+			'radius-container': '0.625rem'
+		}
+	},
+	{
 		id: 'typewriter',
 		label: 'Typewriter',
 		// A typist's desk: cream paper (carbon black in dark mode), typed letters, and the
