@@ -25,6 +25,8 @@ export interface RawGame {
 	pgn?: string;
 	end_time: number;
 	time_class: string;
+	/** "180+2", "600", or "1/86400" for daily */
+	time_control?: string;
 	rules: string;
 	initial_setup?: string;
 	white: { username: string; rating: number; result: string };

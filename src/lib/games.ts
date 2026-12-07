@@ -16,6 +16,34 @@ export interface Game {
 	opponent: { username: string; rating: number };
 	/** Every move in SAN (e.g. "Nf3"), from the starting position */
 	moves: string[];
+	/**
+	 * The clocks ($lib/clock.ts): null when the game has none (daily games, or a PGN without clock
+	 * times). Missing only on games saved before clocks were kept, which get fetched again.
+	 */
+	clock?: Clock | null;
+}
+
+export interface Clock {
+	/** Starting time and increment, in seconds */
+	base: number;
+	increment: number;
+	/** Time left, in seconds, on the clock of whoever just moved, after each ply */
+	left: number[];
+}
+
+/**
+ * chess.com's clock times from a PGN (the [%clk 0:02:59.9] after each move), with its time
+ * control ("180+2", "600"). Null for daily games ("1/86400") or when the times don't match the
+ * moves.
+ */
+export function clockFromPgn(pgn: string, timeControl: string | undefined, plies: number) {
+	const tc = /^(\d+)(?:\+(\d+))?$/.exec(timeControl ?? '');
+	if (!tc) return null;
+	const left = [...pgn.matchAll(/\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/g)].map(
+		([, h, m, s]) => Number(h) * 3600 + Number(m) * 60 + Number(s)
+	);
+	if (left.length !== plies) return null;
+	return { base: Number(tc[1]), increment: Number(tc[2] ?? 0), left };
 }
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -58,6 +86,7 @@ export function toGame(raw: RawGame, username: string): Game | null {
 	const result: Result = me.result === 'win' ? 'win' : DRAWS.has(me.result) ? 'draw' : 'loss';
 	const moves = movesFromPgn(raw.pgn);
 	if (moves.length === 0) return null;
+	const clock = clockFromPgn(raw.pgn, raw.time_control, moves.length);
 
 	return {
 		id: raw.url,
@@ -67,7 +96,8 @@ export function toGame(raw: RawGame, username: string): Game | null {
 		result,
 		rating: me.rating,
 		opponent: { username: them.username, rating: them.rating },
-		moves
+		moves,
+		clock
 	};
 }
 

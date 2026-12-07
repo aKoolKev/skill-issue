@@ -56,7 +56,7 @@
 		{
 			icon: ChartPie,
 			title: 'Your blunder patterns',
-			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate, and wins you let slip. Each kind is a boss you fight with 3 hearts: right answers hit it, misses heal it. And you see whether it’s the opening, middlegame or endgame.'
+			text: 'Each mistake is tagged: hung piece, allowed fork, missed tactic, missed mate, and wins you let slip. Each kind is a boss you fight with 3 hearts: right answers hit it, misses heal it. And you see whether it’s the opening, middlegame or endgame, and whether your clock is to blame: low on time, or moving too fast.'
 		},
 		{
 			icon: History,

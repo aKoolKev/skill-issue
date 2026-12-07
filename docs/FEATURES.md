@@ -92,6 +92,17 @@ flowchart TD
   lands, and `buzz()` patterns for a right answer, a wrong one and a win (level up, quest,
   achievement, board vision answers).
 
+## Your clock
+
+- Games keep their clock times: chess.com's `[%clk]` comments and time control
+  (`clockFromPgn` in `$lib/games.ts`), Lichess's `clocks=true` (`$lib/lichess.ts`). Games saved
+  before this are fetched again once (`hasClocks` in `player.svelte.ts`).
+- The Blunders page's **Your clock** card (`ClockInsights.svelte`, `$lib/clock.ts`): blunders per
+  100 moves with time to think, low on time (under 10% of the clock or 10 s) and moving fast
+  (under 2 s after the opening, with time left), over the checked games. When one is 1.5× the
+  calm rate or worse, it says so with a tip (an increment and a time budget, or a two-second
+  blunder check). With too few moves in a hurry, it says that instead of guessing.
+
 ## Tools
 
 Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
