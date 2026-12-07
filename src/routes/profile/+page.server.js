@@ -67,7 +67,9 @@ export const actions = {
 
 		// The sessions went with the user; clear their cookies too, then the signed-out home page
 		for (const { name } of cookies.getAll()) {
-			if (name.includes('neon-auth')) cookies.delete(name, { path: '/' });
+			// secure: a __Secure- cookie can only be cleared by a Secure Set-Cookie, and SvelteKit
+			// leaves Secure off on http://localhost
+			if (name.includes('neon-auth')) cookies.delete(name, { path: '/', secure: true });
 		}
 		redirect(303, '/');
 	}
