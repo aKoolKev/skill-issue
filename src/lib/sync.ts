@@ -7,6 +7,7 @@ import type { Progress } from './review';
 
 import type { QuestDay } from './quests';
 import type { Trophies } from './achievements';
+import type { RematchResult } from './rematch';
 
 export interface Synced {
 	blunders: SavedBlunders;
@@ -20,6 +21,8 @@ export interface Synced {
 	quests: QuestDay;
 	/** Achievement totals and badges ($lib/achievements.ts) */
 	trophies: Trophies;
+	/** Rematch Past You results ($lib/rematch.ts) */
+	rematches: RematchResult[];
 }
 export type Kind = keyof Synced;
 

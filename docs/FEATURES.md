@@ -19,6 +19,7 @@ flowchart TD
     LINKED -- Yes --> PLAYER[Your games /u/name]
     PLAYER --> CARDS[Blunder flashcards + patterns]
     CARDS --> BOSS[Weakness bosses]
+    CARDS --> REMATCH[Rematch Past You]
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
@@ -143,6 +144,17 @@ flowchart TD
   learned first (`fightCards`), with 3 hearts. A hit shakes the boss and takes 1 HP; a miss costs
   a heart. Finish with a heart left: +25 XP, +100 more for its last HP. Out of hearts: retreat and
   try again.
+
+## Rematch Past You
+
+- `/u/[name]/rematch` (`$lib/rematch.ts`): a lost game with a blunder card, from the position
+  before its first big blunder. You play your side against Stockfish set near that opponent's
+  rating (`UCI_Elo` from 1320, a low skill level and shallow search below; `Engine.configure`).
+- It ends after 10 of your moves, once your winning chances pass 90% or 10%, or when you stop.
+  A second, full-strength engine then compares your winning chances with Past You's at the same
+  point of the real game (0 if the game was already lost by then). 10 points better wins: +40 XP.
+- Results are saved and synced (`rematches` kind, merged by result) for "You 7 – Past You 3 this
+  week"; the result shows this time's moves next to the real ones. Today links to it.
 
 ## Daily quests
 

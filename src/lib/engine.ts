@@ -84,6 +84,20 @@ export class Engine {
 		return result;
 	}
 
+	/** Sets UCI options (like UCI_Elo), queued after any search already asked for */
+	configure(options: Record<string, string | number | boolean>) {
+		const run = async () => {
+			await this.ready;
+			for (const [name, value] of Object.entries(options)) {
+				this.worker.postMessage(`setoption name ${name} value ${value}`);
+			}
+			await this.send('isready', 'readyok');
+		};
+		const result = this.queue.then(run, run);
+		this.queue = result.catch(() => undefined);
+		return result;
+	}
+
 	terminate() {
 		this.worker.terminate();
 		this.listeners.clear();

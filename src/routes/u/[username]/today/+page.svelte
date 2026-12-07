@@ -23,6 +23,8 @@
 	import BossCard from '$lib/components/BossCard.svelte';
 	import QuestsCard from '$lib/components/QuestsCard.svelte';
 	import Achievements from '$lib/components/Achievements.svelte';
+	import RematchCard from '$lib/components/RematchCard.svelte';
+	import { rematches } from '$lib/rematch';
 	import { bosses, currentBoss } from '$lib/bosses';
 
 	// Today's session: a handful of due blunder cards with an opening line or two mixed in.
@@ -56,6 +58,7 @@
 		if (ready) player.ensureQuests();
 	});
 	const quests = $derived(player.quests);
+	const rematchCount = $derived(rematches(player.cards, player.games).length);
 
 	function start() {
 		steps = plan;
@@ -154,6 +157,9 @@
 		{/if}
 		{#if ready && boss}
 			<BossCard {boss} />
+		{/if}
+		{#if ready && rematchCount}
+			<RematchCard {username} results={player.rematches} games={rematchCount} />
 		{/if}
 		{#if ready}
 			<Achievements />
