@@ -23,7 +23,7 @@ flowchart TD
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
-    V --> TOOLS[Tools: board vision, board and notation, chess clock]
+    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter]
     PLAYER --> PROF[Profile: account, board style, preferences, accessibility]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
@@ -126,6 +126,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   Stockfish (Easy, Club, Strong: `strength()` from `$lib/rematch.ts`), from the start or a pasted
   FEN or PGN. Take back, flip, new game. The moves, PGN (with headers, and SetUp/FEN for a set-up
   position) and FEN update as you play, each one tap to copy.
+- **Threat spotter** (`/tools/threats`, `$lib/puzzles.ts`): a Lichess puzzle seen from the side
+  that just blundered (`lichess.org/api/puzzle/next`, no account). You play your opponent's best
+  reply; right is the puzzle's move or any mate in one. Then step through the whole punishment
+  (`LineSteps.svelte`). Easier / Normal / Harder; score, streak and best streak (kept in this
+  browser). The next position loads while you look at the answer.
 - **Chess clock** (`/tools/clock`, `$lib/chessClock.ts`): presets from 1+0 to 30+0 or your
   own minutes and increment. Full screen, two tap halves (the far one upside down on a phone),
   Black's first tap starts White's clock, the increment is added after each move, tenths under
