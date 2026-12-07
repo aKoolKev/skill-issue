@@ -45,7 +45,7 @@ const MISSED_FROM = 0.6;
 const LIMITS: SearchLimits = { depth: 12, movetime: 400 };
 
 /** Engine UCI moves → SAN, played from `fen`, stopping at the first one that doesn't fit */
-function uciToSan(fen: string, uci: string[], max = 6) {
+export function uciToSan(fen: string, uci: string[], max = 6) {
 	const chess = new Chess(fen);
 	const out: string[] = [];
 	for (const move of uci.slice(0, max)) {

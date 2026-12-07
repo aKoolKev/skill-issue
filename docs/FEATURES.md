@@ -149,6 +149,12 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 
 ## Blunder flashcards
 
+- **Why it fails:** after a wrong answer (or Show answer), a panel under the answer plays out how
+  the move gets punished, one move at a time on the board, numbered, with the opponent's moves in
+  red. The game's own move uses the refutation saved at analysis; a different wrong move gets the
+  engine's line from grading (`grade()` in `$lib/grade.ts` returns it, `walkLine` in
+  `$lib/refute.ts` turns it into board positions, `CardDrill.svelte` shows it).
+
 - Stockfish (`$lib/engine.ts`, a Web Worker) checks every move; a drop of 15+ points in winning
   chances that wasn't the engine's move becomes a card (`$lib/analysis.ts`).
 - Cards are tagged by kind and phase (`$lib/tactics.ts`), explained in words (`$lib/explain.ts`),

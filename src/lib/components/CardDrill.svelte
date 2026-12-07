@@ -1,6 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowRight, Check, Eye, X } from '@lucide/svelte';
+	import {
+		ArrowRight,
+		Check,
+		ChevronLeft,
+		ChevronRight,
+		Eye,
+		Play,
+		Swords,
+		X
+	} from '@lucide/svelte';
+	import { onDestroy } from 'svelte';
+	import { walkLine } from '$lib/refute';
 	import { grade as gradeMove, type Verdict } from '$lib/grade';
 	import Spinner from './Spinner.svelte';
 	import { shortDate } from '$lib/games';
@@ -23,7 +34,7 @@
 		onnext: () => void;
 	} = $props();
 
-	let answer = $state<{ verdict: Verdict; uci: string } | null>(null);
+	let answer = $state<{ verdict: Verdict; uci: string; refutation: string[] } | null>(null);
 	let root: HTMLElement;
 	// A new card (the parent re-keys this) starts with its board on screen, not scrolled past
 	onMount(() => {
@@ -36,9 +47,9 @@
 	async function grade(uci: string) {
 		if (answer || checking) return;
 		checking = uci || 'none';
-		const verdict = await gradeMove(card, uci);
+		const { verdict, refutation } = await gradeMove(card, uci);
 		checking = '';
-		answer = { verdict, uci };
+		answer = { verdict, uci, refutation };
 		revision += 1;
 		onanswer(verdict !== 'wrong');
 	}
@@ -58,16 +69,44 @@
 		return shown;
 	});
 	const pct = (chance: number) => `${Math.round(chance * 100)}%`;
+
+	// "Why it fails": after a wrong answer, step through the move tried (or the game's, after
+	// Show answer) and how the opponent punishes it. step -1 is the card's own position.
+	const steps = $derived(
+		answer && answer.verdict === 'wrong' && answer.refutation.length
+			? walkLine(card.fen, answer.uci || card.playedUci, answer.refutation)
+			: []
+	);
+	let step = $state(-1);
+	let playing: ReturnType<typeof setInterval> | undefined;
+	onDestroy(() => clearInterval(playing));
+	const shownFen = $derived(step >= 0 ? steps[step].fen : card.fen);
+	const shownMove = $derived(step >= 0 ? steps[step].lastMove : undefined);
+
+	/** Shows one step of the line (-1: back to the puzzle), stopping any playback */
+	function goTo(next: number) {
+		clearInterval(playing);
+		step = Math.max(-1, Math.min(steps.length - 1, next));
+	}
+	/** Plays the whole line from the puzzle position, a move a second */
+	function playLine() {
+		goTo(-1);
+		playing = setInterval(() => {
+			if (step >= steps.length - 1) clearInterval(playing);
+			else step += 1;
+		}, 900);
+	}
 </script>
 
 <!-- On phones the board shrinks on short screens, so the question and its buttons fit under it -->
 <div bind:this={root} class="grid scroll-mt-20 gap-3 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-6">
 	<Board
 		class="mx-auto max-w-[max(16rem,calc(100dvh-21rem))] md:max-w-none"
-		fen={card.fen}
+		fen={shownFen}
 		orientation={card.color}
 		movable={answer || checking ? undefined : card.color}
-		{arrows}
+		lastMove={shownMove}
+		arrows={step >= 0 ? [] : arrows}
 		{revision}
 		onmove={grade}
 	/>
@@ -135,6 +174,73 @@
 					>Open the game on {card.gameId.includes('lichess.org') ? 'Lichess' : 'chess.com'}</a
 				>
 			</div>
+			{#if steps.length > 1}
+				<!-- Why it fails: the punishment, one move at a time on the board above -->
+				<section
+					class="flex flex-col gap-2 card preset-filled-surface-100-900 p-4"
+					aria-labelledby="why-fails-{card.id}"
+				>
+					<div class="flex items-center justify-between gap-2">
+						<h3 id="why-fails-{card.id}" class="flex items-center gap-2 h6">
+							<Swords class="size-4 text-tint-error" aria-hidden="true" /> Why it fails
+						</h3>
+						<div class="flex gap-1">
+							<button
+								type="button"
+								class="btn-icon preset-tonal"
+								aria-label="Previous move"
+								disabled={step < 0}
+								onclick={() => goTo(step - 1)}><ChevronLeft class="size-4" /></button
+							>
+							<button
+								type="button"
+								class="btn-icon preset-tonal"
+								aria-label="Next move"
+								disabled={step >= steps.length - 1}
+								onclick={() => goTo(step + 1)}><ChevronRight class="size-4" /></button
+							>
+							<button
+								type="button"
+								class="btn-icon preset-tonal"
+								aria-label="Play the line"
+								onclick={playLine}><Play class="size-4" /></button
+							>
+						</div>
+					</div>
+					<p class="text-sm text-muted">
+						After {steps[0].san}, {missed
+							? 'your opponent gets away'
+							: 'your opponent punishes it'}. Their moves are in red; tap any move to see it on the
+						board.
+					</p>
+					<ol class="flex flex-wrap gap-1 font-mono text-sm" aria-label="The line">
+						{#each steps as s, i (i)}
+							<li>
+								<button
+									type="button"
+									class="chip {step === i
+										? 'preset-accent'
+										: s.by === 'them'
+											? 'bg-error-500/15'
+											: 'preset-tonal'}"
+									aria-current={step === i ? 'step' : undefined}
+									onclick={() => goTo(i)}
+									>{#if s.number}<span class="opacity-60">{s.number}</span>{/if}{s.san}<span
+										class="sr-only">{s.by === 'them' ? ' (theirs)' : ' (yours)'}</span
+									></button
+								>
+							</li>
+						{/each}
+					</ol>
+					{#if step >= 0}
+						<button
+							type="button"
+							class="btn self-start btn-sm hover:preset-tonal"
+							onclick={() => goTo(-1)}>Back to the puzzle</button
+						>
+					{/if}
+				</section>
+			{/if}
 			<div class="flex flex-col gap-1 text-sm">
 				<div class="flex flex-wrap gap-1.5">
 					<span class="chip bg-warning-500/15 text-xs">{type.label}</span>
