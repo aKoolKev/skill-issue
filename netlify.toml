@@ -4,3 +4,15 @@
 [build]
   command = "npm run build"
   publish = "build"
+
+# The engine (1.8 MB) and piece sets don't change between deploys, so browsers keep them for a week
+# instead of asking again on every visit. A new engine version gets a new file name.
+[[headers]]
+  for = "/engine/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/pieces/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"

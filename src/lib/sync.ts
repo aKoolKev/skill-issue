@@ -49,11 +49,13 @@ export function pushSynced<K extends Kind>(player: string, kind: K, data: Synced
 	clearTimeout(pending.get(key)?.timer);
 	const send = () => {
 		pending.delete(key);
+		const body = JSON.stringify({ kind, data });
 		fetch(url(player), {
 			method: 'PUT',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ kind, data }),
-			keepalive: JSON.stringify(data).length < 60_000
+			body,
+			// Browsers cap keepalive bodies at 64 KB
+			keepalive: body.length < 60_000
 		}).catch(() => {
 			// offline: the browser copy has it, and the next load merges it in
 		});
