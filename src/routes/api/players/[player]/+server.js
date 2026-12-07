@@ -51,7 +51,6 @@ export async function PUT(event) {
 	const { kind, data } = await readJson(event.request, MAX_BYTES);
 	if (!KINDS.has(kind)) error(400, 'Unknown kind of data');
 	if (data === undefined || data === null) error(400, 'Nothing to save');
-	if (JSON.stringify(data).length > MAX_BYTES) error(413, 'Too much to save');
 	await db
 		.insert(playerData)
 		.values({ userId, player, kind, data })

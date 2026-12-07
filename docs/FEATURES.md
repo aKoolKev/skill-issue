@@ -83,6 +83,8 @@ flowchart TD
 - Progress is only saved for the chess account you've linked (`/api/players/[player]`, 403
   otherwise), so no one can fill the database with made-up players.
 - The Lichess lesson iframe is sandboxed and sends no referrer.
+- Browsers keep the engine and piece images for a week (`netlify.toml` headers) instead of
+  asking for them again on every visit.
 - `overrides` in `package.json` hold Neon Auth's bundled better-auth and zod at patched versions
   until Neon's own pins move past the advisories.
 
