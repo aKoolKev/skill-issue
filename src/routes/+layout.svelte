@@ -7,6 +7,8 @@
 	import { Toast } from '@skeletonlabs/skeleton-svelte';
 	import BottomNav from '$lib/components/BottomNav.svelte';
 	import BackToTop from '$lib/components/BackToTop.svelte';
+	import { onMount } from 'svelte';
+	import { loadBoard } from '$lib/boardTheme.svelte';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import { APP_NAME } from '$lib/title';
@@ -32,6 +34,9 @@
 	$effect(() => {
 		document.documentElement.dataset.theme = data.theme;
 	});
+
+	// The board colors picked in Rank & rewards (an unlock), on this device
+	onMount(loadBoard);
 
 	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
 	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL
