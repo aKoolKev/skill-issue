@@ -26,8 +26,7 @@
 	<Progress value={level.into} max={level.needed} class="flex w-full flex-col gap-1.5">
 		<Progress.Label class="flex items-baseline justify-between gap-2 text-sm">
 			<span class="font-semibold"
-				>Level {level.level}{#if title}<span class="font-normal text-muted">
-						· {title}</span
+				>Level {level.level}{#if title}<span class="font-normal text-muted">{` · ${title}`}</span
 					>{/if}</span
 			>
 			<span class="text-muted">{level.into} / {level.needed} XP to level {level.level + 1}</span>

@@ -5,6 +5,8 @@ import type { Streak } from './daily';
 import type { SavedBlunders } from './merge';
 import type { Progress } from './review';
 
+import type { QuestDay } from './quests';
+
 export interface Synced {
 	blunders: SavedBlunders;
 	progress: Progress;
@@ -13,6 +15,8 @@ export interface Synced {
 	since: number;
 	/** Total XP ($lib/xp.ts) */
 	xp: number;
+	/** Today's quests ($lib/quests.ts) */
+	quests: QuestDay;
 }
 export type Kind = keyof Synced;
 

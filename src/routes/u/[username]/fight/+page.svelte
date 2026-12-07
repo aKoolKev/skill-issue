@@ -67,6 +67,7 @@
 		index += 1;
 		if (index < queue.length) return;
 		player.bonus(POINTS.round + (boss?.defeated ? POINTS.bossDefeated : 0));
+		player.quest({ kind: 'fight' });
 		phase = 'won';
 	}
 </script>

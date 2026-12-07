@@ -75,7 +75,7 @@
 		{
 			icon: Zap,
 			title: 'Daily session, streak and XP',
-			text: 'One short session mixes the cards that are due with the lines that hurt most. Right answers earn XP, combos multiply it, and levelling up earns chess ranks and new board colors.'
+			text: 'One short session mixes the cards that are due with the lines that hurt most, plus three daily quests for bonus XP. Right answers earn XP, combos multiply it, and levelling up earns chess ranks and new board colors.'
 		}
 	];
 </script>

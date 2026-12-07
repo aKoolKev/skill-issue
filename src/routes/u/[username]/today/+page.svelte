@@ -21,6 +21,7 @@
 	import LevelBar from '$lib/components/LevelBar.svelte';
 	import Rewards from '$lib/components/Rewards.svelte';
 	import BossCard from '$lib/components/BossCard.svelte';
+	import QuestsCard from '$lib/components/QuestsCard.svelte';
 	import { bosses, currentBoss } from '$lib/bosses';
 
 	// Today's session: a handful of due blunder cards with an opening line or two mixed in.
@@ -49,6 +50,11 @@
 	// Phones: just the session on screen while it runs
 	useFocus(() => started && !finished);
 	const boss = $derived(currentBoss(bosses(player.cards, player.progress)));
+	// Today's quests, made once the games have loaded
+	$effect(() => {
+		if (ready) player.ensureQuests();
+	});
+	const quests = $derived(player.quests);
 
 	function start() {
 		steps = plan;
@@ -142,6 +148,9 @@
 				</div>
 			{/if}
 		</div>
+		{#if quests}
+			<QuestsCard day={quests} />
+		{/if}
 		{#if ready && boss}
 			<BossCard {boss} />
 		{/if}
