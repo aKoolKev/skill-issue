@@ -3,6 +3,7 @@
 	import {
 		ArrowRight,
 		Brain,
+		Crown,
 		Crosshair,
 		NotebookPen,
 		ShieldAlert,
@@ -23,6 +24,12 @@
 			icon: Brain,
 			title: 'Calculation drill',
 			text: 'A forcing line three or more moves deep. The pieces stay put: work it out in your head, type the whole line, then check it move by move. Builds the habit of calculating before you touch a piece.'
+		},
+		{
+			href: resolve('/tools/endgames'),
+			icon: Crown,
+			title: 'Endgame trainer',
+			text: 'Mate with a queen or a rook, win king and pawn endings with the opposition, build the Lucena bridge, hold the Philidor. Against Stockfish at full strength, with the idea behind each one.'
 		},
 		{
 			href: resolve('/tools/vision'),
