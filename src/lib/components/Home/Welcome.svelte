@@ -170,9 +170,10 @@
 		<div class="flex flex-col gap-1">
 			<h2 class="h5">Tools</h2>
 			<p class="text-sm text-muted">
-				Train your board vision against the clock, play out a game alone or against Stockfish and
-				copy its moves, PGN or FEN, spot the threat your last move allowed, calculate a whole
-				forcing line in your head, or use a chess clock for games over the board. No account needed.
+				Drills for the skills that win games: spot the threat your last move allowed, calculate a
+				forcing line in your head, beat Stockfish in the endgames everyone should know, and play
+				openings against the book. Plus board vision, a board that writes the PGN, and a chess
+				clock. No account needed.
 			</p>
 		</div>
 	</a>
