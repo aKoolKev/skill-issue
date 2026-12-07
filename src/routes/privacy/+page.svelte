@@ -41,7 +41,8 @@
 		<li><strong>Netlify:</strong> hosts the app.</li>
 		<li>
 			<strong>chess.com and Lichess:</strong> your browser asks their public APIs for the games of the
-			account you linked. We don't send them anything about you.
+			account you linked. We don't send them anything about you. Library and boss pages can show a Lichess
+			Practice lesson; it loads from lichess.org only when you tap Load the lesson.
 		</li>
 	</ul>
 

@@ -35,6 +35,8 @@ export default defineConfig({
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:', 'blob:', 'https://images.chesscomfiles.com'],
 					'font-src': ['self', 'data:'],
+					// Lichess Practice lessons, embedded with credit ($lib/studies.ts)
+					'frame-src': ['https://lichess.org'],
 					'connect-src': ['self', 'https://api.chess.com', 'https://lichess.org'],
 					'object-src': ['none'],
 					'base-uri': ['self'],

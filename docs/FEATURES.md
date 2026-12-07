@@ -192,3 +192,9 @@ flowchart TD
 - `/library`: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz
   (`$lib/data/library.ts`, `$lib/library.svelte.ts`). No username needed. `npm run library:check`
   checks every puzzle.
+- Lichess Practice lessons (`$lib/studies.ts`, `LichessStudy.svelte`): 15 concepts and the mate
+  and fork bosses (on the fight's ready screen) offer a lesson from Lichess Practice, credited to
+  its author with links to the study and their profile. It's Lichess's own embed
+  (`lichess.org/study/embed`), loaded only when the reader taps Load the lesson; nothing is copied.
+  `frame-src` allows lichess.org in `vite.config.ts`. Every study and chapter id was checked
+  against Lichess's API.
