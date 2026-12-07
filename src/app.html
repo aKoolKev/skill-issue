@@ -30,6 +30,18 @@
 			mode ??= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 			// layout.css turns on every dark: style when this is "dark"
 			document.documentElement.dataset.mode = mode;
+			// 3. The profile page's Preferences that change the whole page ($lib/preferences.svelte.ts),
+			// set now so the page never draws at the wrong text size first
+			try {
+				const prefs = JSON.parse(localStorage.getItem('preferences') ?? '{}');
+				const html = document.documentElement.dataset;
+				if (prefs.textSize === 'large' || prefs.textSize === 'larger') html.text = prefs.textSize;
+				if (prefs.reduceMotion === true) html.motion = 'reduce';
+				if (prefs.underlineLinks === true) html.links = 'underline';
+				if (prefs.haptics === false) html.haptics = 'off';
+			} catch {
+				// Storage blocked or unreadable: the defaults
+			}
 		</script>
 	</head>
 	<body data-sveltekit-preload-data="hover">

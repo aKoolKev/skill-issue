@@ -6,6 +6,7 @@
 	import Board from '$lib/components/Board.svelte';
 	import { readLocal, writeLocal } from '$lib/storage';
 	import { useFocus } from '$lib/focus.svelte';
+	import { buzz } from '$lib/haptics';
 	import { bestKey, choicesFor, randomSquare, ROUND_SECONDS, type VisionMode } from '$lib/vision';
 
 	// Board vision ($lib/vision.ts): a round of ROUND_SECONDS on an empty board with no
@@ -90,6 +91,7 @@
 
 	function answer(square: string) {
 		if (phase !== 'play') return;
+		buzz(square === target ? 'right' : 'wrong');
 		if (square === target) {
 			score += 1;
 			shown = { right: square };

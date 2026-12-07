@@ -521,3 +521,38 @@ html[data-board]:not([data-board='brown']) cg-board {
 	flex: 1 1 0;
 	padding: 0 0.3em 0.25em 0;
 }
+
+/* ---- Preferences from the profile page ($lib/preferences.svelte.ts, set on <html> by app.html) */
+
+/* Text size: rem-based, so all text, spacing and controls grow together */
+html[data-text='large'] {
+	font-size: 112.5%;
+}
+html[data-text='larger'] {
+	font-size: 125%;
+}
+
+/* Reduce motion, even where the device doesn't ask for it: no animations or transitions, except
+   the loading spinner, which has to move to say it's working */
+html[data-motion='reduce'] *:not(.animate-spin),
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+	animation: none !important;
+	transition: none !important;
+	scroll-behavior: auto !important;
+}
+
+/* Underline links in text, so they don't depend on color. Buttons, chips and cards that are
+   links look like what they are already */
+html[data-links='underline']
+	:is(main, footer)
+	a:not([class*='btn'], .chip, .card, [class*='card']) {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* Haptics off: hide the invisible labels $lib/haptics.ts lays over buttons on iPhones, so taps go
+   straight to the button with no tick */
+html[data-haptics='off'] label[data-haptic-trigger] {
+	display: none;
+}

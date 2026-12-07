@@ -24,7 +24,7 @@ flowchart TD
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
     V --> TOOLS[Tools: board vision, board and notation]
-    PLAYER --> PROF[Profile]
+    PLAYER --> PROF[Profile: account, board style, preferences, accessibility]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
     PROF --> P2[Delete account]
@@ -77,6 +77,20 @@ flowchart TD
 - Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).
 - Theme-safe colour utilities (`text-accent`, `text-muted`, ...) with contrast checked for every
   theme; `npm run lint` fails on raw Tailwind colours.
+
+## Profile settings
+
+- **Board style:** every board color and piece set, the unlocked ones to pick from and the rest
+  with the level that unlocks them (`BoardStylePicker`, shared with Rank & rewards). The level
+  comes from the account's XP (`profile/+page.server.js`) or this browser's, whichever is ahead.
+- **Preferences** and **Accessibility**, saved on this device (`$lib/preferences.svelte.ts`, from
+  the template's "Device preferences" recipe): sounds, haptics, text size (normal, large, larger),
+  reduce motion, underline links, and board coordinates. The page-wide ones are set on `<html>`
+  by `app.html` before the first paint and styled in `layout.css`.
+- **Haptics** (`$lib/haptics.ts`, the "Pull to refresh and haptics" recipe): a tick on every
+  button and tab on phones (Android vibrates; iPhones use the switch trick), a tick as a piece
+  lands, and `buzz()` patterns for a right answer, a wrong one and a win (level up, quest,
+  achievement, board vision answers).
 
 ## Tools
 
