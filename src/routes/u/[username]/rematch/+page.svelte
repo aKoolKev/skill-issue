@@ -204,11 +204,7 @@
 								→ {pct(card.after)}
 							</span>
 						</div>
-						<button
-							type="button"
-							class="btn preset-accent"
-							onclick={() => start(rematch)}
-						>
+						<button type="button" class="btn preset-accent" onclick={() => start(rematch)}>
 							<Swords class="size-4" aria-hidden="true" /> Rematch
 						</button>
 					</li>
@@ -262,11 +258,7 @@
 					</div>
 				</div>
 				<div class="flex flex-wrap gap-2">
-					<button
-						type="button"
-						class="btn preset-accent"
-						onclick={() => start(current!)}
-					>
+					<button type="button" class="btn preset-accent" onclick={() => start(current!)}>
 						<RotateCcw class="size-4" aria-hidden="true" /> Rematch again
 					</button>
 					<button type="button" class="btn preset-tonal" onclick={() => (phase = 'pick')}>
