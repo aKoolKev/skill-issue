@@ -10,6 +10,8 @@
 	import { onMount } from 'svelte';
 	import { loadBoard } from '$lib/boardTheme.svelte';
 	import { loadSound } from '$lib/sound.svelte';
+	import { applyPreferences } from '$lib/preferences.svelte';
+	import { hapticsEverywhere } from '$lib/haptics';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import { APP_NAME } from '$lib/title';
@@ -36,11 +38,15 @@
 		document.documentElement.dataset.theme = data.theme;
 	});
 
-	// The board colors and the sound setting picked in Rank & rewards, on this device
+	// The board colors and the sound setting picked in Rank & rewards, on this device, and the
+	// profile page's Preferences (text size, motion, links, haptics)
 	onMount(() => {
 		loadBoard();
 		loadSound();
+		applyPreferences();
 	});
+	// A tick on every button, menu item and nav tab on phones ($lib/haptics.ts)
+	onMount(hapticsEverywhere);
 
 	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
 	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL

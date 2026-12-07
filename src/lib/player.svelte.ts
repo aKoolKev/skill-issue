@@ -51,6 +51,7 @@ import { blunderType } from './tactics';
 import { toaster } from './toaster';
 import { mergeTrophies, newlyEarned, NO_TROPHIES, type Stats, type Trophies } from './achievements';
 import { play } from './sound.svelte';
+import { buzz } from './haptics';
 import { mergeRematches, type RematchResult } from './rematch';
 
 /** How far back to look, and the most games to keep */
@@ -517,6 +518,7 @@ class Player {
 		this.run = scoreAnswer(this.run, right, points);
 		if (right) play.right(this.run.combo);
 		else play.wrong();
+		buzz(right ? 'right' : 'wrong');
 		if (this.run.last) this.gain(this.run.last);
 	}
 
@@ -605,6 +607,7 @@ class Player {
 				earned: { ...this.trophies.earned, ...Object.fromEntries(earned.map((a) => [a.id, now])) }
 			};
 			play.achievement();
+			buzz('win');
 			this.celebrate(
 				earned.length > 1 ? 'Achievements unlocked' : 'Achievement unlocked',
 				earned.map((a) => `${a.title}: ${a.about}`).join(' · ')
@@ -627,6 +630,7 @@ class Player {
 		const xp = finished.length * QUEST_XP + (clear ? CLEAR_XP : 0);
 		this.gain(xp);
 		play.quest();
+		buzz('win');
 		if (clear) this.record({ questClears: 1 });
 		this.celebrate(
 			clear ? 'All quests done!' : finished.length > 1 ? 'Quests complete' : 'Quest complete',
@@ -641,6 +645,7 @@ class Player {
 		if (result.won) {
 			this.bonus(POINTS.rematch);
 			play.levelUp();
+			buzz('win');
 		}
 	}
 

@@ -7,6 +7,8 @@
 	import type { Key } from 'chessground/types';
 	import { Chess, type Square } from 'chess.js';
 	import type { Color } from '$lib/games';
+	import { motionReduced, preferences } from '$lib/preferences.svelte';
+	import { haptic } from '$lib/haptics';
 
 	// A chess board (Lichess's open-source chessground). Shows `fen`; when `movable` is a color,
 	// that side can drag or click a legal move, reported through `onmove` as UCI ("e2e4", "e7e8q").
@@ -20,7 +22,7 @@
 		arrows = [],
 		onmove,
 		onselect,
-		coordinates = true,
+		coordinates = preferences.coordinates,
 		revision = 0,
 		class: className = ''
 	}: {
@@ -34,7 +36,7 @@
 		onmove?: (uci: string) => void;
 		/** Any square tapped, like "e4" */
 		onselect?: (square: string) => void;
-		/** Show the file letters and rank numbers along the edges */
+		/** Show the file letters and rank numbers along the edges (default: the profile's setting) */
 		coordinates?: boolean;
 		/** Bump to redraw from `fen` even when it hasn't changed (e.g. to take back a wrong move) */
 		revision?: number;
@@ -77,7 +79,7 @@
 			lastMove: lastMove as Key[] | undefined,
 			viewOnly: false,
 			coordinates,
-			animation: { enabled: true, duration: 180 },
+			animation: { enabled: !motionReduced(), duration: 180 },
 			highlight: { lastMove: true, check: true },
 			premovable: { enabled: false },
 			draggable: { enabled: canMove, showGhost: true },
@@ -89,6 +91,8 @@
 				showDests: true,
 				events: {
 					after: (orig, dest) => {
+						// A tick under the finger as the piece lands
+						haptic();
 						// Pawns reaching the last rank become queens
 						const piece = chess?.get(orig as Square);
 						const lastRank = dest[1] === '8' || dest[1] === '1';

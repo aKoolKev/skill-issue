@@ -1,6 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { setUsername } from '$lib/server/profiles';
 import { deleteAuthUser } from '$lib/server/neonAdmin';
+import { and, eq } from 'drizzle-orm';
+import { db } from '$lib/server/db';
+import { playerData } from '$lib/server/db/schema';
 
 // Names show in the greeting and header; long enough for anyone, short enough to fit
 const NAME_MAX = 50;
@@ -10,7 +13,23 @@ const NAME_MAX = 50;
 export const load = async ({ locals }) => {
 	// hooks.server.js already sent signed-out users to /login; this check just tells TypeScript.
 	if (!locals.user) error(401, 'Sign in to see your profile');
+	// Your XP for the linked account (saved by $lib/sync.ts), for the level that unlocks board
+	// colors and piece sets. The page also checks this browser's copy, which can be ahead.
+	const me = locals.profile?.chessUsername;
+	const [saved] = me
+		? await db
+				.select({ data: playerData.data })
+				.from(playerData)
+				.where(
+					and(
+						eq(playerData.userId, locals.user.id),
+						eq(playerData.player, me),
+						eq(playerData.kind, 'xp')
+					)
+				)
+		: [];
 	return {
+		xp: typeof saved?.data === 'number' ? saved.data : 0,
 		// The profile row is made on the first visit after sign-up, so it's when they joined
 		memberSince: locals.profile?.createdAt.toISOString(),
 		username: locals.profile?.username ?? ''

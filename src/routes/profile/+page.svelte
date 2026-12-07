@@ -1,9 +1,26 @@
 <script>
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { SegmentedControl, Switch } from '@skeletonlabs/skeleton-svelte';
+	import BoardStylePicker from '$lib/components/BoardStylePicker.svelte';
+	import { preferences, setPreference, TEXT_SIZES } from '$lib/preferences.svelte';
+	import { setSound, sound } from '$lib/sound.svelte';
+	import { load } from '$lib/storage';
+	import { levelOf } from '$lib/xp';
+	import { rankOf } from '$lib/ranks';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CalendarDays, LogOut, Mail, Swords, TriangleAlert, UserRound } from '@lucide/svelte';
+	import {
+		Accessibility,
+		CalendarDays,
+		LogOut,
+		Mail,
+		Palette,
+		SlidersHorizontal,
+		Swords,
+		TriangleAlert,
+		UserRound
+	} from '@lucide/svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
 	import LinkForm from '$lib/components/LinkForm.svelte';
 	import UserAvatar from '$lib/components/UserAvatar.svelte';
@@ -24,6 +41,34 @@
 	let name = $state(untrack(() => data.user?.name ?? ''));
 	let saving = $state(false);
 	const changed = $derived(name.trim() !== (user?.name ?? '') && name.trim() !== '');
+
+	// Board style: unlocked by your level. The account's XP, or this browser's if it's ahead (a
+	// save still on its way)
+	let localXp = $state(0);
+	onMount(async () => {
+		if (data.chessUsername) localXp = (await load(`xp:${data.chessUsername}`)) ?? 0;
+	});
+	const level = $derived(levelOf(Math.max(data.xp ?? 0, localXp)).level);
+
+	const TEXT_LABELS = { normal: 'Normal', large: 'Large', larger: 'Larger' };
+	/** @type {{ key: 'reduceMotion' | 'underlineLinks' | 'coordinates', label: string, hint: string }[]} */
+	const accessToggles = [
+		{
+			key: 'reduceMotion',
+			label: 'Reduce motion',
+			hint: 'No animations, sliding pieces or confetti, even if your device doesn’t ask for it.'
+		},
+		{
+			key: 'underlineLinks',
+			label: 'Underline links',
+			hint: 'So links stand out without relying on color.'
+		},
+		{
+			key: 'coordinates',
+			label: 'Board coordinates',
+			hint: 'The a–h and 1–8 along the edges of every board.'
+		}
+	];
 
 	// Username: how others find you
 	let username = $state(untrack(() => data.username));
@@ -226,6 +271,120 @@
 				{data.username ? 'Save username' : 'Set username'}
 			</button>
 		</form>
+	</section>
+
+	<!-- On/off with a label and a hint: the template's "Device preferences" recipe -->
+	{#snippet prefSwitch(
+		/** @type {string} */ label,
+		/** @type {string} */ hint,
+		/** @type {boolean} */ checked,
+		/** @type {(on: boolean) => void} */ onChange
+	)}
+		<Switch
+			class="flex w-full items-start justify-between gap-4"
+			{checked}
+			onCheckedChange={(details) => onChange(details.checked)}
+		>
+			<Switch.Label class="flex flex-col">
+				<span class="font-medium">{label}</span>
+				<span class="text-sm text-muted">{hint}</span>
+			</Switch.Label>
+			<Switch.Control class="mt-1 shrink-0">
+				<Switch.Thumb />
+			</Switch.Control>
+			<Switch.HiddenInput />
+		</Switch>
+	{/snippet}
+
+	<!-- Board style: every board color and piece set you've unlocked, and what's still to come -->
+	<section aria-labelledby="style-heading" class="reveal-in flex flex-col gap-3">
+		<div class="flex flex-col gap-1">
+			<h2 id="style-heading" class="flex items-center gap-2 h6">
+				<Palette class="size-4 text-accent-icon" />
+				Board style
+			</h2>
+			<p class="text-sm text-muted">
+				Level {level}, {rankOf(level).title}. Levelling up unlocks more. Used on every board on this
+				device.
+			</p>
+		</div>
+		<div class="card preset-filled-surface-100-900 p-4">
+			<BoardStylePicker {level} />
+		</div>
+	</section>
+
+	<!-- Preferences and accessibility, saved on this device ($lib/preferences.svelte.ts) -->
+	<section aria-labelledby="prefs-heading" class="reveal-in flex flex-col gap-3">
+		<div class="flex flex-col gap-1">
+			<h2 id="prefs-heading" class="flex items-center gap-2 h6">
+				<SlidersHorizontal class="size-4 text-accent-icon" />
+				Preferences
+			</h2>
+			<p class="text-sm text-muted">Saved on this device.</p>
+		</div>
+		<div
+			class="flex flex-col divide-y divide-surface-200-800 card preset-filled-surface-100-900 px-4 [&>*]:py-4"
+		>
+			<div class="flex flex-col gap-4">
+				{@render prefSwitch(
+					'Sounds',
+					'Little notes for right answers, wins and level ups.',
+					sound.on,
+					setSound
+				)}
+				{@render prefSwitch(
+					'Haptics',
+					'A tick on taps and a buzz for right and wrong answers, on phones that support it.',
+					preferences.haptics,
+					(on) => setPreference('haptics', on)
+				)}
+			</div>
+		</div>
+	</section>
+
+	<section aria-labelledby="access-heading" class="reveal-in flex flex-col gap-3">
+		<div class="flex flex-col gap-1">
+			<h2 id="access-heading" class="flex items-center gap-2 h6">
+				<Accessibility class="size-4 text-accent-icon" />
+				Accessibility
+			</h2>
+			<p class="text-sm text-muted">Saved on this device.</p>
+		</div>
+		<div
+			class="flex flex-col divide-y divide-surface-200-800 card preset-filled-surface-100-900 px-4 [&>*]:py-4"
+		>
+			<div class="flex flex-col gap-2">
+				<span class="font-medium" id="text-size-label">Text size</span>
+				<SegmentedControl
+					value={preferences.textSize}
+					onValueChange={(details) =>
+						setPreference(
+							'textSize',
+							/** @type {import('$lib/preferences.svelte').TextSize} */ (details.value)
+						)}
+					aria-labelledby="text-size-label"
+				>
+					<SegmentedControl.Control class="w-full gap-1 p-1">
+						<SegmentedControl.Indicator class="preset-accent" />
+						{#each TEXT_SIZES as size (size)}
+							<SegmentedControl.Item value={size} class="btn-sm">
+								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+									{TEXT_LABELS[size]}
+								</SegmentedControl.ItemText>
+								<SegmentedControl.ItemHiddenInput />
+							</SegmentedControl.Item>
+						{/each}
+					</SegmentedControl.Control>
+				</SegmentedControl>
+			</div>
+			<div class="flex flex-col gap-4">
+				{#each accessToggles as toggle (toggle.key)}
+					{@render prefSwitch(toggle.label, toggle.hint, preferences[toggle.key], (on) =>
+						setPreference(toggle.key, on)
+					)}
+				{/each}
+			</div>
+		</div>
 	</section>
 
 	<!-- Delete account: two steps, the second asks for the password and DELETE typed out -->
