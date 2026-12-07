@@ -19,7 +19,9 @@
 
 <Dialog>
 	<Dialog.Trigger
-		class="rounded-base text-left transition-opacity hover:opacity-80 {compact ? '' : 'w-full'}"
+		class="rounded-base text-left transition-opacity hover:opacity-80 {compact
+			? 'tap-target'
+			: 'w-full'}"
 		aria-label="Level {level}, {rank.title}: open rank and rewards"
 	>
 		<LevelBar {xp} {compact} title={rank.title} />

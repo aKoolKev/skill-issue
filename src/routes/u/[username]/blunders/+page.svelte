@@ -157,7 +157,7 @@
 						<li>
 							<button
 								type="button"
-								class="grid w-full grid-cols-[8rem_1fr_2rem] items-center gap-3 rounded-base px-2 py-1 text-left text-sm hover:preset-tonal {filter.query ===
+								class="grid w-full grid-cols-[8rem_1fr_2rem] items-center gap-3 rounded-base px-2 py-1 text-left text-sm hover:preset-tonal pointer-coarse:py-2.5 {filter.query ===
 								f.query
 									? 'preset-accent-soft'
 									: ''}"

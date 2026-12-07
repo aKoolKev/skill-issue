@@ -104,12 +104,15 @@
 			<div class="flex items-start justify-between gap-3">
 				<h1 class="min-w-0 h3 break-words">{user?.name || 'Your profile'}</h1>
 				<form method="POST" action="/login?/signOut" class="shrink-0">
-					<button class="btn-outline btn-sm"><LogOut class="size-4" /> Sign out</button>
+					<!-- Phones: just the icon, so the name keeps the row -->
+					<button class="btn-outline btn-sm" aria-label="Sign out" title="Sign out"
+						><LogOut class="size-4" /> <span class="hidden sm:inline">Sign out</span></button
+					>
 				</form>
 			</div>
 			<p class="flex items-center gap-1.5 text-sm text-muted">
 				<Mail class="size-4 shrink-0" />
-				<span class="truncate">{user?.email}</span>
+				<span class="min-w-0 break-all">{user?.email}</span>
 			</p>
 			{#if memberSince}
 				<p class="flex items-center gap-1.5 text-sm text-muted">

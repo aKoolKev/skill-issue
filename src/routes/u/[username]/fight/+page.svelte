@@ -85,13 +85,13 @@
 		<div
 			class="flex items-center card border border-error-500/40 {compact
 				? 'gap-3 p-2.5 md:gap-4 md:p-4'
-				: 'gap-4 p-4'}"
+				: 'gap-3 p-4 sm:gap-4'}"
 		>
 			{#key hits}
 				<span
 					class="flex shrink-0 items-center justify-center rounded-full preset-tonal {compact
 						? 'size-10 md:size-14'
-						: 'size-14'} {hits ? 'shake' : ''}"
+						: 'size-12 sm:size-14'} {hits ? 'shake' : ''}"
 				>
 					{#if boss.defeated}
 						<Trophy class="size-7 text-tint-success" aria-hidden="true" />
@@ -105,7 +105,7 @@
 					<h2 class="truncate font-semibold {compact ? 'text-base md:text-lg' : 'text-lg'}">
 						{info.label}
 					</h2>
-					<span class="relative text-sm text-muted tabular-nums">
+					<span class="relative shrink-0 text-sm whitespace-nowrap text-muted tabular-nums">
 						{boss.hp} / {boss.maxHp} HP
 						{#key hits}
 							{#if hits && answered}

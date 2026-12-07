@@ -111,7 +111,7 @@
 		<header class="flex flex-col gap-2">
 			<h2 class="h3">
 				{family.name}
-				<span class="text-base font-normal text-muted"
+				<span class="text-base font-normal whitespace-nowrap text-muted"
 					>as {color === 'white' ? 'White' : 'Black'}</span
 				>
 			</h2>
