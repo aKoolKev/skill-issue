@@ -21,5 +21,6 @@ When you improve a recipe in a later app, point its card at the newer files.
 | [Admin page](recipes/admin-page.md)                                   | doneable              | Owner-only stats: active users, time used, devices, week by week.                                                |
 | [Pull to refresh and haptics](recipes/pull-to-refresh-and-haptics.md) | doneable              | Native feel on phones: pull down to reload in the installed app, a light tick on taps.                           |
 | [Device preferences](recipes/preferences.md)                          | doneable              | On/off switches saved in the browser, with a Preferences section on the profile page.                            |
+| [Accessibility settings](recipes/accessibility.md)                    | skill-issue           | Text size, reduce motion and underlined links on the profile page, applied before the first paint.               |
 | [Friends](recipes/friends.md)                                         | eri-dvd               | Add friends by username. Once they accept, browse each other's things, read-only, with a request dot on the tab. |
 | [Random pick with a shuffle](recipes/random-pick.md)                  | eri-dvd               | "Pick for me": a random item from your list, revealed with a slot-machine poster shuffle.                        |
