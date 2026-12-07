@@ -6,6 +6,7 @@
 	import { rankOf, unlocksBetween } from '$lib/ranks';
 	import BoardSwatch from './BoardSwatch.svelte';
 	import Confetti from './Confetti.svelte';
+	import { play } from '$lib/sound.svelte';
 
 	// The celebration when an answer reaches a new level (player.levelUp): confetti, the level,
 	// a new rank if there is one, and any board colors it unlocked, ready to try.
@@ -13,6 +14,11 @@
 	const unlocks = $derived(up ? unlocksBetween(up.from, up.to) : null);
 
 	const close = () => (player.levelUp = null);
+
+	// A fanfare as it opens
+	$effect(() => {
+		if (up) play.levelUp();
+	});
 </script>
 
 <Dialog open={Boolean(up)} onOpenChange={(d) => !d.open && close()}>

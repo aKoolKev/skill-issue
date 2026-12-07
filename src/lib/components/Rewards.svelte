@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
-	import { Check, Crown, Lock, X } from '@lucide/svelte';
+	import { Dialog, Portal, Switch } from '@skeletonlabs/skeleton-svelte';
+	import { Check, Crown, Lock, Volume2, X } from '@lucide/svelte';
+	import { setSound, sound } from '$lib/sound.svelte';
 	import { boardTheme, pickBoard } from '$lib/boardTheme.svelte';
 	import { BOARDS, nextRank, rankOf, RANKS, unlocked } from '$lib/ranks';
 	import { levelOf } from '$lib/xp';
@@ -82,6 +83,20 @@
 						{/each}
 					</div>
 				</section>
+
+				<Switch
+					class="flex items-center justify-between gap-3"
+					checked={sound.on}
+					onCheckedChange={(e) => setSound(e.checked)}
+				>
+					<Switch.Label class="flex items-center gap-2 text-sm font-semibold">
+						<Volume2 class="size-4 text-accent-icon" aria-hidden="true" /> Sounds
+					</Switch.Label>
+					<Switch.Control>
+						<Switch.Thumb />
+					</Switch.Control>
+					<Switch.HiddenInput />
+				</Switch>
 
 				<section class="flex flex-col gap-2" aria-labelledby="ranks-heading">
 					<h3 id="ranks-heading" class="text-sm font-semibold">Ranks</h3>

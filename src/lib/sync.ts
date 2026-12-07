@@ -6,6 +6,7 @@ import type { SavedBlunders } from './merge';
 import type { Progress } from './review';
 
 import type { QuestDay } from './quests';
+import type { Trophies } from './achievements';
 
 export interface Synced {
 	blunders: SavedBlunders;
@@ -17,6 +18,8 @@ export interface Synced {
 	xp: number;
 	/** Today's quests ($lib/quests.ts) */
 	quests: QuestDay;
+	/** Achievement totals and badges ($lib/achievements.ts) */
+	trophies: Trophies;
 }
 export type Kind = keyof Synced;
 

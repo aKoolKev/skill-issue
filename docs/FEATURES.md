@@ -154,6 +154,22 @@ flowchart TD
 - Saved and synced like the streak (`quests` kind): different copies of the same day keep the
   one further along. A set picked before the player had any cards is picked again once they do.
 
+## Achievements and sounds
+
+- 17 badges for milestones (`$lib/achievements.ts`): cards right, right in a row, cards learned,
+  boss rounds and bosses, clean opening lines, streak days, quest clears, levels. Earned once, kept
+  with the date.
+- The store keeps running totals (`player.trophies`, saved and synced as the `trophies` kind: the
+  higher totals and the earliest date win) and checks them after each answer, fight win, quest
+  clear and session (`player.record`).
+- Today's Achievements card shows the count and the three closest to unlocking; See all opens
+  every badge (`Achievements.svelte`, Skeleton Dialog).
+- Whatever one answer earns (quests, achievements) shows as one short toast, so they don't stack
+  over the board.
+- Sounds (`$lib/sound.svelte.ts`): short tones made with Web Audio, no files. A right answer
+  (pitched up with the combo), a miss, a quest, an achievement, a level up. The Sounds switch in
+  Rank & rewards turns them off on this device.
+
 ## XP, combos and levels
 
 - Right answers earn XP (`$lib/xp.ts`): 10 a card, +5 the first time a card is ever seen, +10 for

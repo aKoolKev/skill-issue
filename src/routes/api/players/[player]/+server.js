@@ -8,7 +8,16 @@ import { PLAYER_KEY } from '$lib/source';
 // What the account keeps about one chess.com player ($lib/sync.ts): GET all of it, PUT one kind.
 // Signed in only, and always the signed-in user's own rows.
 
-const KINDS = new Set(['blunders', 'progress', 'lines', 'streak', 'since', 'xp', 'quests']);
+const KINDS = new Set([
+	'blunders',
+	'progress',
+	'lines',
+	'streak',
+	'since',
+	'xp',
+	'quests',
+	'trophies'
+]);
 // Hundreds of cards fit in well under this; it stops one runaway save filling the database
 const MAX_BYTES = 2_000_000;
 
