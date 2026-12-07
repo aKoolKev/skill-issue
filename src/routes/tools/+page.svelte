@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import {
 		ArrowRight,
+		BookOpenCheck,
 		Brain,
 		Crown,
 		Crosshair,
@@ -30,6 +31,12 @@
 			icon: Crown,
 			title: 'Endgame trainer',
 			text: 'Mate with a queen or a rook, win king and pawn endings with the opposition, build the Lucena bridge, hold the Philidor. Against Stockfish at full strength, with the idea behind each one.'
+		},
+		{
+			href: resolve('/tools/openings'),
+			icon: BookOpenCheck,
+			title: 'Opening drill',
+			text: 'Play your side of any opening while the other side answers from the book, a different line each time. Leave the book and you see its moves and try again, until the theory runs out.'
 		},
 		{
 			href: resolve('/tools/vision'),

@@ -23,7 +23,7 @@ flowchart TD
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
-    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter, calculation drill]
+    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter, calculation drill, endgame trainer, opening drill]
     PLAYER --> PROF[Profile: account, board style, preferences, accessibility]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
@@ -137,6 +137,21 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   type (`parseLine`: move numbers, + # ! ? and UCI are fine). `gradeLine` counts the moves that
   match the puzzle's (another mate counts as complete) and names where the line went wrong; then
   step through the answer on the board. Timed, with a count of lines seen in full.
+- **Endgame trainer** (`/tools/endgames`): nine endings (`$lib/data/endgames.ts`): mates with a
+  queen, two rooks and a rook; king and pawn wins (king on the 6th, the spare tempo) and a hold
+  with the opposition; queen against a pawn on the 7th; Lucena and Philidor. You play the side to
+  move against Stockfish at full strength. `judge` (`$lib/endgames.ts`) ends it: mate, a
+  promotion that keeps a clear win, or 20 moves held level for a draw. Letting the win (or the
+  draw) slip shows Stockfish's reply as a red arrow, with Take it back. Each has a hint and,
+  where there is one, a Library link. Finished ones get a tick (this browser).
+  `npm run library:check` makes Stockfish confirm every position's goal.
+- **Opening drill** (`/tools/openings`, `$lib/openingDrill.ts`): pick a side and an opening family
+  (search, or any opening). You play your side; the other side answers from the book
+  (`familyBook` cuts it to the family, `bookMoves` gives the moves), picked at random and more
+  often where more named lines go (`pickReply`). A move that isn't book shows the book's moves as
+  green arrows and you try again; Show me plays the main move. Ends where the book does, naming
+  the line reached, with a first-try score. Lichess's opening explorer would give real game
+  frequencies, but it now needs a login, so the weights come from the book.
 - **Chess clock** (`/tools/clock`, `$lib/chessClock.ts`): presets from 1+0 to 30+0 or your
   own minutes and increment. Full screen, two tap halves (the far one upside down on a phone),
   Black's first tap starts White's clock, the increment is added after each move, tenths under
