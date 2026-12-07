@@ -3,7 +3,7 @@
 // picked any of them. A move the engine hasn't seen gets checked, and it counts as right when it
 // keeps the winning chances close to what the position was worth.
 import { Chess } from 'chess.js';
-import type { Card } from './analysis';
+import { uciToSan, type Card } from './analysis';
 import { Engine, winChance, type SearchLimits } from './engine';
 
 /** A move this close (on 0–1 winning chances) to the position's value is as good as the best */
@@ -48,13 +48,28 @@ export function quickVerdict(card: Card, uci: string): Verdict | { fen: string }
 // One engine for every card checked on this page, started the first time it's needed
 let engine: Engine | undefined;
 
+export interface Graded {
+	verdict: Verdict;
+	/**
+	 * For a wrong move: how the opponent punishes it, in SAN, starting with their reply (the
+	 * "Why it fails" walkthrough in CardDrill). The game's move uses the line saved at analysis;
+	 * a new wrong move gets the engine's line from this check. Empty when there's none.
+	 */
+	refutation: string[];
+}
+
 /** Grades `uci` on `card`, asking the engine when the answer isn't known already */
-export async function grade(card: Card, uci: string): Promise<Verdict> {
+export async function grade(card: Card, uci: string): Promise<Graded> {
 	const quick = quickVerdict(card, uci);
-	if (typeof quick === 'string') return quick;
+	if (typeof quick === 'string') {
+		// Giving up or playing the game's move: the line from the analysis shows what happened
+		const known = quick === 'wrong' && (!uci || same(uci, card.playedUci));
+		return { verdict: quick, refutation: known ? (card.refutation ?? []) : [] };
+	}
 	engine ??= new Engine();
 	const evaluation = await engine.evaluate(quick.fen, LIMITS);
 	// The score is from the opponent's side: they're to move after ours
 	const after = 1 - winChance(evaluation.score);
-	return isGoodEnough(card.before, after) ? 'also-good' : 'wrong';
+	if (isGoodEnough(card.before, after)) return { verdict: 'also-good', refutation: [] };
+	return { verdict: 'wrong', refutation: uciToSan(quick.fen, evaluation.pv) };
 }
