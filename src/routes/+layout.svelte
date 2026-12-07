@@ -9,6 +9,7 @@
 	import BackToTop from '$lib/components/BackToTop.svelte';
 	import { onMount } from 'svelte';
 	import { loadBoard } from '$lib/boardTheme.svelte';
+	import { loadSound } from '$lib/sound.svelte';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import { APP_NAME } from '$lib/title';
@@ -35,8 +36,11 @@
 		document.documentElement.dataset.theme = data.theme;
 	});
 
-	// The board colors picked in Rank & rewards (an unlock), on this device
-	onMount(loadBoard);
+	// The board colors and the sound setting picked in Rank & rewards, on this device
+	onMount(() => {
+		loadBoard();
+		loadSound();
+	});
 
 	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
 	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL

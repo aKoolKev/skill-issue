@@ -34,7 +34,7 @@ import {
 	mostPlayed,
 	type TimeControl
 } from './timeControl';
-import { dayKey, extendStreak, lineKey, linesToDrill, type Streak } from './daily';
+import { currentStreak, dayKey, extendStreak, lineKey, linesToDrill, type Streak } from './daily';
 import {
 	started,
 	CLEAR_XP,
@@ -49,6 +49,8 @@ import {
 import { bosses, currentBoss } from './bosses';
 import { blunderType } from './tactics';
 import { toaster } from './toaster';
+import { mergeTrophies, newlyEarned, NO_TROPHIES, type Stats, type Trophies } from './achievements';
+import { play } from './sound.svelte';
 
 /** How far back to look, and the most games to keep */
 const MONTHS = 6;
@@ -127,6 +129,8 @@ class Player {
 	levelUp = $state<{ from: number; to: number } | null>(null);
 	/** Today's quests ($lib/quests.ts): made the first time they're needed each day */
 	quests = $state.raw<QuestDay | undefined>(undefined);
+	/** Running totals for achievements, and the badges earned ($lib/achievements.ts) */
+	trophies = $state.raw<Trophies>(NO_TROPHIES);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -175,7 +179,8 @@ class Player {
 			streak: mergeStreak(this.streak, remote.streak),
 			since: mergeSince(this.since, remote.since),
 			xp: mergeXp(this.xp, remote.xp),
-			quests: mergeQuests(this.quests, remote.quests)
+			quests: mergeQuests(this.quests, remote.quests),
+			trophies: mergeTrophies(this.trophies, remote.trophies)
 		};
 		this.allCards = blunders?.cards ?? [];
 		this.analyzed = blunders?.analyzed ?? {};
@@ -185,6 +190,7 @@ class Player {
 		this.since = merged.since ?? 0;
 		this.xp = merged.xp ?? 0;
 		this.quests = merged.quests;
+		this.trophies = merged.trophies ?? NO_TROPHIES;
 		for (const kind of Object.keys(merged) as Kind[]) {
 			const value = merged[kind];
 			if (value === undefined) continue;
@@ -216,6 +222,7 @@ class Player {
 		this.run = NEW_RUN;
 		this.levelUp = null;
 		this.quests = undefined;
+		this.trophies = NO_TROPHIES;
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -233,7 +240,7 @@ class Player {
 			if (!stillCurrent()) return;
 			this.profile = user.profile;
 
-			const [blunders, progress, linesProgress, streak, ratings, since, xp, quests] =
+			const [blunders, progress, linesProgress, streak, ratings, since, xp, quests, trophies] =
 				await Promise.all([
 					load<SavedBlunders>(`blunders:${key}`),
 					load<Progress>(`progress:${key}`),
@@ -242,7 +249,8 @@ class Player {
 					user.ratings ?? getRatings(name).catch(() => ({})),
 					load<number>(`since:${key}`),
 					load<number>(`xp:${key}`),
-					load<QuestDay>(`quests:${key}`)
+					load<QuestDay>(`quests:${key}`),
+					load<Trophies>(`trophies:${key}`)
 				]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
@@ -254,6 +262,7 @@ class Player {
 			this.since = since ?? 0;
 			this.xp = xp ?? 0;
 			this.quests = quests;
+			this.trophies = trophies ?? NO_TROPHIES;
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
@@ -488,6 +497,8 @@ class Player {
 	/** Adds an answer to the run and its XP to the total */
 	private score(right: boolean, points: number) {
 		this.run = scoreAnswer(this.run, right, points);
+		if (right) play.right(this.run.combo);
+		else play.wrong();
 		if (this.run.last) this.gain(this.run.last);
 	}
 
@@ -525,8 +536,68 @@ class Player {
 		return this.quests;
 	}
 
+	/** What one answer earned (quests, achievements), shown together in one short toast so they
+	 *  don't stack over the board: the first title, every line */
+	private wins: { title: string; text: string }[] = [];
+	private celebrate(title: string, text: string) {
+		if (!this.wins.length)
+			queueMicrotask(() => {
+				// The biggest news leads: a full quest clear, then achievements, then a quest
+				const rank = (w: { title: string }) =>
+					w.title.startsWith('All') ? 0 : w.title.startsWith('Achievement') ? 1 : 2;
+				const wins = this.wins.sort((a, b) => rank(a) - rank(b));
+				this.wins = [];
+				toaster.success({
+					title: wins.length > 1 ? `${wins[0].title} +${wins.length - 1} more` : wins[0].title,
+					description: wins
+						.map((w) => (wins.length > 1 ? `${w.title} ${w.text}` : w.text))
+						.join(' · '),
+					duration: 3000
+				});
+			});
+		this.wins.push({ title, text });
+	}
+
+	/** Everything achievements look at: the saved totals plus what the store already knows */
+	achievementProgress() {
+		const all = bosses(this.allCards, this.progress);
+		return {
+			...NO_TROPHIES.stats,
+			...this.trophies.stats,
+			level: levelOf(this.xp).level,
+			streak: currentStreak(this.streak),
+			cardsLearned: all.reduce((sum, boss) => sum + boss.learned, 0),
+			bossesDefeated: all.filter((boss) => boss.defeated).length,
+			bossesTotal: all.length
+		};
+	}
+
+	/** Adds to the achievement totals, then awards any achievement reached (a toast and a chime) */
+	private record(change: Partial<Stats> = {}) {
+		const stats = { ...NO_TROPHIES.stats, ...this.trophies.stats };
+		for (const [key, value] of Object.entries(change) as [keyof Stats, number][]) {
+			stats[key] = key === 'bestCombo' ? Math.max(stats[key], value) : stats[key] + value;
+		}
+		this.trophies = { stats, earned: this.trophies.earned };
+		const earned = newlyEarned(this.achievementProgress(), this.trophies.earned);
+		if (earned.length) {
+			const now = Date.now();
+			this.trophies = {
+				stats,
+				earned: { ...this.trophies.earned, ...Object.fromEntries(earned.map((a) => [a.id, now])) }
+			};
+			play.achievement();
+			this.celebrate(
+				earned.length > 1 ? 'Achievements unlocked' : 'Achievement unlocked',
+				earned.map((a) => `${a.title}: ${a.about}`).join(' · ')
+			);
+		}
+		this.persist('trophies', this.trophies);
+	}
+
 	/** Counts something toward today's quests; each one finished pays XP, and so do all three */
 	quest(event: QuestEvent) {
+		if (event.kind === 'fight') this.record({ fightsWon: 1 });
 		const day = this.ensureQuests();
 		if (!day) return;
 		const { day: next, finished, clear } = track(day, event);
@@ -537,15 +608,12 @@ class Player {
 		if (!finished.length) return;
 		const xp = finished.length * QUEST_XP + (clear ? CLEAR_XP : 0);
 		this.gain(xp);
-		toaster.success({
-			title: clear
-				? 'All quests done!'
-				: finished.length > 1
-					? 'Quests complete'
-					: 'Quest complete',
-			description: `${finished.map(questLabel).join(' · ')} · +${xp} XP`,
-			duration: 3500
-		});
+		play.quest();
+		if (clear) this.record({ questClears: 1 });
+		this.celebrate(
+			clear ? 'All quests done!' : finished.length > 1 ? 'Quests complete' : 'Quest complete',
+			`${finished.map(questLabel).join(' · ')} · +${xp} XP`
+		);
 	}
 
 	/** Records a flashcard answer */
@@ -557,6 +625,7 @@ class Player {
 		}
 		this.progress = { ...this.progress, [card.id]: grade(this.progress[card.id], right) };
 		this.persist('progress', this.progress);
+		this.record(right ? { cardsRight: 1, bestCombo: this.run.combo } : {});
 	}
 
 	/** Records a practice run of an opening line: right means no mistakes */
@@ -569,6 +638,7 @@ class Player {
 		}
 		this.linesProgress = { ...this.linesProgress, [key]: grade(this.linesProgress[key], right) };
 		this.persist('lines', this.linesProgress);
+		this.record(right ? { linesClean: 1, bestCombo: this.run.combo } : {});
 	}
 
 	/** Marks today's daily session as done */
@@ -576,6 +646,7 @@ class Player {
 		this.streak = extendStreak(this.streak);
 		if (this.streak) this.persist('streak', this.streak);
 		this.quest({ kind: 'session' });
+		this.record();
 	}
 
 	/** Forgets this player's cards and progress (on this device, and in the account if signed in) */
