@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from './analysis';
-import { mergeBlunders, mergeProgress, mergeSince, mergeStreak, mergeXp } from './merge';
+import {
+	mergeBlunders,
+	mergeNotes,
+	mergeProgress,
+	mergeSince,
+	mergeStreak,
+	mergeXp
+} from './merge';
 
 const card = (id: string, endTime: number) => ({ id, endTime, ply: 0 }) as Card;
 const progress = (seen: number, due: number) => ({ box: 1, due, seen, right: 0 });
@@ -61,5 +68,20 @@ describe('mergeXp', () => {
 		expect(mergeXp(120, 300)).toBe(300);
 		expect(mergeXp(undefined, 40)).toBe(40);
 		expect(mergeXp(0, undefined)).toBe(0);
+	});
+});
+
+describe('mergeNotes', () => {
+	it('keeps the note edited last for each card, deletions included', () => {
+		const merged = mergeNotes(
+			{ a: { text: 'old', at: 1 }, b: { text: 'kept', at: 5 } },
+			{ a: { text: 'new', at: 2 }, b: { text: '', at: 3 }, c: { text: 'only here', at: 1 } }
+		);
+		expect(merged).toEqual({
+			a: { text: 'new', at: 2 },
+			b: { text: 'kept', at: 5 },
+			c: { text: 'only here', at: 1 }
+		});
+		expect(mergeNotes(undefined, { a: { text: '', at: 9 } })).toEqual({ a: { text: '', at: 9 } });
 	});
 });

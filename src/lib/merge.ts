@@ -49,6 +49,25 @@ export function mergeXp(a: number | undefined, b: number | undefined) {
 	return Math.max(a, b);
 }
 
+/**
+ * What you were thinking when you played a blunder, written before the engine's answer: card id
+ * → the note and when it was last edited. An empty text is a deleted note (kept so the deletion
+ * wins a merge too).
+ */
+export type Notes = Record<string, { text: string; at: number }>;
+/** The longest note kept */
+export const NOTE_MAX = 500;
+
+/** Per card, the note edited last */
+export function mergeNotes(a: Notes | undefined, b: Notes | undefined) {
+	if (!a || !b) return a ?? b;
+	const out: Notes = { ...a };
+	for (const [id, theirs] of Object.entries(b)) {
+		if (!out[id] || theirs.at > out[id].at) out[id] = theirs;
+	}
+	return out;
+}
+
 /** The first visit: the earlier one */
 export function mergeSince(a: number | undefined, b: number | undefined) {
 	if (!a || !b) return a || b;

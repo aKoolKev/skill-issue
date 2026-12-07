@@ -51,7 +51,7 @@
 		{
 			icon: Layers,
 			title: 'Blunder flashcards',
-			text: 'Every move that threw a game becomes a card: the position, and you find the move you missed. Get it wrong and the board plays out how your move gets punished. Cards you miss come back sooner, like Anki.'
+			text: 'Every move that threw a game becomes a card: the position, and you find the move you missed. Write down what you were thinking first, then see it next to the engine’s idea. Get it wrong and the board plays out how your move gets punished. Cards you miss come back sooner, like Anki.'
 		},
 		{
 			icon: ChartPie,

@@ -2,7 +2,7 @@
 // survives clearing the browser and follows them to other devices. Quiet on failure: the browser
 // copy is always saved first, and the next load merges whatever got through.
 import type { Streak } from './daily';
-import type { SavedBlunders } from './merge';
+import type { Notes, SavedBlunders } from './merge';
 import type { Progress } from './review';
 
 import type { QuestDay } from './quests';
@@ -23,6 +23,8 @@ export interface Synced {
 	trophies: Trophies;
 	/** Rematch Past You results ($lib/rematch.ts) */
 	rematches: RematchResult[];
+	/** What you were thinking at each blunder ($lib/merge.ts) */
+	notes: Notes;
 }
 export type Kind = keyof Synced;
 
