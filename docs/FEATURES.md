@@ -92,6 +92,17 @@ flowchart TD
   lands, and `buzz()` patterns for a right answer, a wrong one and a win (level up, quest,
   achievement, board vision answers).
 
+## Where you leave the book
+
+- On the Openings page, **Where you leave the book** (`OpeningDeviations.svelte`,
+  `$lib/deviations.ts`): the first move of each game that isn't in any named line, when it was
+  yours (your opponent leaving first doesn't count). Grouped by position and move, shown when it
+  happened in 2+ games, costliest first (points vs. expected).
+- Tap one for the position with your move (red) and the book's main moves (green, ranked by how
+  many named lines continue that way), your record with it, and a link to study the opening.
+- `bookMoves` maps every book position to its moves, merging the lines into a tree so each
+  position is played once (about half a second, once a visit, after the page has drawn).
+
 ## Your clock
 
 - Games keep their clock times: chess.com's `[%clk]` comments and time control

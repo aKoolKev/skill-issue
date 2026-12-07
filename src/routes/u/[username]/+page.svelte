@@ -8,6 +8,7 @@
 	import type { Family } from '$lib/openings';
 	import { readLocal, writeLocal } from '$lib/storage';
 	import RecordBar from '$lib/components/RecordBar.svelte';
+	import OpeningDeviations from '$lib/components/OpeningDeviations.svelte';
 
 	// Every opening the player has played, as White or as Black: most played first, or the ones
 	// costing them the most points against their opponents' ratings first
@@ -129,6 +130,8 @@
 				</ul>
 			</div>
 		{/if}
+
+		<OpeningDeviations book={player.book} games={player.games} {color} />
 
 		<div class="flex items-center justify-end gap-2 text-sm">
 			<!-- Phones: no room beside the control (it has its own label for screen readers) -->
