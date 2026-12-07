@@ -186,6 +186,43 @@ html {
 	}
 }
 
+/* Every button, icon button and chip gets a touch-sized tap area (44px) on touch screens, the
+   same invisible ::after as tap-target, so nothing moves. In the base layer, so a button that's
+   fixed or absolute (back to top) keeps its own position. */
+@layer base {
+	@media (pointer: coarse) {
+		:where(
+			.btn,
+			.btn-icon,
+			.btn-primary,
+			.btn-secondary,
+			.btn-outline,
+			.btn-ghost,
+			.btn-danger,
+			button.chip,
+			a.chip
+		) {
+			position: relative;
+		}
+		:where(
+			.btn,
+			.btn-icon,
+			.btn-primary,
+			.btn-secondary,
+			.btn-outline,
+			.btn-ghost,
+			.btn-danger,
+			button.chip,
+			a.chip
+		)::after {
+			content: '';
+			position: absolute;
+			inset-block: min(0px, calc(50% - 1.375rem));
+			inset-inline: min(0px, calc(50% - 1.375rem));
+		}
+	}
+}
+
 /* Text fields in the primary color, like the buttons: a soft ring on hover and
    a 2px one on focus. Outside any layer, so it overrides Skeleton's utility. */
 .input:hover {

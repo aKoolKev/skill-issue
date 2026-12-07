@@ -131,6 +131,8 @@ flowchart TD
   the board (`CardDrill.svelte`). Each new card scrolls back into view.
 - Board coordinates are sized from the board (a CSS size container in `layout.css`).
 - A back-to-top arrow shows after scrolling down (`BackToTop.svelte`).
+- On touch screens every button, icon button and chip has a 44px tap area: an invisible `::after`
+  in `layout.css` (base layer), so nothing moves. Small one-offs use the `tap-target` utility.
 
 ## Weakness bosses and boss fights
 

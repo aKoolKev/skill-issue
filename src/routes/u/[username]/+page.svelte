@@ -131,7 +131,8 @@
 		{/if}
 
 		<div class="flex items-center justify-end gap-2 text-sm">
-			<span class="text-muted">Sort:</span>
+			<!-- Phones: no room beside the control (it has its own label for screen readers) -->
+			<span class="hidden text-muted sm:inline">Sort:</span>
 			<SegmentedControl value={sort} onValueChange={(d) => (sort = d.value as typeof sort)}>
 				<SegmentedControl.Label class="sr-only">Sort openings</SegmentedControl.Label>
 				<SegmentedControl.Control>
