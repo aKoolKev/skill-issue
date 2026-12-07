@@ -68,6 +68,9 @@ flowchart TD
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
+- The default theme is Staunton, made for chess: ivory and maple by day, walnut-black by night,
+  club-board green buttons, serif headings and a faint checkerboard behind the page (recipe in
+  `scripts/custom-themes.js`, checkerboard in `custom-themes/extras.css`).
 - Signature themes (`src/lib/custom-themes/`) and a short pick of Skeleton's; the choice is saved
   to the profile.
 - Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).

@@ -18,6 +18,7 @@
 @import '@skeletonlabs/skeleton/themes/seafoam';
 @import '@skeletonlabs/skeleton/themes/vintage';
 /* The app's own themes (the picker's Custom section), plus their few extra touches */
+@import '../lib/custom-themes/staunton.css';
 @import '../lib/custom-themes/typewriter.css';
 @import '../lib/custom-themes/paper.css';
 @import '../lib/custom-themes/brutal.css';

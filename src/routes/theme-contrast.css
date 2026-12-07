@@ -2,6 +2,37 @@
    Per theme and mode, the shade of each semantic color that meets WCAG AA contrast.
    Used by the text-accent / preset-accent / text-tint-* utilities in layout.css. */
 
+[data-theme='staunton'] {
+	--tc-accent-light: var(--color-primary-800);
+	--tc-accent-icon-light: var(--color-primary-700);
+	--tc-muted-light: var(--color-surface-700);
+	--tc-danger-light: var(--color-error-700);
+	--tc-tint-surface-light: var(--color-surface-600);
+	--tc-tint-primary-light: var(--color-primary-700);
+	--tc-tint-secondary-light: var(--color-secondary-600);
+	--tc-tint-tertiary-light: var(--color-tertiary-600);
+	--tc-tint-success-light: var(--color-success-700);
+	--tc-tint-warning-light: var(--color-warning-600);
+	--tc-tint-error-light: var(--color-error-600);
+	--tc-on-accent-light: var(--color-primary-contrast-500);
+	--tc-on-danger-light: var(--color-surface-950);
+	--tc-accent-soft-light: var(--color-primary-950);
+	--tc-accent-dark: var(--color-primary-300);
+	--tc-accent-icon-dark: var(--color-primary-400);
+	--tc-muted-dark: var(--color-surface-300);
+	--tc-danger-dark: var(--color-error-300);
+	--tc-tint-surface-dark: var(--color-surface-400);
+	--tc-tint-primary-dark: var(--color-primary-400);
+	--tc-tint-secondary-dark: var(--color-secondary-400);
+	--tc-tint-tertiary-dark: var(--color-tertiary-400);
+	--tc-tint-success-dark: var(--color-success-400);
+	--tc-tint-warning-dark: var(--color-warning-400);
+	--tc-tint-error-dark: var(--color-error-400);
+	--tc-on-accent-dark: var(--color-primary-contrast-500);
+	--tc-on-danger-dark: var(--color-surface-950);
+	--tc-accent-soft-dark: var(--color-primary-50);
+}
+
 [data-theme='typewriter'] {
 	--tc-accent-light: var(--color-primary-700);
 	--tc-accent-icon-light: var(--color-primary-600);
