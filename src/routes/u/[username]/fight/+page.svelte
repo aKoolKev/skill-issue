@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import LichessStudy from '$lib/components/LichessStudy.svelte';
+	import { BOSS_STUDIES } from '$lib/studies';
 	import { resolve } from '$app/paths';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
 	import { ArrowLeft, Heart, RotateCcw, Skull, Swords, Trophy } from '@lucide/svelte';
@@ -191,6 +193,11 @@
 				</button>
 			{/if}
 		</div>
+		{#if BOSS_STUDIES[type]}
+			<div class="card preset-filled-surface-100-900 p-5">
+				<LichessStudy link={BOSS_STUDIES[type]} heading="Train for it on Lichess" />
+			</div>
+		{/if}
 	{:else if phase === 'won' || phase === 'lost'}
 		{@render bossPanel()}
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">

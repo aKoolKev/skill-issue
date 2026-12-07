@@ -6,6 +6,8 @@
 	import { library } from '$lib/library.svelte';
 	import Board from '$lib/components/Board.svelte';
 	import ConceptPuzzle from '$lib/components/ConceptPuzzle.svelte';
+	import LichessStudy from '$lib/components/LichessStudy.svelte';
+	import { CONCEPT_STUDIES } from '$lib/studies';
 
 	// One idea: what it is, an example, and a puzzle to try when there is one
 	const concept = $derived(byId.get(page.params.id ?? ''));
@@ -73,6 +75,12 @@
 					/>
 				{/key}
 			</section>
+		{/if}
+
+		{#if CONCEPT_STUDIES[concept.id]}
+			{#key concept.id}
+				<LichessStudy link={CONCEPT_STUDIES[concept.id]} />
+			{/key}
 		{/if}
 
 		<nav class="flex flex-wrap justify-between gap-2 border-t border-surface-200-800 pt-4">

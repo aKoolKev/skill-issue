@@ -154,7 +154,8 @@
 			<h2 class="h5">The library</h2>
 			<p class="text-sm text-muted">
 				Forks, pins, back-rank mates, outposts, the Lucena position: {CONCEPTS.length} ideas every player
-				should know, with examples, puzzles and a quiz. Free to read without an account.
+				should know, with examples, puzzles, a quiz and Lichess Practice lessons. Free to read without
+				an account.
 			</p>
 		</div>
 	</a>
