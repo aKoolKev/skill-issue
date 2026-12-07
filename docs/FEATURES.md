@@ -58,8 +58,11 @@ flowchart TD
 ## Profile
 
 - Change name (stored by Neon Auth) and username (unique, in `profiles`).
-- Delete account: password plus typing DELETE. The database deletes everything tied to the user
-  (`on delete cascade`).
+- Delete account: password plus typing DELETE. Neon Auth's own delete-user is switched off for
+  managed auth (it answered "User not found"), so the server checks the password by signing in
+  with it, then deletes the user through Neon's API (`$lib/server/neonAdmin.js`, needs
+  `NEON_API_KEY` and `NEON_PROJECT_ID`). The database deletes everything tied to the user
+  (`on delete cascade`) and the session cookies are cleared.
 
 ## Themes and layout
 

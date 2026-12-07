@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { setUsername } from '$lib/server/profiles';
+import { deleteAuthUser } from '$lib/server/neonAdmin';
 
 // Names show in the greeting and header; long enough for anyone, short enough to fit
 const NAME_MAX = 50;
@@ -43,7 +44,7 @@ export const actions = {
 	// Delete the account for good. Neon Auth deletes the user; the database then deletes their
 	// profile and every row that references them (on delete cascade in schema.js).
 	// Asks for the password, so someone at an unlocked device can't do it in one tap.
-	deleteAccount: async ({ request, locals }) => {
+	deleteAccount: async ({ request, locals, cookies }) => {
 		if (!locals.user) error(401, 'Sign in to delete your account');
 		const f = await request.formData();
 		if (String(f.get('confirm') ?? '').trim() !== 'DELETE') {
@@ -52,11 +53,24 @@ export const actions = {
 		const password = String(f.get('password') ?? '');
 		if (!password) return fail(400, { deleteMessage: 'Enter your password' });
 
-		const { error: authError } = await locals.auth.deleteUser({ password });
-		if (authError) {
-			return fail(400, { deleteMessage: authError.message ?? "Couldn't delete your account" });
+		// Check the password by signing in with it (Neon Auth has no separate check)
+		const { error: wrong } = await locals.auth.signIn.email({ email: locals.user.email, password });
+		if (wrong) return fail(400, { deleteMessage: 'That password isn’t right' });
+
+		// Neon Auth's own delete-user is switched off, so through Neon's API ($lib/server/neonAdmin.js)
+		try {
+			await deleteAuthUser(locals.user.id);
+		} catch (e) {
+			console.error('Delete account failed:', e);
+			return fail(500, { deleteMessage: 'Couldn’t delete your account. Try again in a minute.' });
 		}
-		// Neon Auth clears the session cookies; back to the signed-out home page
+
+		// The sessions went with the user; clear their cookies too, then the signed-out home page
+		for (const { name } of cookies.getAll()) {
+			// secure: a __Secure- cookie can only be cleared by a Secure Set-Cookie, and SvelteKit
+			// leaves Secure off on http://localhost
+			if (name.includes('neon-auth')) cookies.delete(name, { path: '/', secure: true });
+		}
 		redirect(303, '/');
 	}
 };
