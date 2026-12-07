@@ -1,0 +1,226 @@
+<script lang="ts">
+	import { onDestroy } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
+	import { ArrowLeft, Crosshair, Play, RotateCcw, Trophy } from '@lucide/svelte';
+	import Board from '$lib/components/Board.svelte';
+	import { readLocal, writeLocal } from '$lib/storage';
+	import { useFocus } from '$lib/focus.svelte';
+	import { bestKey, choicesFor, randomSquare, ROUND_SECONDS, type VisionMode } from '$lib/vision';
+
+	// Board vision ($lib/vision.ts): a round of ROUND_SECONDS on an empty board with no
+	// coordinates. "Find": a square is named, tap it. "Name": a square lights up, pick its name.
+	// A right answer scores a point; a wrong one shows where it really was.
+	const EMPTY = '8/8/8/8/8/8/8/8 w - - 0 1';
+	const MODES: { value: VisionMode; label: string }[] = [
+		{ value: 'find', label: 'Find the square' },
+		{ value: 'name', label: 'Name the square' }
+	];
+	const SIDES = [
+		{ value: 'white', label: 'As White' },
+		{ value: 'black', label: 'As Black' }
+	] as const;
+
+	let mode = $state<VisionMode>(readLocal<VisionMode>('vision-mode', 'find'));
+	let side = $state<'white' | 'black'>(readLocal<'white' | 'black'>('vision-side', 'white'));
+	let phase = $state<'ready' | 'play' | 'done'>('ready');
+	let target = $state(randomSquare());
+	let choices = $state<string[]>([]);
+	let score = $state(0);
+	let misses = $state(0);
+	let left = $state(ROUND_SECONDS);
+	/** The last answer, shown as circles on the board: green where it was, red where you tapped */
+	let shown = $state<{ right: string; wrong?: string } | null>(null);
+	// The saved best for this drill and side; raised in place when a round beats it
+	let best = $derived(readLocal<number>(bestKey(mode, side), 0));
+	let newBest = $state(false);
+	let timer: ReturnType<typeof setInterval> | undefined;
+
+	useFocus(() => phase === 'play');
+	onDestroy(() => clearInterval(timer));
+
+	const arrows = $derived.by(() => {
+		const out: { from: string; to: string; color: 'green' | 'red' | 'blue' }[] = [];
+		if (phase === 'play' && mode === 'name') out.push({ from: target, to: target, color: 'blue' });
+		if (shown) {
+			out.push({ from: shown.right, to: shown.right, color: 'green' });
+			if (shown.wrong) out.push({ from: shown.wrong, to: shown.wrong, color: 'red' });
+		}
+		return out;
+	});
+
+	function pickMode(value: VisionMode) {
+		mode = value;
+		writeLocal('vision-mode', value);
+	}
+	function pickSide(value: 'white' | 'black') {
+		side = value;
+		writeLocal('vision-side', value);
+	}
+
+	function nextSquare() {
+		target = randomSquare(Math.random, target);
+		choices = choicesFor(target);
+	}
+
+	function start() {
+		score = 0;
+		misses = 0;
+		shown = null;
+		newBest = false;
+		left = ROUND_SECONDS;
+		nextSquare();
+		phase = 'play';
+		clearInterval(timer);
+		timer = setInterval(() => {
+			left -= 1;
+			if (left <= 0) finish();
+		}, 1000);
+	}
+
+	function finish() {
+		clearInterval(timer);
+		phase = 'done';
+		if (score > best) {
+			best = score;
+			newBest = true;
+			writeLocal(bestKey(mode, side), score);
+		}
+	}
+
+	function answer(square: string) {
+		if (phase !== 'play') return;
+		if (square === target) {
+			score += 1;
+			shown = { right: square };
+		} else {
+			misses += 1;
+			shown = { right: target, wrong: square };
+		}
+		nextSquare();
+	}
+</script>
+
+<svelte:head>
+	<title>Board vision · Skill Issue</title>
+</svelte:head>
+
+<main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
+	<a
+		href={resolve('/tools')}
+		class="btn self-start btn-sm hover:preset-tonal {phase === 'play' ? 'hidden md:flex' : ''}"
+	>
+		<ArrowLeft class="size-4" /> Tools
+	</a>
+
+	<div class="grid gap-5 md:grid-cols-[minmax(0,28rem)_1fr] md:items-start">
+		<div class="flex flex-col gap-3">
+			{#if phase === 'play'}
+				<div class="flex items-center justify-between gap-3">
+					{#if mode === 'find'}
+						<p class="h2 tabular-nums" aria-live="polite">
+							<span class="sr-only">Tap </span>{target}
+						</p>
+					{:else}
+						<p class="text-lg font-semibold">Which square is circled?</p>
+					{/if}
+					<p class="text-right text-sm text-muted tabular-nums">
+						<span class="text-2xl font-bold text-accent">{score}</span>
+						{#if misses}<span class="block">{misses} missed</span>{/if}
+					</p>
+				</div>
+				<Progress value={left} max={ROUND_SECONDS} class="w-full">
+					<Progress.Label class="sr-only">{left} seconds left</Progress.Label>
+					<Progress.Track class="h-2">
+						<Progress.Range class="bg-primary-500 transition-[width] duration-1000 ease-linear" />
+					</Progress.Track>
+				</Progress>
+			{/if}
+			<Board
+				fen={EMPTY}
+				orientation={side}
+				coordinates={false}
+				{arrows}
+				onselect={mode === 'find' ? answer : undefined}
+				class="overflow-hidden rounded-container"
+			/>
+			{#if phase === 'play' && mode === 'name'}
+				<div class="grid grid-cols-4 gap-2">
+					{#each choices as choice (choice)}
+						<button
+							type="button"
+							class="btn preset-tonal text-lg font-semibold"
+							onclick={() => answer(choice)}>{choice}</button
+						>
+					{/each}
+				</div>
+			{/if}
+		</div>
+
+		{#if phase !== 'play'}
+			<div class="flex flex-col gap-4 card preset-filled-surface-100-900 p-5">
+				{#if phase === 'done'}
+					<p class="flex items-center gap-2 h3">
+						{#if newBest}<Trophy class="size-7 text-accent-icon" aria-hidden="true" /> New best!{:else}Time’s
+							up{/if}
+					</p>
+					<p>
+						<span class="text-3xl font-bold text-accent tabular-nums">{score}</span>
+						<span class="text-muted">
+							right{misses ? `, ${misses} missed` : ''}. Best: {best}.
+						</span>
+					</p>
+				{:else}
+					<h1 class="flex items-center gap-3 h3">
+						<Crosshair class="size-7 text-accent-icon" aria-hidden="true" /> Board vision
+					</h1>
+					<p class="text-muted">
+						{ROUND_SECONDS} seconds, no coordinates on the board. Score as many squares as you can.
+					</p>
+				{/if}
+
+				<SegmentedControl value={mode} onValueChange={(d) => pickMode(d.value as VisionMode)}>
+					<SegmentedControl.Label class="sr-only">Drill</SegmentedControl.Label>
+					<SegmentedControl.Control class="w-full gap-1 p-1">
+						<SegmentedControl.Indicator class="preset-accent" />
+						{#each MODES as option (option.value)}
+							<SegmentedControl.Item value={option.value} class="btn-sm">
+								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+									{option.label}
+								</SegmentedControl.ItemText>
+								<SegmentedControl.ItemHiddenInput />
+							</SegmentedControl.Item>
+						{/each}
+					</SegmentedControl.Control>
+				</SegmentedControl>
+				<SegmentedControl
+					value={side}
+					onValueChange={(d) => pickSide(d.value as 'white' | 'black')}
+				>
+					<SegmentedControl.Label class="sr-only">Board side</SegmentedControl.Label>
+					<SegmentedControl.Control class="w-full gap-1 p-1">
+						<SegmentedControl.Indicator class="preset-accent" />
+						{#each SIDES as option (option.value)}
+							<SegmentedControl.Item value={option.value} class="btn-sm">
+								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+									{option.label}
+								</SegmentedControl.ItemText>
+								<SegmentedControl.ItemHiddenInput />
+							</SegmentedControl.Item>
+						{/each}
+					</SegmentedControl.Control>
+				</SegmentedControl>
+
+				<p class="text-sm text-muted">
+					{mode === 'find'
+						? 'A square is named: tap it on the board.'
+						: 'A square is circled: pick its name.'}
+					{#if best}Your best here: {best}.{/if}
+				</p>
+				<button type="button" class="btn self-start preset-accent btn-lg" onclick={start}>
+					{#if phase === 'done'}<RotateCcw class="size-5" /> Go again{:else}<Play class="size-5" /> Start{/if}
+				</button>
+			</div>
+		{/if}
+	</div>
+</main>

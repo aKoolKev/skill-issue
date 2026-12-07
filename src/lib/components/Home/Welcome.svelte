@@ -12,6 +12,7 @@
 		Lock,
 		History,
 		TrendingDown,
+		Wrench,
 		Zap
 	} from '@lucide/svelte';
 	import { CONCEPTS } from '$lib/data/library';
@@ -156,6 +157,21 @@
 				Forks, pins, back-rank mates, outposts, the Lucena position: {CONCEPTS.length} ideas every player
 				should know, with examples, puzzles, a quiz and Lichess Practice lessons. Free to read without
 				an account.
+			</p>
+		</div>
+	</a>
+
+	<!-- The tools: open to everyone too -->
+	<a
+		href={resolve('/tools')}
+		class="reveal -mt-8 flex w-full flex-col gap-2 card border border-surface-200-800 p-5 transition-colors hover:preset-tonal sm:flex-row sm:items-center sm:gap-4"
+	>
+		<Wrench class="size-6 shrink-0 text-accent-icon" aria-hidden="true" />
+		<div class="flex flex-col gap-1">
+			<h2 class="h5">Tools</h2>
+			<p class="text-sm text-muted">
+				Train your board vision against the clock, or play out a game, alone or against Stockfish,
+				and copy its moves, PGN or FEN. No account needed.
 			</p>
 		</div>
 	</a>

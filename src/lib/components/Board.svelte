@@ -10,7 +10,8 @@
 
 	// A chess board (Lichess's open-source chessground). Shows `fen`; when `movable` is a color,
 	// that side can drag or click a legal move, reported through `onmove` as UCI ("e2e4", "e7e8q").
-	// The parent decides what happens next by passing a new fen.
+	// The parent decides what happens next by passing a new fen. `onselect` reports any square
+	// tapped, piece or not (the board vision drill), and `coordinates` can hide the a-h / 1-8.
 	let {
 		fen,
 		orientation = 'white',
@@ -18,6 +19,8 @@
 		lastMove,
 		arrows = [],
 		onmove,
+		onselect,
+		coordinates = true,
 		revision = 0,
 		class: className = ''
 	}: {
@@ -29,6 +32,10 @@
 		/** Arrows: green for good moves, red for mistakes. from = to draws a circle. */
 		arrows?: { from: string; to: string; color: 'green' | 'red' | 'blue' }[];
 		onmove?: (uci: string) => void;
+		/** Any square tapped, like "e4" */
+		onselect?: (square: string) => void;
+		/** Show the file letters and rank numbers along the edges */
+		coordinates?: boolean;
 		/** Bump to redraw from `fen` even when it hasn't changed (e.g. to take back a wrong move) */
 		revision?: number;
 		class?: string;
@@ -69,7 +76,7 @@
 			check: chess?.inCheck() ? turn : false,
 			lastMove: lastMove as Key[] | undefined,
 			viewOnly: false,
-			coordinates: true,
+			coordinates,
 			animation: { enabled: true, duration: 180 },
 			highlight: { lastMove: true, check: true },
 			premovable: { enabled: false },
@@ -89,7 +96,8 @@
 					}
 				}
 			},
-			drawable: { enabled: false, autoShapes: shapes }
+			drawable: { enabled: false, autoShapes: shapes },
+			events: { select: (key) => onselect?.(key) }
 		};
 	}
 

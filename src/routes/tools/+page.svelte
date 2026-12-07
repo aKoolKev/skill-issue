@@ -1,0 +1,53 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { ArrowRight, Crosshair, NotebookPen, Wrench } from '@lucide/svelte';
+
+	// Small tools around the board, open to everyone: no account or linked games needed
+	const tools = [
+		{
+			href: resolve('/tools/vision'),
+			icon: Crosshair,
+			title: 'Board vision',
+			text: 'Find or name squares against the clock, from White’s side or Black’s, with no letters or numbers on the board. Seeing “Nf3” on the board without thinking speeds up every calculation.'
+		},
+		{
+			href: resolve('/tools/board'),
+			icon: NotebookPen,
+			title: 'Board and notation',
+			text: 'Move the pieces for both sides or play Stockfish, from the start or any position. The moves, the PGN and the FEN update as you play, ready to copy into chess.com, Lichess or anywhere else.'
+		}
+	];
+</script>
+
+<svelte:head>
+	<title>Tools · Skill Issue</title>
+</svelte:head>
+
+<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+	<header class="flex flex-col gap-1">
+		<h1 class="flex items-center gap-3 h2">
+			<Wrench class="size-8 text-accent-icon" aria-hidden="true" /> Tools
+		</h1>
+		<p class="text-muted">Practice with no account needed.</p>
+	</header>
+
+	<ul class="grid gap-3 sm:grid-cols-2">
+		{#each tools as tool (tool.href)}
+			<li>
+				<a
+					href={tool.href}
+					class="group flex h-full flex-col gap-3 card preset-filled-surface-100-900 p-5 transition-colors hover:preset-filled-surface-200-800"
+				>
+					<span class="flex size-11 items-center justify-center rounded-full preset-tonal">
+						<tool.icon class="size-5 text-accent-icon" aria-hidden="true" />
+					</span>
+					<h2 class="h4">{tool.title}</h2>
+					<p class="text-sm text-muted">{tool.text}</p>
+					<span class="mt-auto flex items-center gap-1 text-sm font-semibold text-accent">
+						Open <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+					</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+</main>
