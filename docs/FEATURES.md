@@ -200,6 +200,12 @@ flowchart TD
   level bar in the player header and on Today is a button that opens Rank & rewards
   (`Rewards.svelte`, Skeleton Dialog): the ranks ladder and the boards, locked ones with their
   level. The pick is kept on this device and applied to every board (`$lib/boardTheme.svelte.ts`).
+- 12 board colors and 10 piece sets (`PIECE_SETS` in `$lib/ranks.ts`): Classic and Merida from the
+  start, then Chessnut, Celtic, Pixel, Spatial, Papercut, Totoy, Fantasy and Rhos as you level.
+  The pieces are Lichess's open-source sets, unchanged, in `static/pieces/` with their authors and
+  licenses (`CREDITS.md`, and the credit line in Rank & rewards); only sets whose license fits this
+  GPL app. A set other than Classic is one injected `<style>` pointing chessground at its SVGs.
+  The share picture keeps Classic.
 
 ## Library
 

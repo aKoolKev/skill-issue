@@ -2,9 +2,10 @@
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
 	import { Crown, PartyPopper } from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
-	import { boardTheme, pickBoard } from '$lib/boardTheme.svelte';
+	import { boardTheme, pickBoard, pickPieces } from '$lib/boardTheme.svelte';
 	import { rankOf, unlocksBetween } from '$lib/ranks';
 	import BoardSwatch from './BoardSwatch.svelte';
+	import PieceSwatch from './PieceSwatch.svelte';
 	import Confetti from './Confetti.svelte';
 	import { play } from '$lib/sound.svelte';
 
@@ -50,7 +51,7 @@
 							<Crown class="size-4" aria-hidden="true" /> New rank
 						</span>
 					{/if}
-					{#if unlocks.boards.length}
+					{#if unlocks.boards.length || unlocks.pieces.length}
 						<div class="flex w-full flex-col gap-2 border-t border-surface-200-800 pt-4">
 							<p class="text-sm font-semibold">Unlocked</p>
 							{#each unlocks.boards as board (board.id)}
@@ -64,6 +65,20 @@
 										onclick={() => pickBoard(board.id)}
 									>
 										{boardTheme.id === board.id ? 'In use' : 'Use it'}
+									</button>
+								</div>
+							{/each}
+							{#each unlocks.pieces as set (set.id)}
+								<div class="flex items-center gap-3 text-left">
+									<PieceSwatch id={set.id} class="h-10 w-14" />
+									<span class="flex-1">{set.label} pieces</span>
+									<button
+										type="button"
+										class="btn-secondary btn-sm"
+										disabled={boardTheme.pieces === set.id}
+										onclick={() => pickPieces(set.id)}
+									>
+										{boardTheme.pieces === set.id ? 'In use' : 'Use it'}
 									</button>
 								</div>
 							{/each}

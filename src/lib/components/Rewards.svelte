@@ -2,10 +2,11 @@
 	import { Dialog, Portal, Switch } from '@skeletonlabs/skeleton-svelte';
 	import { Check, Crown, Lock, Volume2, X } from '@lucide/svelte';
 	import { setSound, sound } from '$lib/sound.svelte';
-	import { boardTheme, pickBoard } from '$lib/boardTheme.svelte';
-	import { BOARDS, nextRank, rankOf, RANKS, unlocked } from '$lib/ranks';
+	import { boardTheme, pickBoard, pickPieces } from '$lib/boardTheme.svelte';
+	import { BOARDS, nextRank, PIECE_SETS, rankOf, RANKS, unlocked } from '$lib/ranks';
 	import { levelOf } from '$lib/xp';
 	import BoardSwatch from './BoardSwatch.svelte';
+	import PieceSwatch from './PieceSwatch.svelte';
 	import LevelBar from './LevelBar.svelte';
 
 	// The level bar, as a button that opens Rank & rewards: your rank, the ranks ladder, and the
@@ -84,6 +85,46 @@
 							</button>
 						{/each}
 					</div>
+				</section>
+
+				<section class="flex flex-col gap-2" aria-labelledby="pieces-heading">
+					<h3 id="pieces-heading" class="text-sm font-semibold">Piece sets</h3>
+					<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+						{#each PIECE_SETS as set (set.id)}
+							{@const open = unlocked(set, level)}
+							{@const inUse = boardTheme.pieces === set.id}
+							<button
+								type="button"
+								class="flex flex-col items-center gap-1.5 rounded-base border p-2 text-sm transition-colors {inUse
+									? 'border-primary-500 preset-accent-soft'
+									: 'border-surface-200-800 hover:preset-tonal'} disabled:cursor-not-allowed"
+								disabled={!open}
+								aria-pressed={inUse}
+								onclick={() => pickPieces(set.id)}
+							>
+								<span class="relative">
+									<PieceSwatch id={set.id} class="h-14 w-20 {open ? '' : 'opacity-40 grayscale'}" />
+									{#if !open}
+										<Lock class="absolute inset-0 m-auto size-5" aria-hidden="true" />
+									{:else if inUse}
+										<Check
+											class="absolute -top-1 -right-1 size-5 rounded-full preset-accent p-0.5"
+											aria-hidden="true"
+										/>
+									{/if}
+								</span>
+								<span class="font-medium">{set.label}</span>
+								<span class="text-xs text-muted"
+									>{open ? (inUse ? 'In use' : 'Unlocked') : `Level ${set.level}`}</span
+								>
+							</button>
+						{/each}
+					</div>
+					<p class="text-xs text-muted">
+						From Lichess’s open-source collection: {PIECE_SETS.map(
+							(set) => `${set.label} by ${set.author} (${set.license})`
+						).join(' · ')}.
+					</p>
 				</section>
 
 				<Switch
