@@ -71,7 +71,7 @@
 		{
 			icon: TrendingDown,
 			title: 'Openings that cost you',
-			text: 'Openings ranked by points lost against what your rating says you should score. Fix the leaks first, not the ones you play most.'
+			text: 'Openings ranked by points lost against what your rating says you should score, and the exact move where you keep leaving the book, next to the moves theory plays instead.'
 		},
 		{
 			icon: Zap,
