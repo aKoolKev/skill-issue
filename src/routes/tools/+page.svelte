@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ArrowRight, Crosshair, NotebookPen, Wrench } from '@lucide/svelte';
+	import { ArrowRight, Crosshair, NotebookPen, TimerReset, Wrench } from '@lucide/svelte';
 
 	// Small tools around the board, open to everyone: no account or linked games needed
 	const tools = [
@@ -15,6 +15,12 @@
 			icon: NotebookPen,
 			title: 'Board and notation',
 			text: 'Move the pieces for both sides or play Stockfish, from the start or any position. The moves, the PGN and the FEN update as you play, ready to copy into chess.com, Lichess or anywhere else.'
+		},
+		{
+			href: resolve('/tools/clock'),
+			icon: TimerReset,
+			title: 'Chess clock',
+			text: 'A two-sided clock for games over the board, with the usual time controls or your own. The far half turns upside down so your opponent can read it, and the screen stays on while it runs.'
 		}
 	];
 </script>

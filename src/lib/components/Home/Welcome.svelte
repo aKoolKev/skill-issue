@@ -170,8 +170,9 @@
 		<div class="flex flex-col gap-1">
 			<h2 class="h5">Tools</h2>
 			<p class="text-sm text-muted">
-				Train your board vision against the clock, or play out a game, alone or against Stockfish,
-				and copy its moves, PGN or FEN. No account needed.
+				Train your board vision against the clock, play out a game alone or against Stockfish and
+				copy its moves, PGN or FEN, or use a chess clock for games over the board. No account
+				needed.
 			</p>
 		</div>
 	</a>
