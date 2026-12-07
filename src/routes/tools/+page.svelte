@@ -1,9 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ArrowRight, Crosshair, NotebookPen, TimerReset, Wrench } from '@lucide/svelte';
+	import {
+		ArrowRight,
+		Crosshair,
+		NotebookPen,
+		ShieldAlert,
+		TimerReset,
+		Wrench
+	} from '@lucide/svelte';
 
 	// Small tools around the board, open to everyone: no account or linked games needed
 	const tools = [
+		{
+			href: resolve('/tools/threats'),
+			icon: ShieldAlert,
+			title: 'Threat spotter',
+			text: 'You just played a move that loses something: find how your opponent punishes it before they do. Real positions from Lichess puzzles, so the check “what does my move allow?” becomes a habit.'
+		},
 		{
 			href: resolve('/tools/vision'),
 			icon: Crosshair,
