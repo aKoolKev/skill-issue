@@ -17,6 +17,10 @@ export interface LichessGame {
 	initialFen?: string;
 	winner?: Color;
 	moves?: string;
+	/** Time left after each move, in centiseconds (asked for with clocks=true) */
+	clocks?: number[];
+	/** The time control, in seconds; missing for correspondence */
+	clock?: { initial: number; increment: number };
 	players: Record<Color, { user?: { name: string }; rating?: number; aiLevel?: number }>;
 }
 
@@ -73,6 +77,7 @@ export function toGame(raw: LichessGame, username: string): Game | null {
 		: DRAWS.has(raw.status)
 			? 'draw'
 			: 'loss';
+	const moves = raw.moves.split(' ');
 	return {
 		id: `${SITE}/${raw.id}`,
 		endTime: raw.lastMoveAt,
@@ -84,7 +89,15 @@ export function toGame(raw: LichessGame, username: string): Game | null {
 			username: them.user?.name ?? `Stockfish level ${them.aiLevel ?? '?'}`,
 			rating: them.rating ?? 0
 		},
-		moves: raw.moves.split(' ')
+		moves,
+		clock:
+			raw.clock && raw.clocks?.length === moves.length
+				? {
+						base: raw.clock.initial,
+						increment: raw.clock.increment,
+						left: raw.clocks.map((cs) => cs / 100)
+					}
+				: null
 	};
 }
 
@@ -102,6 +115,7 @@ export async function getGames(
 		since: String(since),
 		max: String(max),
 		moves: 'true',
+		clocks: 'true',
 		tags: 'false',
 		opening: 'false'
 	});

@@ -84,6 +84,9 @@ function isCurrentMonth(archiveUrl: string) {
 
 const byNewest = (a: { endTime: number }, b: { endTime: number }) => b.endTime - a.endTime;
 
+/** Whether saved games were fetched after clock times were kept (Game.clock is null or set) */
+const hasClocks = (games: Game[]) => games.every((game) => game.clock !== undefined);
+
 class Player {
 	/** Lowercase username */
 	username = $state('');
@@ -410,7 +413,9 @@ class Player {
 		onProgress?: (count: number) => void
 	): Promise<Game[]> {
 		const cacheKey = `lichess:${key}`;
-		const saved = await load<SavedMonth>(cacheKey);
+		// Saved before clocks were kept: fetch it all again, once
+		const found = await load<SavedMonth>(cacheKey);
+		const saved = found && hasClocks(found.games) ? found : undefined;
 		if (saved && Date.now() - saved.fetchedAt < FRESH_MS) return saved.games;
 		const oldest = Date.now() - MONTHS * 31 * 24 * 60 * 60_000;
 		const since = saved?.games[0] ? saved.games[0].endTime + 1 : oldest;
@@ -437,7 +442,8 @@ class Player {
 	private async month(url: string, key: string, name: string): Promise<Game[]> {
 		const cacheKey = `month:${key}:${url}`;
 		const saved = await load<SavedMonth>(cacheKey);
-		if (saved && (!isCurrentMonth(url) || Date.now() - saved.fetchedAt < FRESH_MS)) {
+		const fresh = saved && hasClocks(saved.games);
+		if (fresh && (!isCurrentMonth(url) || Date.now() - saved.fetchedAt < FRESH_MS)) {
 			return saved.games;
 		}
 		const games = (await getMonth(url))

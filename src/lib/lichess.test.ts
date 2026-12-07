@@ -27,9 +27,24 @@ describe('Lichess games', () => {
 			result: 'loss',
 			rating: 1700,
 			opponent: { username: 'someone', rating: 1650 },
-			moves: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']
+			moves: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'],
+			clock: null
 		});
 		expect(toGame(raw(), 'someone')?.result).toBe('win');
+	});
+
+	it('keeps the clock times when Lichess sends them', () => {
+		const clocks = [17998, 17900, 17500, 17000, 16000, 15500, 15000];
+		const game = toGame(raw({ clocks, clock: { initial: 180, increment: 2 } }), 'thibault');
+		expect(game?.clock).toEqual({
+			base: 180,
+			increment: 2,
+			left: [179.98, 179, 175, 170, 160, 155, 150]
+		});
+		// A count that doesn't match the moves is left out
+		expect(
+			toGame(raw({ clocks: [1, 2], clock: { initial: 180, increment: 0 } }), 'thibault')?.clock
+		).toBeNull();
 	});
 
 	it('maps speeds and draws', () => {

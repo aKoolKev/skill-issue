@@ -22,6 +22,7 @@
 	import Board from '$lib/components/Board.svelte';
 	import ShareCard from '$lib/components/ShareCard.svelte';
 	import BossCard from '$lib/components/BossCard.svelte';
+	import ClockInsights from '$lib/components/ClockInsights.svelte';
 	import { bosses } from '$lib/bosses';
 	import { explain } from '$lib/explain';
 	import {
@@ -218,6 +219,13 @@
 			</div>
 		</div>
 	{/if}
+
+	<!-- Your clock: blundering when low on time, or when moving too fast ($lib/clock.ts) -->
+	<ClockInsights
+		games={player.games}
+		cards={player.cards}
+		checked={new Set(Object.keys(player.analyzed))}
+	/>
 
 	<!-- Running the engine -->
 	<div class="flex flex-col gap-4 card border border-surface-200-800 p-4">
