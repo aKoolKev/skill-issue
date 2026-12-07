@@ -4,7 +4,8 @@
 
 	// The player's level from their total XP, with the bar to the next one ($lib/xp.ts).
 	// compact: the level and a short bar on one line, for the player header.
-	let { xp, compact = false }: { xp: number; compact?: boolean } = $props();
+	// title: the rank to show beside the level ($lib/ranks.ts), when there's room for it.
+	let { xp, compact = false, title }: { xp: number; compact?: boolean; title?: string } = $props();
 
 	const level = $derived(levelOf(xp));
 </script>
@@ -24,7 +25,11 @@
 {:else}
 	<Progress value={level.into} max={level.needed} class="flex w-full flex-col gap-1.5">
 		<Progress.Label class="flex items-baseline justify-between gap-2 text-sm">
-			<span class="font-semibold">Level {level.level}</span>
+			<span class="font-semibold"
+				>Level {level.level}{#if title}<span class="font-normal text-muted">
+						· {title}</span
+					>{/if}</span
+			>
 			<span class="text-muted">{level.into} / {level.needed} XP to level {level.level + 1}</span>
 		</Progress.Label>
 		<Progress.Track class="h-2">

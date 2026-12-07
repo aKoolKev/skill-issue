@@ -25,7 +25,7 @@ import {
 	mergeXp,
 	type SavedBlunders
 } from './merge';
-import { cardPoints, NEW_RUN, POINTS, scoreAnswer, type Run } from './xp';
+import { cardPoints, levelOf, NEW_RUN, POINTS, scoreAnswer, type Run } from './xp';
 import { fetchSynced, pushSynced, type Kind, type Synced } from './sync';
 import {
 	countByTimeControl,
@@ -109,6 +109,8 @@ class Player {
 	/** Total XP for this player, and the current session's run (combo, XP earned) */
 	xp = $state(0);
 	run = $state<Run>(NEW_RUN);
+	/** A level just reached by answering (not by loading a saved total), for the celebration */
+	levelUp = $state<{ from: number; to: number } | null>(null);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -194,6 +196,7 @@ class Player {
 		this.missing = [];
 		this.xp = 0;
 		this.run = NEW_RUN;
+		this.levelUp = null;
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -463,17 +466,22 @@ class Player {
 	/** Adds an answer to the run and its XP to the total */
 	private score(right: boolean, points: number) {
 		this.run = scoreAnswer(this.run, right, points);
-		if (this.run.last) {
-			this.xp += this.run.last;
-			this.persist('xp', this.xp);
-		}
+		if (this.run.last) this.gain(this.run.last);
+	}
+
+	/** Adds XP to the total and saves it; crossing into a new level queues the celebration */
+	private gain(points: number) {
+		const from = levelOf(this.xp).level;
+		this.xp += points;
+		this.persist('xp', this.xp);
+		const to = levelOf(this.xp).level;
+		if (to > from) this.levelUp = { from: this.levelUp?.from ?? from, to };
 	}
 
 	/** Bonus XP for a win (a boss round), on top of the answers: added to the run and the total */
 	bonus(points: number) {
 		this.run = { ...this.run, xp: this.run.xp + points };
-		this.xp += points;
-		this.persist('xp', this.xp);
+		this.gain(points);
 	}
 
 	/** Records a flashcard answer */

@@ -439,6 +439,15 @@ html {
 	}
 }
 
+/* Board colors unlocked by level ($lib/ranks.ts, $lib/boardTheme.svelte.ts): two flat colors in a
+   checker (one 2x2 tile is a quarter of the board, light in the top-left like a8). Wood keeps
+   chessground's own. */
+html[data-board]:not([data-board='brown']) cg-board {
+	background-color: var(--board-light);
+	background-image: repeating-conic-gradient(var(--board-dark) 0 25%, var(--board-light) 0 50%);
+	background-size: 25% 25%;
+}
+
 /* Board coordinates, sized from the board (a size container) so they scale with it: rank numbers
    in the top-left corner of the a-file squares, file letters in the bottom-right of the first
    rank's. chessground's own placement uses fixed pixels (9px text, offsets of 4-24px), which

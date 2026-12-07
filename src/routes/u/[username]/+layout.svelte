@@ -18,7 +18,8 @@
 	import { currentStreak } from '$lib/daily';
 	import { player } from '$lib/player.svelte';
 	import { flushSynced } from '$lib/sync';
-	import LevelBar from '$lib/components/LevelBar.svelte';
+	import Rewards from '$lib/components/Rewards.svelte';
+	import LevelUpDialog from '$lib/components/LevelUpDialog.svelte';
 	import { focus } from '$lib/focus.svelte';
 	import { parsePlayer, SOURCES } from '$lib/source';
 	import { TIME_CONTROLS, type TimeControl } from '$lib/timeControl';
@@ -151,9 +152,8 @@
 							{streak}-day streak
 						</span>
 					{/if}
-					{#if player.xp}
-						<LevelBar xp={player.xp} compact />
-					{/if}
+					<!-- Opens Rank & rewards -->
+					<Rewards xp={player.xp} compact />
 				</div>
 			</div>
 			<p class="flex w-full items-center gap-2 text-sm text-muted sm:w-auto" aria-live="polite">
@@ -256,6 +256,9 @@
 		</p>
 	{/if}
 </main>
+
+<!-- The celebration when an answer reaches a new level -->
+<LevelUpDialog />
 
 <!-- Send saves still waiting to go to the account before the tab closes -->
 <svelte:window onpagehide={flushSynced} />

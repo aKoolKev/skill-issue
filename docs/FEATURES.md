@@ -153,6 +153,13 @@ flowchart TD
 - Levels from total XP (100 XP, then 50 more each level), shown on Today and in the player header
   (`LevelBar.svelte`); the end of a session shows XP earned and the best combo.
 - Saved per player like the streak (`player.xp`), synced to the account (the higher total wins).
+- Ranks (`$lib/ranks.ts`): a chess title every few levels, Patzer (1) up to Grandmaster (30).
+- Reaching a level by answering opens a celebration (`LevelUpDialog.svelte`, `player.levelUp`):
+  confetti, the new rank if there is one, and what it unlocked.
+- Unlocks: board colors by level (Wood, then Tournament at 2, Ocean at 4... Champion at 20). The
+  level bar in the player header and on Today is a button that opens Rank & rewards
+  (`Rewards.svelte`, Skeleton Dialog): the ranks ladder and the boards, locked ones with their
+  level. The pick is kept on this device and applied to every board (`$lib/boardTheme.svelte.ts`).
 
 ## Library
 
