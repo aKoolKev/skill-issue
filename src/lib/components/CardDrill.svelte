@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import {
 		ArrowRight,
 		Check,
 		ChevronLeft,
 		ChevronRight,
 		Eye,
+		NotebookPen,
 		Play,
 		Swords,
 		X
@@ -20,6 +21,9 @@
 	import { explain } from '$lib/explain';
 	import Board from './Board.svelte';
 	import ShareCard from './ShareCard.svelte';
+	import ClearableTextarea from './ClearableTextarea.svelte';
+	import { player } from '$lib/player.svelte';
+	import { NOTE_MAX } from '$lib/merge';
 
 	// One flashcard: the position before a blunder; play the move you should have played, then
 	// see the answer and what kind of mistake it was. The parent wraps this in {#key card.id}.
@@ -44,8 +48,26 @@
 	let checking = $state('');
 	let revision = $state(0);
 
+	// Your note: what you were thinking in the game. Written before the answer (saved when you
+	// answer), so it's your own reasoning, then shown next to the engine's. Editable after.
+	const note = $derived(player.noteFor(card.id));
+	let writing = $state(false);
+	let draft = $state('');
+	let noteBox = $state<HTMLTextAreaElement>();
+	async function startNote() {
+		draft = note;
+		writing = true;
+		await tick();
+		noteBox?.focus();
+	}
+	function saveNote() {
+		player.saveNote(card.id, draft);
+		writing = false;
+	}
+
 	async function grade(uci: string) {
 		if (answer || checking) return;
+		if (writing) saveNote();
 		checking = uci || 'none';
 		const { verdict, refutation } = await gradeMove(card, uci);
 		checking = '';
@@ -98,6 +120,22 @@
 	}
 </script>
 
+{#snippet noteEditor(label: string, hint: string)}
+	<div class="flex flex-col gap-1">
+		<label for="note-{card.id}" class="text-sm font-medium">{label}</label>
+		<ClearableTextarea
+			id="note-{card.id}"
+			rows={2}
+			maxlength={NOTE_MAX}
+			clearLabel="Clear note"
+			aria-describedby="note-hint-{card.id}"
+			bind:value={draft}
+			bind:ref={noteBox}
+		/>
+		<p id="note-hint-{card.id}" class="text-xs text-muted">{hint}</p>
+	</div>
+{/snippet}
+
 <!-- On phones the board shrinks on short screens, so the question and its buttons fit under it -->
 <div bind:this={root} class="grid scroll-mt-20 gap-3 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-6">
 	<Board
@@ -134,9 +172,22 @@
 				<Spinner /> Checking your move…
 			</p>
 		{:else if !answer}
-			<button type="button" class="btn self-start preset-tonal" onclick={() => grade('')}>
-				<Eye class="size-4" /> Show answer
-			</button>
+			{#if writing}
+				{@render noteEditor(
+					'Before you look: what were you thinking in the game?',
+					'Saved when you answer, then shown next to the engine’s idea.'
+				)}
+			{/if}
+			<div class="flex flex-wrap gap-2">
+				<button type="button" class="btn preset-tonal" onclick={() => grade('')}>
+					<Eye class="size-4" /> Show answer
+				</button>
+				{#if !writing && !note}
+					<button type="button" class="btn hover:preset-tonal" onclick={startNote}>
+						<NotebookPen class="size-4" /> What were you thinking?
+					</button>
+				{/if}
+			</div>
 		{:else}
 			<div
 				class="flex flex-col gap-2 card p-4 {right ? 'bg-success-500/15' : 'bg-error-500/15'}"
@@ -174,6 +225,43 @@
 					>Open the game on {card.gameId.includes('lichess.org') ? 'Lichess' : 'chess.com'}</a
 				>
 			</div>
+			{#if writing}
+				<div class="flex flex-col gap-2 card preset-filled-surface-100-900 p-4">
+					{@render noteEditor(
+						`What were you thinking when you played ${card.played}?`,
+						'In a sentence or two. Seeing your own reasoning next to the engine’s is what makes the lesson stick.'
+					)}
+					<div class="flex gap-2">
+						<button type="button" class="btn preset-accent btn-sm" onclick={saveNote}
+							>Save note</button
+						>
+						<button
+							type="button"
+							class="btn btn-sm hover:preset-tonal"
+							onclick={() => (writing = false)}>Cancel</button
+						>
+					</div>
+				</div>
+			{:else if note}
+				<figure class="flex flex-col gap-1 card preset-filled-surface-100-900 p-4">
+					<figcaption class="flex items-center justify-between gap-2">
+						<span class="flex items-center gap-2 h6">
+							<NotebookPen class="size-4 text-accent-icon" aria-hidden="true" /> What you thought
+						</span>
+						<button type="button" class="btn btn-sm hover:preset-tonal" onclick={startNote}
+							>Edit</button
+						>
+					</figcaption>
+					<blockquote class="text-sm break-words whitespace-pre-line">{note}</blockquote>
+					<p class="text-xs text-muted">
+						Compare it with the engine’s idea above: what did you miss?
+					</p>
+				</figure>
+			{:else}
+				<button type="button" class="btn self-start btn-sm hover:preset-tonal" onclick={startNote}>
+					<NotebookPen class="size-4" /> Note what you were thinking
+				</button>
+			{/if}
 			{#if steps.length > 1}
 				<!-- Why it fails: the punishment, one move at a time on the board above -->
 				<section

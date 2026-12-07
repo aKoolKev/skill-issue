@@ -22,7 +22,10 @@ import {
 	mergeProgress,
 	mergeSince,
 	mergeStreak,
+	mergeNotes,
 	mergeXp,
+	NOTE_MAX,
+	type Notes,
 	type SavedBlunders
 } from './merge';
 import { cardPoints, levelOf, NEW_RUN, POINTS, scoreAnswer, type Run } from './xp';
@@ -138,6 +141,8 @@ class Player {
 	trophies = $state.raw<Trophies>(NO_TROPHIES);
 	/** Rematch Past You results, newest first ($lib/rematch.ts) */
 	rematches = $state.raw<RematchResult[]>([]);
+	/** Your own notes on blunder cards, by card id ($lib/merge.ts) */
+	notes = $state.raw<Notes>({});
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -188,7 +193,8 @@ class Player {
 			xp: mergeXp(this.xp, remote.xp),
 			quests: mergeQuests(this.quests, remote.quests),
 			trophies: mergeTrophies(this.trophies, remote.trophies),
-			rematches: mergeRematches(this.rematches, remote.rematches)
+			rematches: mergeRematches(this.rematches, remote.rematches),
+			notes: mergeNotes(this.notes, remote.notes)
 		};
 		this.allCards = blunders?.cards ?? [];
 		this.analyzed = blunders?.analyzed ?? {};
@@ -200,6 +206,7 @@ class Player {
 		this.quests = merged.quests;
 		this.trophies = merged.trophies ?? NO_TROPHIES;
 		this.rematches = merged.rematches ?? [];
+		this.notes = merged.notes ?? {};
 		for (const kind of Object.keys(merged) as Kind[]) {
 			const value = merged[kind];
 			if (value === undefined) continue;
@@ -233,6 +240,7 @@ class Player {
 		this.quests = undefined;
 		this.trophies = NO_TROPHIES;
 		this.rematches = [];
+		this.notes = {};
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -260,7 +268,8 @@ class Player {
 				xp,
 				quests,
 				trophies,
-				rematches
+				rematches,
+				notes
 			] = await Promise.all([
 				load<SavedBlunders>(`blunders:${key}`),
 				load<Progress>(`progress:${key}`),
@@ -271,7 +280,8 @@ class Player {
 				load<number>(`xp:${key}`),
 				load<QuestDay>(`quests:${key}`),
 				load<Trophies>(`trophies:${key}`),
-				load<RematchResult[]>(`rematches:${key}`)
+				load<RematchResult[]>(`rematches:${key}`),
+				load<Notes>(`notes:${key}`)
 			]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
@@ -285,6 +295,7 @@ class Player {
 			this.quests = quests;
 			this.trophies = trophies ?? NO_TROPHIES;
 			this.rematches = rematches ?? [];
+			this.notes = notes ?? {};
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
@@ -655,6 +666,19 @@ class Player {
 		}
 	}
 
+	/** The note on a card, if there's one */
+	noteFor(cardId: string) {
+		return this.notes[cardId]?.text || '';
+	}
+
+	/** Saves (or, with empty text, deletes) your note on a blunder card */
+	saveNote(cardId: string, text: string) {
+		const trimmed = text.trim().slice(0, NOTE_MAX);
+		if (trimmed === this.noteFor(cardId)) return;
+		this.notes = { ...this.notes, [cardId]: { text: trimmed, at: Date.now() } };
+		this.persist('notes', this.notes);
+	}
+
 	/** Records a flashcard answer */
 	answer(card: Card, right: boolean) {
 		this.score(right, cardPoints(this.progress[card.id], right));
@@ -697,6 +721,8 @@ class Player {
 		// Saved empty rather than removed, so the account's copy is emptied too
 		this.persist('blunders', { cards: [], analyzed: {} });
 		this.persist('progress', {});
+		this.notes = {};
+		this.persist('notes', {});
 	}
 }
 

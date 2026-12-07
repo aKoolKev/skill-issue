@@ -181,6 +181,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   red. The game's own move uses the refutation saved at analysis; a different wrong move gets the
   engine's line from grading (`grade()` in `$lib/grade.ts` returns it, `walkLine` in
   `$lib/refute.ts` turns it into board positions, `CardDrill.svelte` shows it).
+- **What you thought:** before the answer, "What were you thinking?" opens a box to write down
+  your reasoning in the game. It's saved when you answer and shown as **What you thought** under
+  the engine's idea on every later review; edit or add one after answering too. Notes are saved
+  data (`notes`, card id → `{text, at}`, up to 500 characters): `player.saveNote`, merged per card
+  by the later edit (`mergeNotes` in `$lib/merge.ts`), synced to the account like the rest.
 
 - Stockfish (`$lib/engine.ts`, a Web Worker) checks every move; a drop of 15+ points in winning
   chances that wasn't the engine's move becomes a card (`$lib/analysis.ts`).
