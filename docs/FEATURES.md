@@ -144,6 +144,16 @@ flowchart TD
   a heart. Finish with a heart left: +25 XP, +100 more for its last HP. Out of hearts: retreat and
   try again.
 
+## Daily quests
+
+- Three small goals a day on Today (`$lib/quests.ts`, `QuestsCard.svelte`), picked from what fits
+  the player: cards right, a boss's cards right, right in a row, a clean opening line, a boss
+  fight round, finishing the session. Seeded by day, so they stay the same all day.
+- Answers, clean lines, fight wins and finishing the session count toward them
+  (`player.quest`). Each one done is +30 XP and all three +50 more, with one short toast.
+- Saved and synced like the streak (`quests` kind): different copies of the same day keep the
+  one further along. A set picked before the player had any cards is picked again once they do.
+
 ## XP, combos and levels
 
 - Right answers earn XP (`$lib/xp.ts`): 10 a card, +5 the first time a card is ever seen, +10 for

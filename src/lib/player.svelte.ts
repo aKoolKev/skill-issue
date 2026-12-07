@@ -34,7 +34,21 @@ import {
 	mostPlayed,
 	type TimeControl
 } from './timeControl';
-import { extendStreak, lineKey, type Streak } from './daily';
+import { dayKey, extendStreak, lineKey, linesToDrill, type Streak } from './daily';
+import {
+	started,
+	CLEAR_XP,
+	makeQuests,
+	mergeQuests,
+	QUEST_XP,
+	questLabel,
+	track,
+	type QuestDay,
+	type QuestEvent
+} from './quests';
+import { bosses, currentBoss } from './bosses';
+import { blunderType } from './tactics';
+import { toaster } from './toaster';
 
 /** How far back to look, and the most games to keep */
 const MONTHS = 6;
@@ -111,6 +125,8 @@ class Player {
 	run = $state<Run>(NEW_RUN);
 	/** A level just reached by answering (not by loading a saved total), for the celebration */
 	levelUp = $state<{ from: number; to: number } | null>(null);
+	/** Today's quests ($lib/quests.ts): made the first time they're needed each day */
+	quests = $state.raw<QuestDay | undefined>(undefined);
 	/** The blunder search in progress, if any */
 	job = $state<{ total: number; done: number } | null>(null);
 	/**
@@ -158,7 +174,8 @@ class Player {
 			lines: mergeProgress(this.linesProgress, remote.lines),
 			streak: mergeStreak(this.streak, remote.streak),
 			since: mergeSince(this.since, remote.since),
-			xp: mergeXp(this.xp, remote.xp)
+			xp: mergeXp(this.xp, remote.xp),
+			quests: mergeQuests(this.quests, remote.quests)
 		};
 		this.allCards = blunders?.cards ?? [];
 		this.analyzed = blunders?.analyzed ?? {};
@@ -167,6 +184,7 @@ class Player {
 		this.streak = merged.streak;
 		this.since = merged.since ?? 0;
 		this.xp = merged.xp ?? 0;
+		this.quests = merged.quests;
 		for (const kind of Object.keys(merged) as Kind[]) {
 			const value = merged[kind];
 			if (value === undefined) continue;
@@ -197,6 +215,7 @@ class Player {
 		this.xp = 0;
 		this.run = NEW_RUN;
 		this.levelUp = null;
+		this.quests = undefined;
 		this.error = '';
 		this.status = 'loading';
 		loadBook().then((book) => (this.book = book));
@@ -214,15 +233,17 @@ class Player {
 			if (!stillCurrent()) return;
 			this.profile = user.profile;
 
-			const [blunders, progress, linesProgress, streak, ratings, since, xp] = await Promise.all([
-				load<SavedBlunders>(`blunders:${key}`),
-				load<Progress>(`progress:${key}`),
-				load<Progress>(`lines:${key}`),
-				load<Streak>(`streak:${key}`),
-				user.ratings ?? getRatings(name).catch(() => ({})),
-				load<number>(`since:${key}`),
-				load<number>(`xp:${key}`)
-			]);
+			const [blunders, progress, linesProgress, streak, ratings, since, xp, quests] =
+				await Promise.all([
+					load<SavedBlunders>(`blunders:${key}`),
+					load<Progress>(`progress:${key}`),
+					load<Progress>(`lines:${key}`),
+					load<Streak>(`streak:${key}`),
+					user.ratings ?? getRatings(name).catch(() => ({})),
+					load<number>(`since:${key}`),
+					load<number>(`xp:${key}`),
+					load<QuestDay>(`quests:${key}`)
+				]);
 			if (!stillCurrent()) return;
 			this.allCards = blunders?.cards ?? [];
 			this.analyzed = blunders?.analyzed ?? {};
@@ -232,6 +253,7 @@ class Player {
 			this.ratings = ratings;
 			this.since = since ?? 0;
 			this.xp = xp ?? 0;
+			this.quests = quests;
 			if (this.signedIn) await this.syncWithAccount(key);
 			if (!stillCurrent()) return;
 
@@ -484,9 +506,55 @@ class Player {
 		this.gain(points);
 	}
 
+	/** Today's quests, made now if there are none for today yet (once the games have loaded) */
+	ensureQuests() {
+		if (this.status !== 'ready') return this.quests;
+		const today = this.quests?.day === dayKey(new Date());
+		// Made before there were any cards (a new player), and not started: pick again now there are
+		const stale = today && this.quests?.basic && this.cards.length > 0 && !started(this.quests);
+		if (today && !stale) return this.quests;
+		this.quests = makeQuests(
+			{
+				boss: currentBoss(bosses(this.cards, this.progress))?.type ?? null,
+				hasCards: this.cards.length > 0,
+				hasLines: linesToDrill(this.openings, this.linesProgress).length > 0
+			},
+			this.username
+		);
+		this.persist('quests', this.quests);
+		return this.quests;
+	}
+
+	/** Counts something toward today's quests; each one finished pays XP, and so do all three */
+	quest(event: QuestEvent) {
+		const day = this.ensureQuests();
+		if (!day) return;
+		const { day: next, finished, clear } = track(day, event);
+		if (next === day || JSON.stringify(next) === JSON.stringify(day)) return;
+		this.quests = next;
+		this.persist('quests', next);
+		// One short toast for whatever this answer finished, so they don't stack over the board
+		if (!finished.length) return;
+		const xp = finished.length * QUEST_XP + (clear ? CLEAR_XP : 0);
+		this.gain(xp);
+		toaster.success({
+			title: clear
+				? 'All quests done!'
+				: finished.length > 1
+					? 'Quests complete'
+					: 'Quest complete',
+			description: `${finished.map(questLabel).join(' · ')} · +${xp} XP`,
+			duration: 3500
+		});
+	}
+
 	/** Records a flashcard answer */
 	answer(card: Card, right: boolean) {
 		this.score(right, cardPoints(this.progress[card.id], right));
+		if (right) {
+			this.quest({ kind: 'right', type: blunderType(card) });
+			this.quest({ kind: 'combo', combo: this.run.combo });
+		}
 		this.progress = { ...this.progress, [card.id]: grade(this.progress[card.id], right) };
 		this.persist('progress', this.progress);
 	}
@@ -495,6 +563,10 @@ class Player {
 	answerLine(color: Color, lineId: number, right: boolean) {
 		const key = lineKey(color, lineId);
 		this.score(right, POINTS.line);
+		if (right) {
+			this.quest({ kind: 'line' });
+			this.quest({ kind: 'combo', combo: this.run.combo });
+		}
 		this.linesProgress = { ...this.linesProgress, [key]: grade(this.linesProgress[key], right) };
 		this.persist('lines', this.linesProgress);
 	}
@@ -503,6 +575,7 @@ class Player {
 	finishDay() {
 		this.streak = extendStreak(this.streak);
 		if (this.streak) this.persist('streak', this.streak);
+		this.quest({ kind: 'session' });
 	}
 
 	/** Forgets this player's cards and progress (on this device, and in the account if signed in) */
