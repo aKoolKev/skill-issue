@@ -23,6 +23,7 @@ flowchart TD
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
+    V --> TOOLS[Tools: board vision, board and notation]
     PLAYER --> PROF[Profile]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
@@ -76,6 +77,20 @@ flowchart TD
 - Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).
 - Theme-safe colour utilities (`text-accent`, `text-muted`, ...) with contrast checked for every
   theme; `npm run lint` fails on raw Tailwind colours.
+
+## Tools
+
+Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
+
+- **Board vision** (`/tools/vision`, `$lib/vision.ts`): 30-second rounds on an empty board with
+  no coordinates, from White's or Black's side. "Find the square" names one to tap; "Name the
+  square" circles one and offers four names, mixed with the squares it's easy to confuse it with.
+  The best score per drill and side is kept on this device.
+- **Board and notation** (`/tools/board`, `$lib/notation.ts`): move for both sides or play
+  Stockfish (Easy, Club, Strong: `strength()` from `$lib/rematch.ts`), from the start or a pasted
+  FEN or PGN. Take back, flip, new game. The moves, PGN (with headers, and SetUp/FEN for a set-up
+  position) and FEN update as you play, each one tap to copy.
+- `Board.svelte` gained `onselect` (any square tapped) and `coordinates` (hide the a-h / 1-8).
 
 ## App icon
 
