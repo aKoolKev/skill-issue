@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { Chess } from 'chess.js';
 import { CONCEPTS, parseMark } from '../src/lib/data/library.ts';
+import { ENDGAMES } from '../src/lib/data/endgames.ts';
 
 const engine = spawn(process.execPath, ['node_modules/stockfish/bin/stockfish-19-lite-single.js']);
 const lines = createInterface({ input: engine.stdout });
@@ -110,6 +111,30 @@ for (const concept of CONCEPTS) {
 		fail(concept.id, 'last move is marked # but isn’t mate');
 }
 
+// The endgame trainer's positions: the goal must match what Stockfish says
+const conceptIds = new Set(CONCEPTS.map((c) => c.id));
+const endgameIds = new Set<string>();
+for (const endgame of ENDGAMES) {
+	if (endgameIds.has(endgame.id)) fail(endgame.id, 'duplicate endgame id');
+	endgameIds.add(endgame.id);
+	if (endgame.concept && !conceptIds.has(endgame.concept))
+		fail(endgame.id, `no library concept ${endgame.concept}`);
+	try {
+		new Chess(endgame.fen);
+	} catch (error) {
+		fail(endgame.id, `fen: ${(error as Error).message}`);
+		continue;
+	}
+	const [top] = await analyse(endgame.fen, 24, 1);
+	const v = value(top.score);
+	if (endgame.goal === 'draw' ? Math.abs(v) > 60 : v < 300)
+		fail(endgame.id, `goal ${endgame.goal} but the engine says ${JSON.stringify(top.score)}`);
+}
+
 engine.kill();
-console.log(problems ? `\n${problems} problem(s)` : `\nAll ${CONCEPTS.length} concepts check out.`);
+console.log(
+	problems
+		? `\n${problems} problem(s)`
+		: `\nAll ${CONCEPTS.length} concepts and ${ENDGAMES.length} endgames check out.`
+);
 process.exit(problems ? 1 : 0);
