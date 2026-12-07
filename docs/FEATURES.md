@@ -23,7 +23,7 @@ flowchart TD
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
-    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter]
+    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter, calculation drill]
     PLAYER --> PROF[Profile: account, board style, preferences, accessibility]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
@@ -131,6 +131,12 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   reply; right is the puzzle's move or any mate in one. Then step through the whole punishment
   (`LineSteps.svelte`). Easier / Normal / Harder; score, streak and best streak (kept in this
   browser). The next position loads while you look at the answer.
+- **Calculation drill** (`/tools/calculate`, `$lib/calculate.ts`): a Lichess puzzle with a 3-move
+  or 4+-move forcing line (`angle=long` / `veryLong`), Easier / Normal / Harder. The board stays
+  still; you type the whole line (your moves and the replies) and see each move parsed as you
+  type (`parseLine`: move numbers, + # ! ? and UCI are fine). `gradeLine` counts the moves that
+  match the puzzle's (another mate counts as complete) and names where the line went wrong; then
+  step through the answer on the board. Timed, with a count of lines seen in full.
 - **Chess clock** (`/tools/clock`, `$lib/chessClock.ts`): presets from 1+0 to 30+0 or your
   own minutes and increment. Full screen, two tap halves (the far one upside down on a phone),
   Black's first tap starts White's clock, the increment is added after each move, tenths under

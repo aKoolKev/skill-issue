@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import {
 		ArrowRight,
+		Brain,
 		Crosshair,
 		NotebookPen,
 		ShieldAlert,
@@ -16,6 +17,12 @@
 			icon: ShieldAlert,
 			title: 'Threat spotter',
 			text: 'You just played a move that loses something: find how your opponent punishes it before they do. Real positions from Lichess puzzles, so the check “what does my move allow?” becomes a habit.'
+		},
+		{
+			href: resolve('/tools/calculate'),
+			icon: Brain,
+			title: 'Calculation drill',
+			text: 'A forcing line three or more moves deep. The pieces stay put: work it out in your head, type the whole line, then check it move by move. Builds the habit of calculating before you touch a piece.'
 		},
 		{
 			href: resolve('/tools/vision'),
