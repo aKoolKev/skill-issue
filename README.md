@@ -84,6 +84,8 @@ consider a Neon branch for local work (`neon.ts` makes new branches expire after
 
 - Every push to `main` runs `.github/workflows/deploy.yml`: build on GitHub Actions, upload with
   the Netlify CLI. The app's own secrets live in Netlify's environment variables.
+- Netlify also needs `NEON_API_KEY` and `NEON_PROJECT_ID` (see `.env.example`), or deleting an
+  account fails: Neon Auth's own delete is switched off, so the server deletes through Neon's API.
 - Run `npm run db:migrate` against production before merging a change that adds a table or
   column the app reads.
 - On Netlify, never name a variable `AWS_*`: functions run on AWS Lambda, which reserves it.
