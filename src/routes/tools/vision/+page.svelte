@@ -4,7 +4,15 @@
 	import { Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import { ArrowLeft, Crosshair, Play, RotateCcw, Trophy } from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
-	import { readLocal, writeLocal } from '$lib/storage';
+	import { load, readLocal, save, writeLocal } from '$lib/storage';
+	import VisionProgress from '$lib/components/VisionProgress.svelte';
+	import {
+		addRound,
+		isVisionLog,
+		VISION_LOG,
+		type VisionAttempt,
+		type VisionLog
+	} from '$lib/visionStats';
 	import { useFocus } from '$lib/focus.svelte';
 	import { buzz } from '$lib/haptics';
 	import { pop } from '$lib/motion';
@@ -37,6 +45,13 @@
 	let best = $derived(readLocal<number>(bestKey(mode, side), 0));
 	let newBest = $state(false);
 	let timer: ReturnType<typeof setInterval> | undefined;
+	// Every answer and round, kept on this device for the Progress section ($lib/visionStats.ts)
+	let log = $state<VisionLog>({ attempts: [], rounds: [] });
+	let roundAttempts: VisionAttempt[] = [];
+	let askedAt = 0;
+	load<VisionLog>(VISION_LOG).then((saved) => {
+		if (isVisionLog(saved)) log = saved;
+	});
 
 	useFocus(() => phase === 'play');
 	onDestroy(() => clearInterval(timer));
@@ -63,6 +78,7 @@
 	function nextSquare() {
 		target = randomSquare(Math.random, target);
 		choices = choicesFor(target);
+		askedAt = performance.now();
 	}
 
 	function start() {
@@ -71,6 +87,7 @@
 		shown = null;
 		newBest = false;
 		left = ROUND_SECONDS;
+		roundAttempts = [];
 		nextSquare();
 		phase = 'play';
 		clearInterval(timer);
@@ -83,6 +100,11 @@
 	function finish() {
 		clearInterval(timer);
 		phase = 'done';
+		if (roundAttempts.length) {
+			const round = { at: Date.now(), mode, side, score, misses };
+			log = addRound(log, round, roundAttempts);
+			save(VISION_LOG, $state.snapshot(log));
+		}
 		if (score > best) {
 			best = score;
 			newBest = true;
@@ -93,6 +115,14 @@
 	function answer(square: string) {
 		if (phase !== 'play') return;
 		buzz(square === target ? 'right' : 'wrong');
+		roundAttempts.push({
+			at: Date.now(),
+			mode,
+			side,
+			target,
+			answer: square,
+			ms: Math.round(performance.now() - askedAt)
+		});
 		if (square === target) {
 			score += 1;
 			shown = { right: square };
@@ -245,6 +275,10 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if phase !== 'play'}
+		<VisionProgress {log} {side} />
+	{/if}
 </main>
 
 <style>

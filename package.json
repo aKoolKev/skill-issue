@@ -61,6 +61,7 @@
 		"chessground": "^9.2.1",
 		"drizzle-orm": "^0.45.4",
 		"idb-keyval": "^6.3.0",
+		"layerchart": "^2.17.0",
 		"stockfish": "^19.0.1"
 	},
 	"overrides": {
