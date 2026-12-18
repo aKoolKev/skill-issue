@@ -16,7 +16,12 @@ export default defineConfig({
 			// Pinned to Netlify (not adapter-auto): the site is built on GitHub Actions and uploaded
 			// with the Netlify CLI (.github/workflows/deploy.yml), where adapter-auto can't tell
 			// it's a Netlify build.
-			adapter: adapter(),
+			// Node 24 for the function, the same LTS CI builds with (.github/actions/setup)
+			adapter: adapter({ nodeVersion: 'nodejs24.x' }),
+
+			// SvelteKit 3 no longer makes $lib itself (its default is #lib); every import here uses
+			// $lib, so it's declared once instead of rewriting them all
+			alias: { $lib: 'src/lib', '$lib/*': 'src/lib/*' },
 
 			// Content-Security-Policy: only our own scripts run (SvelteKit adds a nonce to its own
 			// inline ones, and app.html's), and no other site can show the app in a frame.

@@ -215,7 +215,7 @@ export const MISSED_WINS: CardFilter = {
 };
 
 /** The filter a URL asks for */
-export function cardFilter(params: URLSearchParams): CardFilter {
+export function cardFilter(params: Pick<URLSearchParams, 'get'>): CardFilter {
 	const type = params.get('type');
 	const phase = params.get('phase');
 	if (type && type in TYPES) return byType(type as BlunderType);

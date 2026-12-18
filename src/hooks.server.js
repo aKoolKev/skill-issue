@@ -12,7 +12,7 @@ const PROTECTED = ['/profile', '/u'];
 const isProtected = (pathname) =>
 	PROTECTED.some((path) => pathname === path || pathname.startsWith(path + '/'));
 
-/** @type {import('@sveltejs/kit').Handle} */
+/** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
 	// A path starting with // can make SvelteKit 2's enhanced forms navigate to another site
 	// (GHSA-pfhg-q3qv-9q6r, fixed only in Kit 3). The app has no such URLs, so turn them away.

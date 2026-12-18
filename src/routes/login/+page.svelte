@@ -46,7 +46,7 @@
 	});
 
 	// use:enhance submits without a full page reload; this drives the button's spinner and text
-	/** @type {import('@sveltejs/kit').SubmitFunction} */
+	/** @type {import('$app/forms').SubmitFunction} */
 	const submit = async ({ cancel }) => {
 		loading = true;
 		// A chess account typed in at sign-up: check it exists before making the account

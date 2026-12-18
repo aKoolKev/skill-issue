@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { NEON_AUTH_BASE_URL, NEON_AUTH_COOKIE_SECRET } from '$app/env/private';
 import {
 	createAuthServer,
 	extractNeonAuthCookies,
@@ -14,7 +14,8 @@ const SESSION_CACHE_SECONDS = 60 * 60;
 
 // Read per request (not at import), so building without a .env still works.
 const config = () => {
-	const { NEON_AUTH_BASE_URL: baseUrl, NEON_AUTH_COOKIE_SECRET: cookieSecret } = env;
+	const baseUrl = NEON_AUTH_BASE_URL;
+	const cookieSecret = NEON_AUTH_COOKIE_SECRET;
 	if (!baseUrl || !cookieSecret) {
 		throw new Error(
 			'NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET must be set. Copy .env.example to .env and fill it in (README → Start a new app).'
