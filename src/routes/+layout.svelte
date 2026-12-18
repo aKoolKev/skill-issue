@@ -50,19 +50,51 @@
 		applyPreferences();
 	});
 	// The start-up splash (app.html) fades out once the app runs, after showing for long enough
-	// that it doesn't just flicker (none of that with reduced motion)
+	// that it doesn't just flicker (none of that with reduced motion). A home-screen app is mostly
+	// resumed, not reloaded, so coming back after AWAY_MS plays it again, as opening the app.
+	const AWAY_MS = 30 * 60_000;
 	onMount(() => {
-		const splash = document.getElementById('splash');
-		if (!splash) return;
+		const first = document.getElementById('splash');
+		if (!first) return;
 		const html = document.documentElement;
-		const still =
+		const copy = first.cloneNode(true) as HTMLElement;
+		const still = () =>
 			html.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const wait = still || html.dataset.splash === 'skip' ? 0 : Math.max(0, 900 - performance.now());
-		const timers = [
-			setTimeout(() => html.classList.add('splash-done'), wait),
-			setTimeout(() => splash.remove(), wait + 400)
-		];
-		return () => timers.forEach(clearTimeout);
+		let timers: ReturnType<typeof setTimeout>[] = [];
+		function fade(splash: HTMLElement, wait: number) {
+			timers = [
+				setTimeout(() => html.classList.add('splash-done'), wait),
+				setTimeout(() => splash.remove(), wait + 400)
+			];
+		}
+		fade(
+			first,
+			still() || html.dataset.splash === 'skip' ? 0 : Math.max(0, 900 - performance.now())
+		);
+
+		const homeScreen =
+			matchMedia('(display-mode: standalone)').matches ||
+			(navigator as Navigator & { standalone?: boolean }).standalone === true;
+		let hiddenAt = 0;
+		function onVisibility() {
+			if (document.hidden) {
+				hiddenAt = Date.now();
+				return;
+			}
+			if (!hiddenAt || Date.now() - hiddenAt < AWAY_MS || still()) return;
+			timers.forEach(clearTimeout);
+			document.getElementById('splash')?.remove();
+			const again = copy.cloneNode(true) as HTMLElement;
+			delete html.dataset.splash;
+			html.classList.remove('splash-done');
+			document.body.prepend(again);
+			fade(again, 900);
+		}
+		if (homeScreen) document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			timers.forEach(clearTimeout);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
 	});
 	// A tick on every button, menu item and nav tab on phones ($lib/haptics.ts)
 	onMount(hapticsEverywhere);
