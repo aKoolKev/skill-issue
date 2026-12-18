@@ -27,6 +27,7 @@ const GEOMETRIC = `Futura, 'Avenir Next', Avenir, 'Century Gothic', system-ui, s
 const HUMANIST = `Optima, Candara, 'Segoe UI', 'Gill Sans', system-ui, sans-serif`;
 const MONO = `ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace`;
 const POSTER = `Impact, 'Arial Black', 'Helvetica Neue Condensed Black', system-ui, sans-serif`;
+const GROOVY = `'Cooper Black', 'Recoleta', 'Iowan Old Style', ui-serif, Georgia, serif`;
 const SYSTEM = `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
 
 // Lightness curves a recipe can pick instead of the default (see Ramps below)
@@ -137,25 +138,6 @@ export const CUSTOM_THEMES = [
 			'typo-heading--letter-spacing': '-0.02em',
 			'radius-base': '0',
 			'radius-container': '0'
-		}
-	},
-	{
-		id: 'frost',
-		label: 'Frost',
-		// A Nordic winter: ice blue on snow, glacier teal, and the aurora's violet by night.
-		// Light, thin headings and frosted glass
-		surface: { h: 235, c: [0.014, 0.022] },
-		primary: { h: 230, c: 0.12 },
-		secondary: { h: 190, c: 0.08 },
-		tertiary: { h: 300, c: 0.12 },
-		success: { h: 165, c: 0.11 },
-		warning: { h: 80, c: 0.12 },
-		error: { h: 15, c: 0.16 },
-		vars: {
-			'typo-heading--font-weight': '300',
-			'typo-heading--letter-spacing': '-0.02em',
-			'radius-base': '0.5rem',
-			'radius-container': '0.875rem'
 		}
 	},
 	{
@@ -388,41 +370,152 @@ export const CUSTOM_THEMES = [
 		}
 	},
 	{
-		id: 'midnight',
-		label: 'Midnight',
-		// Midnight city: deep navy, electric blue and ice, sleek and quiet
-		surface: { h: 262, c: [0.02, 0.035], void: true },
-		primary: { h: 250, c: 0.17 },
-		secondary: { h: 200, c: 0.1 },
-		tertiary: { h: 295, c: 0.12 },
+		id: 'editorial',
+		label: 'Editorial',
+		// Award-winning editorial sites: warm off-white and black ink, one international orange, big serif headlines and hairline rules
+		surface: { h: 95, c: [0.006, 0.004] },
+		primary: { h: 38, c: 0.2 },
+		secondary: { h: 0, c: 0.0 },
+		tertiary: { h: 250, c: 0.05 },
 		success: { h: 150, c: 0.12 },
 		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-heading--font-family': GEOMETRIC,
-			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '0.01em',
-			'radius-base': '0.5rem',
-			'radius-container': '0.875rem'
+			'typo-heading--font-family': DIDONE,
+			'typo-heading--font-weight': '700',
+			'typo-heading--letter-spacing': '-0.03em',
+			'typo-base--font-family': SYSTEM,
+			'radius-base': '0',
+			'radius-container': '0'
 		}
 	},
 	{
-		id: 'ember',
-		label: 'Ember',
-		// A forge: charcoal black, glowing orange and ember red, heat rising from below
-		surface: { h: 40, c: [0.018, 0.022], void: true },
-		primary: { h: 45, c: 0.17 },
-		secondary: { h: 25, c: 0.17 },
-		tertiary: { h: 85, c: 0.13 },
+		id: 'mocha',
+		label: 'Mocha',
+		// A café in Pantone's colour of the year 2025, Mocha Mousse: cocoa, caramel and steamed milk
+		surface: { h: 55, c: [0.022, 0.016], deep: true },
+		primary: { h: 45, c: 0.08 },
+		secondary: { h: 75, c: 0.09 },
+		tertiary: { h: 15, c: 0.08 },
 		success: { h: 150, c: 0.12 },
 		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
 			'typo-heading--font-family': HUMANIST,
-			'typo-heading--font-weight': '800',
-			'typo-heading--letter-spacing': '-0.01em',
-			'radius-base': '0.375rem',
+			'typo-heading--font-weight': '700',
+			'radius-base': '0.75rem',
+			'radius-container': '1.25rem'
+		}
+	},
+	{
+		id: 'fjord',
+		label: 'Fjord',
+		// Arctic calm, after the much-loved Nord editor palette: polar night, snow, frost blues and soft aurora colours
+		surface: { h: 262, c: [0.012, 0.022] },
+		primary: { h: 225, c: 0.08 },
+		secondary: { h: 200, c: 0.06 },
+		tertiary: { h: 330, c: 0.06 },
+		success: { h: 130, c: 0.08 },
+		warning: { h: 85, c: 0.1 },
+		error: { h: 20, c: 0.11 },
+		vars: {
+			'typo-heading--font-family': SYSTEM,
+			'typo-base--font-family': SYSTEM,
+			'typo-heading--font-weight': '600',
+			'radius-base': '0.5rem',
 			'radius-container': '0.75rem'
+		}
+	},
+	{
+		id: 'dusk',
+		label: 'Dusk Rose',
+		// Soho at dusk, after the Rosé Pine editor palette: muted rose, pine and iris over a deep violet night
+		surface: { h: 295, c: [0.014, 0.03], void: true },
+		primary: { h: 15, c: 0.09 },
+		secondary: { h: 220, c: 0.07 },
+		tertiary: { h: 300, c: 0.1 },
+		success: { h: 200, c: 0.07 },
+		warning: { h: 70, c: 0.11 },
+		error: { h: 0, c: 0.13 },
+		vars: {
+			'typo-heading--font-family': HUMANIST,
+			'typo-heading--font-weight': '600',
+			'radius-base': '0.75rem',
+			'radius-container': '1rem'
+		}
+	},
+	{
+		id: 'groove',
+		label: 'Groove',
+		// Retro 70s warmth, after the Gruvbox editor palette: cream, burnt orange, mustard and avocado
+		surface: { h: 85, c: [0.045, 0.01], deep: true },
+		primary: { h: 50, c: 0.16 },
+		secondary: { h: 85, c: 0.14 },
+		tertiary: { h: 165, c: 0.07 },
+		success: { h: 110, c: 0.14 },
+		warning: { h: 80, c: 0.14 },
+		error: { h: 28, c: 0.18 },
+		vars: {
+			'typo-heading--font-family': GROOVY,
+			'typo-heading--font-weight': '700',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'vampire',
+		label: 'Vampire',
+		// A gothic night, after the Dracula editor palette: purple, fang pink and potion green on dark velvet
+		surface: { h: 278, c: [0.016, 0.03], void: true },
+		primary: { h: 300, c: 0.15 },
+		secondary: { h: 345, c: 0.16 },
+		tertiary: { h: 145, c: 0.18, l: BRIGHT },
+		success: { h: 145, c: 0.17 },
+		warning: { h: 75, c: 0.14 },
+		error: { h: 22, c: 0.19 },
+		vars: {
+			'typo-heading--font-family': DIDONE,
+			'typo-heading--font-weight': '700',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'neoncity',
+		label: 'Neon City',
+		// Rain on a city at night, after the Tokyo Night editor palette: storm blue, neon magenta and cyan
+		surface: { h: 272, c: [0.014, 0.035], void: true },
+		primary: { h: 265, c: 0.14 },
+		secondary: { h: 225, c: 0.11 },
+		tertiary: { h: 300, c: 0.13 },
+		success: { h: 130, c: 0.14 },
+		warning: { h: 55, c: 0.15 },
+		error: { h: 10, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': GEOMETRIC,
+			'typo-heading--font-weight': '600',
+			'typo-heading--letter-spacing': '0.02em',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'y2k',
+		label: 'Y2K',
+		// The year 2000 again: chrome, iridescent pastels, hot pink, lime and sky blue, bubbly type
+		surface: { h: 270, c: [0.018, 0.025] },
+		primary: { h: 335, c: 0.19 },
+		secondary: { h: 128, c: 0.19, l: BRIGHT },
+		tertiary: { h: 220, c: 0.13 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': ROUNDED,
+			'typo-heading--font-weight': '900',
+			'typo-heading--letter-spacing': '-0.02em',
+			'radius-base': '1rem',
+			'radius-container': '1.5rem'
 		}
 	}
 ];
