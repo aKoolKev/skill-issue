@@ -6,7 +6,8 @@ export const load = async ({ locals, depends }) => {
 	// The link page re-runs this after linking a chess account
 	depends('app:me');
 	return {
-		user: locals.user,
+		// Only what the pages show, not the whole auth record, since it's sent with every page
+		user: locals.user ? { name: locals.user.name, email: locals.user.email } : null,
 		theme: themeOrDefault(locals.profile?.theme),
 		username: locals.profile?.username ?? null,
 		chessUsername: locals.profile?.chessUsername ?? null

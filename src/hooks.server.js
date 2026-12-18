@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { createAuth, proxyAuth } from '$lib/server/auth';
 import { ensureProfile } from '$lib/server/profiles';
 import { themeOrDefault } from '$lib/themes';
@@ -14,6 +14,10 @@ const isProtected = (pathname) =>
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
+	// A path starting with // can make SvelteKit 2's enhanced forms navigate to another site
+	// (GHSA-pfhg-q3qv-9q6r, fixed only in Kit 3). The app has no such URLs, so turn them away.
+	if (event.url.pathname.startsWith('//')) error(404, 'Not found');
+
 	// Neon Auth's own endpoints (sign-in, sign-up, session...) go straight through
 	if (event.url.pathname.startsWith('/api/auth/')) return proxyAuth(event);
 
