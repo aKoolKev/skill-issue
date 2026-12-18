@@ -1,3 +1,8 @@
-# allow crawling everything by default
+# Everything public may be crawled. Signed-in pages (your games, your profile) and the API aren't
+# public: they'd only show a sign-in page.
 User-agent: *
-Disallow:
+Disallow: /u/
+Disallow: /profile
+Disallow: /api/
+
+Sitemap: https://skill-issues.netlify.app/sitemap.xml

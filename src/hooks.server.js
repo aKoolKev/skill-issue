@@ -2,6 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { createAuth, proxyAuth } from '$lib/server/auth';
 import { ensureProfile } from '$lib/server/profiles';
 import { themeOrDefault } from '$lib/themes';
+import { metaTags } from '$lib/seo';
 
 // Paths that need a signed-in user. Checked here rather than in a layout load,
 // so form actions and endpoints under them are covered too.
@@ -43,7 +44,8 @@ export async function handle({ event, resolve }) {
 	// theme, so the page draws in it from the first byte with no flash.
 	const theme = themeOrDefault(event.locals.profile?.theme);
 	const response = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%theme%', theme)
+		transformPageChunk: ({ html }) =>
+			html.replace('%theme%', theme).replace('%seo%', metaTags(event.url))
 	});
 	for (const [name, value] of SECURITY_HEADERS) response.headers.set(name, value);
 	return response;
