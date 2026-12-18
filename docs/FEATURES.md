@@ -123,6 +123,9 @@ flowchart TD
   while the app loads, drawn inline so it shows before any CSS or JavaScript; `+layout.svelte`
   fades it out once the app runs (shown at least 0.9 s so it doesn't flicker). Once per tab
   (sessionStorage), still with reduced motion, and it gives up after 8 s if the app never starts.
+  Opened from the home screen it plays on every launch (iOS keeps sessionStorage between
+  launches), and again when the app comes back after 30+ minutes away, since a home-screen app
+  is usually resumed rather than reloaded.
 - Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
   in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
   shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.

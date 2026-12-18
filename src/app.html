@@ -40,9 +40,14 @@
 			} catch {
 				// Storage blocked or unreadable: the defaults
 			}
-			// 4. The start-up splash (below) plays once a visit: skip it on later loads in this tab
+			// 4. The start-up splash (below) plays once a visit: skip it on later loads in this tab.
+			// Opened from the home screen it plays on every launch: iOS keeps a home-screen app's
+			// sessionStorage between launches, which would skip it for good after the first.
 			try {
-				if (sessionStorage.getItem('splash')) document.documentElement.dataset.splash = 'skip';
+				const homeScreen =
+					matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+				if (!homeScreen && sessionStorage.getItem('splash'))
+					document.documentElement.dataset.splash = 'skip';
 				else sessionStorage.setItem('splash', '1');
 			} catch {
 				// Storage blocked: show it
