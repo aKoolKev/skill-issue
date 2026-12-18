@@ -26,6 +26,8 @@ const ROUNDED = `ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif`;
 const GEOMETRIC = `Futura, 'Avenir Next', Avenir, 'Century Gothic', system-ui, sans-serif`;
 const HUMANIST = `Optima, Candara, 'Segoe UI', 'Gill Sans', system-ui, sans-serif`;
 const MONO = `ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace`;
+const POSTER = `Impact, 'Arial Black', 'Helvetica Neue Condensed Black', system-ui, sans-serif`;
+const SYSTEM = `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
 
 // Lightness curves a recipe can pick instead of the default (see Ramps below)
 // BRIGHT: yellows and limes only look like themselves when light, so they stay light longer
@@ -194,6 +196,234 @@ export const CUSTOM_THEMES = [
 			'radius-base': '0.75rem',
 			'radius-container': '1.25rem'
 		}
+	},
+	{
+		id: 'paper',
+		label: 'Paper',
+		// Clean: white paper and black ink, one blue for what you can press. Nothing else
+		surface: { h: 250, c: [0.002, 0.004] },
+		primary: { h: 255, c: 0.15 },
+		secondary: { h: 250, c: 0.02 },
+		tertiary: { h: 250, c: 0.04 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': SYSTEM,
+			'typo-base--font-family': SYSTEM,
+			'typo-heading--font-weight': '650',
+			'typo-heading--letter-spacing': '-0.02em',
+			'radius-base': '0.375rem',
+			'radius-container': '0.5rem'
+		}
+	},
+	{
+		id: 'slate',
+		label: 'Slate',
+		// Functional: a cool grey tool, a clear blue, compact corners, like a well made dashboard
+		surface: { h: 255, c: [0.01, 0.014] },
+		primary: { h: 250, c: 0.14 },
+		secondary: { h: 200, c: 0.08 },
+		tertiary: { h: 280, c: 0.08 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': SYSTEM,
+			'typo-base--font-family': SYSTEM,
+			'typo-heading--font-weight': '600',
+			'radius-base': '0.375rem',
+			'radius-container': '0.625rem'
+		}
+	},
+	{
+		id: 'tournament',
+		label: 'Tournament',
+		// Serious: a federation hall. Navy and white with a gold medal, headings in spaced capitals
+		surface: { h: 255, c: [0.012, 0.02], deep: true },
+		primary: { h: 262, c: 0.13 },
+		secondary: { h: 85, c: 0.12 },
+		tertiary: { h: 20, c: 0.12 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': SERIF,
+			'typo-heading--font-weight': '700',
+			'typo-heading--letter-spacing': '0.01em',
+			'radius-base': '0.25rem',
+			'radius-container': '0.375rem'
+		}
+	},
+	{
+		id: 'noir',
+		label: 'Noir',
+		// Film noir: black and white, smoke and a red lipstick accent. Grainy, high contrast
+		surface: { h: 0, c: [0, 0], void: true },
+		primary: { h: 20, c: 0.17 },
+		secondary: { h: 0, c: 0.0 },
+		tertiary: { h: 60, c: 0.04 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': DIDONE,
+			'typo-heading--font-weight': '700',
+			'typo-heading--letter-spacing': '0.06em',
+			'radius-base': '0',
+			'radius-container': '0.125rem'
+		}
+	},
+	{
+		id: 'terminal',
+		label: 'Terminal',
+		// A hacker's terminal: phosphor green on black glass, monospace everything
+		surface: { h: 150, c: [0.012, 0.025], void: true },
+		primary: { h: 145, c: 0.19 },
+		secondary: { h: 95, c: 0.14, l: BRIGHT },
+		tertiary: { h: 190, c: 0.1 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': MONO,
+			'typo-base--font-family': MONO,
+			'typo-heading--font-weight': '700',
+			'radius-base': '0',
+			'radius-container': '0'
+		}
+	},
+	{
+		id: 'vaporwave',
+		label: 'Vaporwave',
+		// A 90s mall at sunset: pastel pink, sea teal and lavender, wide spaced headings
+		surface: { h: 300, c: [0.025, 0.03] },
+		primary: { h: 345, c: 0.15 },
+		secondary: { h: 190, c: 0.1 },
+		tertiary: { h: 285, c: 0.12 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': GEOMETRIC,
+			'typo-heading--font-weight': '500',
+			'typo-heading--letter-spacing': '0.14em',
+			'radius-base': '0.25rem',
+			'radius-container': '0.5rem'
+		}
+	},
+	{
+		id: 'comic',
+		label: 'Comic',
+		// A comic book: halftone dots, red and yellow ink, heavy outlines and punchy capitals
+		surface: { h: 90, c: [0.025, 0.012] },
+		primary: { h: 25, c: 0.19 },
+		secondary: { h: 95, c: 0.17, l: BRIGHT },
+		tertiary: { h: 255, c: 0.15 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': POSTER,
+			'typo-heading--font-weight': '400',
+			'typo-heading--letter-spacing': '0.02em',
+			'radius-base': '0.375rem',
+			'radius-container': '0.5rem'
+		}
+	},
+	{
+		id: 'bubblegum',
+		label: 'Bubblegum',
+		// Bubblegum: candy pink and baby blue, round and glossy, blowing bubbles
+		surface: { h: 350, c: [0.025, 0.02] },
+		primary: { h: 350, c: 0.15 },
+		secondary: { h: 225, c: 0.11 },
+		tertiary: { h: 295, c: 0.11 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': ROUNDED,
+			'typo-base--font-family': ROUNDED,
+			'typo-heading--font-weight': '800',
+			'radius-base': '1rem',
+			'radius-container': '1.75rem'
+		}
+	},
+	{
+		id: 'picnic',
+		label: 'Picnic',
+		// A picnic: a checked tablecloth (a board of its own), tomato red, grass green and bread
+		surface: { h: 70, c: [0.02, 0.014], deep: true },
+		primary: { h: 27, c: 0.17 },
+		secondary: { h: 140, c: 0.12 },
+		tertiary: { h: 75, c: 0.1 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': ROUNDED,
+			'typo-heading--font-weight': '800',
+			'radius-base': '0.625rem',
+			'radius-container': '1rem'
+		}
+	},
+	{
+		id: 'duck',
+		label: 'Rubber Duck',
+		// A rubber duck in the bath: duck yellow, bath-water blue, an orange beak and bubbles
+		surface: { h: 95, c: [0.035, 0.018] },
+		primary: { h: 235, c: 0.13 },
+		secondary: { h: 92, c: 0.17, l: BRIGHT },
+		tertiary: { h: 50, c: 0.16 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': ROUNDED,
+			'typo-base--font-family': ROUNDED,
+			'typo-heading--font-weight': '800',
+			'radius-base': '1rem',
+			'radius-container': '1.5rem'
+		}
+	},
+	{
+		id: 'midnight',
+		label: 'Midnight',
+		// Midnight city: deep navy, electric blue and ice, sleek and quiet
+		surface: { h: 262, c: [0.02, 0.035], void: true },
+		primary: { h: 250, c: 0.17 },
+		secondary: { h: 200, c: 0.1 },
+		tertiary: { h: 295, c: 0.12 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': GEOMETRIC,
+			'typo-heading--font-weight': '600',
+			'typo-heading--letter-spacing': '0.01em',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'ember',
+		label: 'Ember',
+		// A forge: charcoal black, glowing orange and ember red, heat rising from below
+		surface: { h: 40, c: [0.018, 0.022], void: true },
+		primary: { h: 45, c: 0.17 },
+		secondary: { h: 25, c: 0.17 },
+		tertiary: { h: 85, c: 0.13 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': HUMANIST,
+			'typo-heading--font-weight': '800',
+			'typo-heading--letter-spacing': '-0.01em',
+			'radius-base': '0.375rem',
+			'radius-container': '0.75rem'
+		}
 	}
 ];
 
@@ -290,8 +520,11 @@ function build(theme) {
 }
 
 // Every recipe needs an entry (custom: true) in src/lib/themes.js, and the other way round
-const listed = THEMES.filter((t) => t.custom).map((t) => t.id);
-const built = CUSTOM_THEMES.map((t) => t.id);
+// The same themes in both lists (the picker's order is themes.js's, so order doesn't matter here)
+const listed = THEMES.filter((t) => t.custom)
+	.map((t) => t.id)
+	.sort();
+const built = CUSTOM_THEMES.map((t) => t.id).sort();
 if (listed.join() !== built.join()) {
 	throw new Error(`themes.js custom themes [${listed}] don't match the recipes [${built}]`);
 }

@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { THEMES } from '$lib/themes';
+	import { THEME_GROUPS, THEMES } from '$lib/themes';
 	import Spinner from './Spinner.svelte';
 
 	// Everything about how the app looks, in one popover: light, dark or the
@@ -17,8 +17,11 @@
 
 	let open = $state(false);
 
-	// One section: the app's themes
-	const THEME_GROUPS = [{ label: 'Themes', themes: THEMES }];
+	// The themes by kind ($lib/themes.js): clean, serious, calm, cool, pop culture, fun
+	const THEME_SECTIONS = THEME_GROUPS.map((label) => ({
+		label,
+		themes: THEMES.filter((t) => t.group === label)
+	}));
 
 	// The theme being saved right now, if any. The swatches are locked until it's
 	// done, so a second pick can't race the first one's save (or its rollback).
@@ -158,7 +161,7 @@
 						<span aria-hidden="true">·</span>
 						<Sun class="size-3" aria-hidden="true" /> best in light
 					</p>
-					{#each THEME_GROUPS as group (group.label)}
+					{#each THEME_SECTIONS as group (group.label)}
 						<h4 class="mt-2 mb-1 text-xs font-semibold tracking-wide text-muted uppercase">
 							{group.label}
 						</h4>
