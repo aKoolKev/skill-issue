@@ -11,4 +11,9 @@ mkdirSync(to, { recursive: true });
 for (const file of ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm']) {
 	copyFileSync(new URL(file, from), new URL(file, to));
 }
+// Stockfish is GPL v3: its license goes out with it (linked from /credits)
+copyFileSync(
+	new URL('../node_modules/stockfish/Copying.txt', import.meta.url),
+	new URL('COPYING.txt', to)
+);
 console.log('Copied Stockfish into static/engine/');

@@ -142,7 +142,9 @@
 		<ShareApp class="mt-2 text-xs" />
 		<p class="mt-1">
 			<a class="anchor" href={resolve('/terms')}>Terms</a> ·
-			<a class="anchor" href={resolve('/privacy')}>Privacy</a>
+			<a class="anchor" href={resolve('/privacy')}>Privacy</a> ·
+			<a class="anchor" href={resolve('/credits')}>Credits</a> ·
+			<a class="anchor" href="https://github.com/aKoolKev/skill-issue" rel="noreferrer">Source</a>
 		</p>
 	</footer>
 </div>

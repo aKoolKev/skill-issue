@@ -53,3 +53,5 @@ CLAUDE.local.md
 
 # Copied from node_modules/stockfish by scripts/copy-engine.js on install
 /static/engine/
+# Written by scripts/third-party-licenses.js on install
+/static/third-party-licenses.txt

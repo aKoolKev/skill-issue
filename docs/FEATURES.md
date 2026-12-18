@@ -72,6 +72,12 @@ flowchart TD
 - Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
   background, card edges and board. With the default board (Wood), the board takes the theme's
   squares (`--tb-light` / `--tb-dark`).
+- Credits and licenses (`/credits`, linked as Credits in the footer next to Source): the app's
+  GPL license and source, Stockfish, chessground, chess.js, each piece set's author and license,
+  the data sources, the main libraries and a trademark note. Full license texts of every shipped
+  package are generated on install into `/third-party-licenses.txt`
+  (`scripts/third-party-licenses.js`), and Stockfish's license ships next to the engine
+  (`/engine/COPYING.txt`, `scripts/copy-engine.js`).
 - Share the app (`ShareApp.svelte`): in the footer of every page, and on Today's "Done for
   today" card. Opens the phone's share sheet (Web Share) with the home page's link, or copies
   the link and says so; never the page you're on.

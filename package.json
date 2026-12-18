@@ -23,7 +23,7 @@
 		"test:watch": "vitest",
 		"openings": "node scripts/build-openings.js",
 		"library:check": "node scripts/check-library.ts",
-		"postinstall": "node scripts/copy-engine.js"
+		"postinstall": "node scripts/copy-engine.js && node scripts/third-party-licenses.js"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
