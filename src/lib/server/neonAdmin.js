@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { DATABASE_URL, NEON_API_KEY, NEON_BRANCH_ID, NEON_PROJECT_ID } from '$app/env/private';
 
 // Deleting a Neon Auth user. Neon Auth's own delete-user endpoint is switched off for Neon-managed
 // auth (it answers 404, which the SDK reports as "User not found"), and the app's database role
@@ -13,7 +13,7 @@ const API = 'https://console.neon.tech/api/v2';
  * @param {RequestInit} [init]
  */
 async function neonApi(path, init = {}) {
-	const key = env.NEON_API_KEY;
+	const key = NEON_API_KEY;
 	if (!key) throw new Error('NEON_API_KEY is not set (README → Environment variables)');
 	const res = await fetch(`${API}${path}`, {
 		...init,
@@ -30,8 +30,8 @@ async function neonApi(path, init = {}) {
  * @param {string} project
  */
 async function branchId(project) {
-	if (env.NEON_BRANCH_ID) return env.NEON_BRANCH_ID;
-	const host = new URL(env.DATABASE_URL ?? '').hostname;
+	if (NEON_BRANCH_ID) return NEON_BRANCH_ID;
+	const host = new URL(DATABASE_URL ?? '').hostname;
 	const endpoint = host.split('.')[0].replace(/-pooler$/, '');
 	const { endpoint: info } = await neonApi(`/projects/${project}/endpoints/${endpoint}`);
 	return /** @type {string} */ (info.branch_id);
@@ -44,7 +44,7 @@ async function branchId(project) {
  * @param {string} userId
  */
 export async function deleteAuthUser(userId) {
-	const project = env.NEON_PROJECT_ID;
+	const project = NEON_PROJECT_ID;
 	if (!project) throw new Error('NEON_PROJECT_ID is not set (README → Environment variables)');
 	const branch = await branchId(project);
 	await neonApi(

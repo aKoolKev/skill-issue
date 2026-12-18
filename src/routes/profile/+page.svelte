@@ -8,7 +8,7 @@
 	import { levelOf } from '$lib/xp';
 	import { rankOf } from '$lib/ranks';
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
 		Accessibility,
@@ -77,7 +77,7 @@
 		username.trim().replace(/^@/, '').toLowerCase() !== data.username && username.trim() !== ''
 	);
 
-	/** @type {import('@sveltejs/kit').SubmitFunction} */
+	/** @type {import('$app/forms').SubmitFunction} */
 	const submitUsername = () => {
 		savingUsername = true;
 		return async ({ result, update }) => {
@@ -85,7 +85,7 @@
 			if (result.type === 'success') {
 				// Show it the way it was saved (lowercase, no @)
 				username = data.username;
-				await invalidateAll();
+				await refreshAll();
 				toaster.success({ title: 'Username saved' });
 			}
 			savingUsername = false;
@@ -109,7 +109,7 @@
 	let deleteConfirm = $state('');
 	const canDelete = $derived(deleteConfirm.trim() === 'DELETE' && deletePassword !== '');
 
-	/** @type {import('@sveltejs/kit').SubmitFunction} */
+	/** @type {import('$app/forms').SubmitFunction} */
 	const submitDelete = () => {
 		deleting = true;
 		return async ({ update }) => {
@@ -119,15 +119,15 @@
 		};
 	};
 
-	/** @type {import('@sveltejs/kit').SubmitFunction} */
+	/** @type {import('$app/forms').SubmitFunction} */
 	const submit = () => {
 		saving = true;
 		return async ({ result, update }) => {
-			// reset: false keeps the field as typed; invalidateAll reloads the user's name
+			// reset: false keeps the field as typed; refreshAll reloads the user's name
 			// everywhere (the home greeting, this page)
 			await update({ reset: false });
 			if (result.type === 'success') {
-				await invalidateAll();
+				await refreshAll();
 				toaster.success({ title: 'Name saved' });
 			}
 			saving = false;

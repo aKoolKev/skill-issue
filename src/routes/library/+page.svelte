@@ -47,7 +47,7 @@
 		const url =
 			resolve('/library') + (Object.keys(params).length ? `?${new URLSearchParams(params)}` : '');
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above, plus a query
-		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(url, { replace: true, reset: false });
 	}
 	const pick = (next?: Category) => go(next ? { category: next } : {});
 	function pickSection(next: string) {
