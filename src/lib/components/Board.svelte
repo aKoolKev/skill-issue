@@ -9,6 +9,7 @@
 	import type { Color } from '$lib/games';
 	import { motionReduced, preferences } from '$lib/preferences.svelte';
 	import { haptic } from '$lib/haptics';
+	import { MARK_COLORS, formatMark, parseMark, type MarkColor } from '$lib/marks';
 	import { play } from '$lib/sound.svelte';
 
 	// A chess board (Lichess's open-source chessground). Shows `fen`; when `movable` is a color,
@@ -21,6 +22,8 @@
 		movable,
 		lastMove,
 		arrows = [],
+		marks = [],
+		onmarks,
 		onmove,
 		onselect,
 		coordinates = preferences.coordinates,
@@ -34,7 +37,11 @@
 		/** Squares to highlight as the last move, like ["e2", "e4"] */
 		lastMove?: [string, string];
 		/** Arrows: green for good moves, red for mistakes. from = to draws a circle. */
-		arrows?: { from: string; to: string; color: 'green' | 'red' | 'blue' }[];
+		arrows?: { from: string; to: string; color: MarkColor }[];
+		/** Arrows and circles drawn on the board ($lib/marks.ts), shown under `arrows` */
+		marks?: string[];
+		/** Set to let the player draw (right-click drag on a computer); gets the new marks */
+		onmarks?: (marks: string[]) => void;
 		onmove?: (uci: string) => void;
 		/** Any square tapped, like "e4" */
 		onselect?: (square: string) => void;
@@ -60,6 +67,10 @@
 		return dests;
 	}
 
+	// Chessground wipes the drawing on a plain click on an empty square, even with eraseOnClick
+	// off. Only drawing presses (right button or a modifier key) may change it.
+	let drawPress = false;
+
 	function config(): Config {
 		let chess: Chess | undefined;
 		try {
@@ -69,6 +80,11 @@
 		}
 		const turn = chess?.turn() === 'b' ? 'black' : 'white';
 		const canMove = Boolean(chess && movable && movable === turn);
+		const drawn: DrawShape[] = marks.map(parseMark).map((mark) => ({
+			orig: mark.from as Key,
+			dest: mark.to === mark.from ? undefined : (mark.to as Key),
+			brush: mark.color
+		}));
 		const shapes: DrawShape[] = arrows.map((arrow) => ({
 			orig: arrow.from as Key,
 			// Same square at both ends: a circle instead of an arrow
@@ -104,7 +120,31 @@
 					}
 				}
 			},
-			drawable: { enabled: false, autoShapes: shapes },
+			drawable: {
+				enabled: Boolean(onmarks),
+				visible: true,
+				// A plain click must not wipe the drawing: it moves pieces or draws by tapping
+				eraseOnClick: false,
+				shapes: drawn,
+				autoShapes: shapes,
+				onChange: (next) => {
+					if (!drawPress) {
+						board?.set({ drawable: { shapes: drawn } });
+						return;
+					}
+					onmarks?.(
+						next.map((shape) =>
+							formatMark({
+								from: shape.orig,
+								to: shape.dest ?? shape.orig,
+								color: (MARK_COLORS as string[]).includes(shape.brush ?? '')
+									? (shape.brush as MarkColor)
+									: 'green'
+							})
+						)
+					);
+				}
+			},
 			events: { select: (key) => onselect?.(key) }
 		};
 	}
@@ -149,7 +189,10 @@
 <div
 	data-board
 	class="aspect-square w-full {className}"
-	onpointerdowncapture={() => board?.state.dom.bounds.clear()}
+	onpointerdowncapture={(e) => {
+		board?.state.dom.bounds.clear();
+		drawPress = e.button === 2 || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey;
+	}}
 >
 	<div bind:this={element} class="size-full"></div>
 </div>

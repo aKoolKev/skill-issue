@@ -7,6 +7,7 @@
 // on (`lineOf`), and `step` counts moves along that line (0 is the start position).
 import { Chess } from 'chess.js';
 import type { NoteMove, Study } from './notebook';
+import { marksFromPgn, marksToPgn } from './marks';
 
 export type Fork = [at: number, variation: number];
 export type LinePath = Fork[];
@@ -106,17 +107,41 @@ export function noteOn(study: Study, path: LinePath, step: number) {
 	return step === 0 ? study.startNote : (lineOf(study.moves, path)[step - 1]?.note ?? '');
 }
 
-/** The study with the note on one step of the line changed */
-export function withNoteOn(study: Study, path: LinePath, step: number, note: string): Study {
-	if (step === 0) return { ...study, startNote: note };
+/** The study with one step of the line changed: its note, its marks */
+function patchOn(
+	study: Study,
+	path: LinePath,
+	step: number,
+	patch: { note?: string; marks?: string[] }
+): Study {
+	if (step === 0) {
+		return {
+			...study,
+			...(patch.note !== undefined && { startNote: patch.note }),
+			...(patch.marks !== undefined && { startMarks: patch.marks })
+		};
+	}
 	const { level, index } = locate(study.moves, path, step - 1);
 	return {
 		...study,
 		moves: updateLine(study.moves, path, level, (line) =>
-			line.map((move, i) => (i === index ? { ...move, note } : move))
+			line.map((move, i) => (i === index ? { ...move, ...patch } : move))
 		)
 	};
 }
+
+/** The study with the note on one step of the line changed */
+export const withNoteOn = (study: Study, path: LinePath, step: number, note: string) =>
+	patchOn(study, path, step, { note });
+
+/** The arrows and circles drawn on a step */
+export function marksOn(study: Study, path: LinePath, step: number): string[] {
+	return (step === 0 ? study.startMarks : lineOf(study.moves, path)[step - 1]?.marks) ?? [];
+}
+
+/** The study with the drawing on one step of the line changed */
+export const withMarksOn = (study: Study, path: LinePath, step: number, marks: string[]) =>
+	patchOn(study, path, step, { marks });
 
 const playable = (fen: string, uci: string) => {
 	try {
@@ -276,8 +301,9 @@ export function movetext(moves: NoteMove[], start: string): string {
 			else if (needNumber) out.push(`${number}...`);
 			out.push(move.san);
 			needNumber = false;
-			if (move.note.trim()) {
-				out.push(comment(move.note));
+			const drawn = marksToPgn(move.marks ?? []);
+			if (move.note.trim() || drawn) {
+				out.push(comment(`${drawn} ${move.note}`));
 				needNumber = true;
 			}
 			for (const variation of move.variations ?? []) {
@@ -299,7 +325,8 @@ export function movetext(moves: NoteMove[], start: string): string {
 export function readMovetext(text: string, start: string) {
 	const tokens =
 		text
-			.replace(/\[[^\]]*\]/g, ' ')
+			// Headers only ([Event "…"]), not the [%cal …] drawings inside comments
+			.replace(/\[[A-Za-z]\w*\s+"[^"]*"\]/g, ' ')
 			.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)
 			?.filter(
 				(t) => !/^\d+\.+$/.test(t) && !/^\$\d+$/.test(t) && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)
@@ -307,6 +334,7 @@ export function readMovetext(text: string, start: string) {
 			.map((t) => t.replace(/^\d+\.+/, '')) ?? [];
 	let at = 0;
 	let startNote = '';
+	const startMarks: string[] = [];
 	function line(fen: string, top: boolean): NoteMove[] | null {
 		const out: NoteMove[] = [];
 		const before: string[] = [];
@@ -315,10 +343,16 @@ export function readMovetext(text: string, start: string) {
 			const t = tokens[at++];
 			if (t === ')') return top ? null : out;
 			if (t.startsWith('{')) {
-				const body = t.slice(1, -1).trim();
-				if (out.length)
-					out[out.length - 1].note = [out[out.length - 1].note, body].filter(Boolean).join(' ');
-				else if (top) startNote = [startNote, body].filter(Boolean).join(' ');
+				const { text: body, marks } = marksFromPgn(t.slice(1, -1));
+				const join = (a: string, b: string) => [a, b].filter(Boolean).join(' ');
+				if (out.length) {
+					const last = out[out.length - 1];
+					last.note = join(last.note, body);
+					if (marks.length) last.marks = [...(last.marks ?? []), ...marks];
+				} else if (top) {
+					startNote = join(startNote, body);
+					startMarks.push(...marks);
+				}
 				continue;
 			}
 			if (t === '(') {
@@ -349,5 +383,5 @@ export function readMovetext(text: string, start: string) {
 		return top ? out : null;
 	}
 	const moves = line(start, true);
-	return moves ? { moves, startNote } : null;
+	return moves ? { moves, startNote, startMarks } : null;
 }

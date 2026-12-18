@@ -4,6 +4,7 @@
 // Kept in this browser and, when signed in, on the account ($lib/notebook.svelte.ts).
 import { Chess } from 'chess.js';
 import { movetext, readMovetext } from './noteTree';
+import { marksToPgn } from './marks';
 
 export type Side = 'white' | 'black';
 
@@ -13,6 +14,8 @@ export interface NoteMove {
 	san: string;
 	/** The note on the position after this move */
 	note: string;
+	/** Arrows and circles drawn on the position after this move ($lib/marks.ts) */
+	marks?: string[];
 	/** Other moves played instead of this one, each a line of its own ($lib/noteTree.ts) */
 	variations?: NoteMove[][];
 }
@@ -24,6 +27,8 @@ export interface Study {
 	start: string;
 	/** The note on the starting position */
 	startNote: string;
+	/** Arrows and circles drawn on the starting position */
+	startMarks?: string[];
 	moves: NoteMove[];
 	orientation: Side;
 	created: number;
@@ -126,7 +131,9 @@ export function positionProblem(fen: string): string | null {
  * Reads a FEN, or a PGN with its moves, {comments} (they become the notes) and (branches). Null
  * when it's neither.
  */
-export function importText(text: string): Pick<Study, 'start' | 'startNote' | 'moves'> | null {
+export function importText(
+	text: string
+): Pick<Study, 'start' | 'startNote' | 'startMarks' | 'moves'> | null {
 	const trimmed = text.trim();
 	if (!trimmed) return null;
 	try {
@@ -138,7 +145,12 @@ export function importText(text: string): Pick<Study, 'start' | 'startNote' | 'm
 		const start = fen ? new Chess(fen).fen() : START_FEN;
 		const read = readMovetext(trimmed, start);
 		if (!read || (!read.moves.length && !fen)) return null;
-		return { start, startNote: read.startNote, moves: read.moves };
+		return {
+			start,
+			startNote: read.startNote,
+			...(read.startMarks.length && { startMarks: read.startMarks }),
+			moves: read.moves
+		};
 	} catch {
 		return null;
 	}
@@ -149,7 +161,9 @@ export function importText(text: string): Pick<Study, 'start' | 'startNote' | 'm
 export function studyPgn(study: Study) {
 	const headers = [`[Event "${titleOf(study).replace(/"/g, "'")}"]`];
 	if (study.start !== START_FEN) headers.push('[SetUp "1"]', `[FEN "${study.start}"]`);
-	const start = study.startNote.trim() ? `{${study.startNote.trim().replace(/[{}]/g, '')}} ` : '';
+	const opening =
+		`${marksToPgn(study.startMarks ?? [])} ${study.startNote.trim().replace(/[{}]/g, '')}`.trim();
+	const start = opening ? `{${opening}} ` : '';
 	return `${headers.join('\n')}\n\n${start}${movetext(study.moves, study.start)} *`.trim();
 }
 
