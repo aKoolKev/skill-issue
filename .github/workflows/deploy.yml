@@ -40,3 +40,29 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+  # A PR can only use caches saved on its own branch or on main, and CI runs only on PRs, so every
+  # new PR linted from scratch (~40s) and re-ran the library check (~30s). This saves both caches
+  # on main, beside the deploy rather than before it: the next PR's lint re-checks only the files
+  # it changed, and the library check runs only if the puzzles, script or engine changed.
+  warm-caches:
+    if: github.repository != 'aKoolKev/sveltekit-starter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: .cache/eslint
+          key: eslint-${{ github.sha }}
+          restore-keys: eslint-
+      - run: npx eslint --cache --cache-strategy content --cache-location .cache/eslint/ .
+      # Same key as ci.yml's library step
+      - id: library
+        uses: actions/cache@v4
+        with:
+          path: .cache/library-check
+          key: library-check-${{ hashFiles('src/lib/data/library.ts', 'src/lib/data/endgames.ts', 'scripts/check-library.ts', 'node_modules/stockfish/package.json', 'node_modules/chess.js/package.json') }}
+      - if: steps.library.outputs.cache-hit != 'true'
+        run: npm run library:check && mkdir -p .cache/library-check && touch .cache/library-check/passed

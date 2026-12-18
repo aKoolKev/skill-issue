@@ -33,5 +33,13 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm test
-      - run: npm run library:check
+      # Stockfish checks every library puzzle (~30s), but the answer only changes with the puzzles,
+      # the script or the engine: a pass is remembered under their hash and not re-run until one changes
+      - id: library
+        uses: actions/cache@v4
+        with:
+          path: .cache/library-check
+          key: library-check-${{ hashFiles('src/lib/data/library.ts', 'src/lib/data/endgames.ts', 'scripts/check-library.ts', 'node_modules/stockfish/package.json', 'node_modules/chess.js/package.json') }}
+      - if: steps.library.outputs.cache-hit != 'true'
+        run: npm run library:check && mkdir -p .cache/library-check && touch .cache/library-check/passed
       - run: npm run build
