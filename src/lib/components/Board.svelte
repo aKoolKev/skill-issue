@@ -147,6 +147,7 @@
      something above it appears (a drill's timer) taps land a square off. Re-measure on every press,
      before chessground reads it -->
 <div
+	data-board
 	class="aspect-square w-full {className}"
 	onpointerdowncapture={() => board?.state.dom.bounds.clear()}
 >

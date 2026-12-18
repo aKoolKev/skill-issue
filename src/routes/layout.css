@@ -18,6 +18,7 @@
 @import '@skeletonlabs/skeleton/themes/seafoam';
 @import '@skeletonlabs/skeleton/themes/vintage';
 /* The app's own themes (the picker's Custom section), plus their few extra touches */
+@import '../lib/custom-themes/grandmaster.css';
 @import '../lib/custom-themes/staunton.css';
 @import '../lib/custom-themes/typewriter.css';
 @import '../lib/custom-themes/paper.css';
@@ -495,8 +496,12 @@ html[data-board]:not([data-board='brown']) cg-board {
 }
 .cg-wrap cg-container coords {
 	font-weight: 600;
-	font-size: clamp(8px, 3cqw, 16px);
+	font-size: clamp(8px, 2.4cqw, 13px);
 	line-height: 1;
+	/* Above the pieces (z-index 2), so a piece on the edge never hides its square's name; they
+	   sit tucked in the corner, where a piece's outline doesn't reach */
+	z-index: 3;
+	pointer-events: none;
 }
 .cg-wrap cg-container coords.ranks {
 	top: 0;
@@ -507,7 +512,7 @@ html[data-board]:not([data-board='brown']) cg-board {
 .cg-wrap cg-container coords.ranks coord {
 	flex: 1 1 0;
 	transform: none;
-	padding: 0.3em 0 0 0.3em;
+	padding: 0.2em 0 0 0.25em;
 }
 .cg-wrap cg-container coords.files {
 	bottom: 0;
@@ -519,7 +524,7 @@ html[data-board]:not([data-board='brown']) cg-board {
 }
 .cg-wrap cg-container coords.files coord {
 	flex: 1 1 0;
-	padding: 0 0.3em 0.25em 0;
+	padding: 0 0.25em 0.15em 0;
 }
 
 /* ---- Preferences from the profile page ($lib/preferences.svelte.ts, set on <html> by app.html) */

@@ -69,11 +69,16 @@ flowchart TD
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
-- The default theme is Staunton, made for chess: ivory and maple by day, walnut-black by night,
-  club-board green buttons, serif headings and a faint checkerboard behind the page (recipe in
-  `scripts/custom-themes.js`, checkerboard in `custom-themes/extras.css`).
+- The default theme is Grandmaster, made for chess: ivory and tournament-felt green by day, ebony
+  with brass and gold by night, claret as the third colour, serif headings. Premium touches in
+  `custom-themes/extras.css`: a soft pool of light from the top of the page, cards lighter than
+  the page with a hairline edge and layered shadow (a lit top edge in dark mode), top-lit main
+  buttons, and boards (`[data-board]`) framed in brass with a deep shadow. Staunton, the old
+  default (with the faint checkerboard), is still in the picker.
 - Signature themes (`src/lib/custom-themes/`) and a short pick of Skeleton's; the choice is saved
   to the profile.
+- Board coordinates sit above the pieces, small and in the square corners (`layout.css`), so a
+  piece on the edge never hides them.
 - Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).
 - Theme-safe colour utilities (`text-accent`, `text-muted`, ...) with contrast checked for every
   theme; `npm run lint` fails on raw Tailwind colours.
