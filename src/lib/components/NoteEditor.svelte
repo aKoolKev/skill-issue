@@ -1,22 +1,27 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Bold, Heading, Italic, List } from '@lucide/svelte';
+	import { Menu, Portal } from '@skeletonlabs/skeleton-svelte';
+	import { Bold, ChevronDown, Heading, Italic, Lightbulb, List, Swords } from '@lucide/svelte';
 	import ClearableTextarea from './ClearableTextarea.svelte';
 	import NoteText from './NoteText.svelte';
-	import { GLYPHS, applyFormat, type Glyph } from '$lib/noteFormat';
+	import { EVALS, GLYPHS, applyFormat, type Glyph } from '$lib/noteFormat';
 
-	// The Notebook's note box: a toolbar for bold, italic, headings, lists and move marks
-	// ($lib/noteFormat.ts), the textarea, and a preview of how the note will read. Cmd/Ctrl+B and
-	// +I work too. `onchange` gets the whole note after every edit.
+	// The Notebook's note box: a toolbar for bold, italic, headings, lists, a key-idea callout,
+	// the move on the board, move marks and evaluation signs (a Skeleton Menu), then the textarea
+	// and a preview of how the note will read ($lib/noteFormat.ts). Cmd/Ctrl+B and +I work too.
+	// `onchange` gets the whole note after every edit.
 	let {
 		id,
 		value,
 		placeholder,
+		move,
 		onchange
 	}: {
 		id: string;
 		value: string;
 		placeholder?: string;
+		/** The move just played on the board, like "Ra7", for the Insert move button */
+		move?: string;
 		onchange: (note: string) => void;
 	} = $props();
 
@@ -44,8 +49,10 @@
 		{ icon: Bold, label: 'Bold (⌘B)', f: { wrap: '**' } },
 		{ icon: Italic, label: 'Italic (⌘I)', f: { wrap: '*' } },
 		{ icon: Heading, label: 'Heading', f: { prefix: '# ' } },
-		{ icon: List, label: 'Bulleted list', f: { prefix: '- ' } }
+		{ icon: List, label: 'Bulleted list', f: { prefix: '- ' } },
+		{ icon: Lightbulb, label: 'Key idea (a callout)', f: { prefix: '> ' } }
 	] as const;
+	const EVAL_SIGNS = Object.entries(EVALS) as [keyof typeof EVALS, string][];
 	const MARKS = Object.keys(GLYPHS) as Glyph[];
 </script>
 
@@ -61,6 +68,18 @@
 				onclick={() => format(tool.f)}><tool.icon class="size-4" /></button
 			>
 		{/each}
+		{#if move}
+			<button
+				type="button"
+				class="btn btn-sm hover:preset-tonal"
+				aria-label="Insert the move on the board, {move}"
+				title="Insert the move on the board"
+				onmousedown={(e) => e.preventDefault()}
+				onclick={() => format({ insert: move })}
+				><Swords class="size-4" aria-hidden="true" /><span class="font-semibold">{move}</span
+				></button
+			>
+		{/if}
 		<span class="mx-1 h-5 w-px bg-surface-200-800" aria-hidden="true"></span>
 		{#each MARKS as mark (mark)}
 			<button
@@ -72,6 +91,30 @@
 				onclick={() => format({ insert: mark })}>{mark}</button
 			>
 		{/each}
+		<span class="mx-1 h-5 w-px bg-surface-200-800" aria-hidden="true"></span>
+		<Menu onSelect={(d) => format({ insert: d.value })}>
+			<Menu.Trigger
+				class="btn btn-sm hover:preset-tonal"
+				title="Evaluation signs"
+				onmousedown={(e) => e.preventDefault()}
+			>
+				<span class="font-semibold">±</span> Eval <ChevronDown class="size-3" aria-hidden="true" />
+			</Menu.Trigger>
+			<Portal>
+				<Menu.Positioner class="z-50!">
+					<Menu.Content class="card preset-filled-surface-100-900 p-1 shadow-xl">
+						{#each EVAL_SIGNS as [sign, meaning] (sign)}
+							<Menu.Item value={sign} class="flex items-center gap-3 px-2 py-1.5">
+								<Menu.ItemText class="flex items-center gap-3">
+									<span class="w-6 text-center font-semibold text-accent">{sign}</span>
+									<span class="text-sm">{meaning}</span>
+								</Menu.ItemText>
+							</Menu.Item>
+						{/each}
+					</Menu.Content>
+				</Menu.Positioner>
+			</Portal>
+		</Menu>
 	</div>
 	<ClearableTextarea
 		{id}
@@ -91,7 +134,7 @@
 		</div>
 	{/if}
 	<p class="text-xs text-muted">
-		**bold**, *italic*, “# ” for a heading, “- ” for a list. Moves like Nf3 or exd5 stand out on
-		their own; a mark right after one (Nf3!, Qd2?) colours it.
+		**bold**, *italic*, “# ” a heading, “- ” a list, “> ” a key idea. Moves like Nf3 or exd5 stand
+		out on their own; a mark right after one (Nf3!, Qd2?) colours it.
 	</p>
 </div>

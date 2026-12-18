@@ -593,6 +593,7 @@
 								? 'What’s going on here? What’s the plan?'
 								: 'Why this move? What does it threaten, what does it stop?'}
 							value={note}
+							move={step ? study.moves[step - 1].san : undefined}
 							onchange={(text) => setNote(text)}
 						/>
 						<p class="text-xs text-muted">
