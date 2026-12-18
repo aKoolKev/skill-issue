@@ -75,20 +75,20 @@ flowchart TD
 - Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
   in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
   shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.
-- Eight themes, each inspired by something different and made for light and dark (recipes in
-  `scripts/custom-themes.js`, listed in `$lib/themes.js`):
-  - **Forest** (the default; nature): moss and fern on lichen, dappled light, humanist headings.
-  - **Nebula** (space): a starfield, magenta and cyan gas clouds, glassy glowing cards, wide
-    capitals.
-  - **Arcade** (80s synthwave): pink and cyan neon, a floor grid and scanlines, square corners,
-    terminal type, buttons in capitals.
-  - **Matcha** (tea house): matcha and rice paper, rounded type, pill buttons, soft cards.
-  - **Bauhaus** (art movement): primary colours, poster shapes, heavy geometric capitals, ink
-    outlines and hard offset shadows.
-  - **Frost** (Nordic winter): ice blue, frosted glass, thin headings, the aurora at night.
-  - **Manuscript** (illuminated books): parchment vignette, gold double rules, vermilion first
-    letter, Didone headings and a book serif.
-  - **Reef** (ocean): teal, coral and sand, sunlight ripples, pebble-round buttons.
+- Twenty themes, each inspired by something different and made for light and dark (recipes in
+  `scripts/custom-themes.js`, listed in `$lib/themes.js` with a `group`). The picker lists them
+  under six headings (`THEME_GROUPS`):
+  - **Clean & functional**: Forest (the default: moss and lichen), Paper (white paper and ink,
+    nothing else), Slate (a cool grey tool, a graph-paper dot grid).
+  - **Serious & classic**: Manuscript (parchment, gold rules, an illuminated first letter),
+    Tournament (navy and gold, spaced capitals, a navy band on cards), Frost (ice, frosted glass,
+    the aurora at night).
+  - **Nature & calm**: Matcha (rice paper, rounded type), Reef (teal, coral and sand).
+  - **Cool**: Nebula (a starfield), Midnight (city light, electric blue), Ember (a forge glow).
+  - **Pop culture**: Arcade (80s synthwave), Terminal (green phosphor, monospace), Noir (black
+    and white film, grain and a spotlight), Vaporwave (a 90s sunset grid).
+  - **Fun & silly**: Comic (halftone dots, ink panels), Bauhaus (poster shapes), Bubblegum
+    (bubbles, glossy pills), Picnic (a gingham tablecloth), Rubber Duck (bath bubbles).
   - A saved theme that's gone falls back to Forest.
 - Premium touches every theme shares (`custom-themes/extras.css`): a soft pool of light from the
   top of the page, cards lighter than the page with a hairline edge and layered shadow (a lit top

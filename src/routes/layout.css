@@ -11,13 +11,25 @@
 /* The app's themes ($lib/themes.js lists them; add or remove one in both places), plus
    the premium touches every theme shares (extras.css) */
 @import '../lib/custom-themes/forest.css';
-@import '../lib/custom-themes/nebula.css';
-@import '../lib/custom-themes/arcade.css';
-@import '../lib/custom-themes/matcha.css';
-@import '../lib/custom-themes/bauhaus.css';
-@import '../lib/custom-themes/frost.css';
+@import '../lib/custom-themes/paper.css';
+@import '../lib/custom-themes/slate.css';
 @import '../lib/custom-themes/manuscript.css';
+@import '../lib/custom-themes/tournament.css';
+@import '../lib/custom-themes/frost.css';
+@import '../lib/custom-themes/matcha.css';
 @import '../lib/custom-themes/reef.css';
+@import '../lib/custom-themes/nebula.css';
+@import '../lib/custom-themes/midnight.css';
+@import '../lib/custom-themes/ember.css';
+@import '../lib/custom-themes/arcade.css';
+@import '../lib/custom-themes/terminal.css';
+@import '../lib/custom-themes/noir.css';
+@import '../lib/custom-themes/vaporwave.css';
+@import '../lib/custom-themes/comic.css';
+@import '../lib/custom-themes/bauhaus.css';
+@import '../lib/custom-themes/bubblegum.css';
+@import '../lib/custom-themes/picnic.css';
+@import '../lib/custom-themes/duck.css';
 @import '../lib/custom-themes/extras.css';
 
 /* Charts (LayerChart) take the theme's colours */

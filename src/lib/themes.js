@@ -5,15 +5,43 @@
 // back to DEFAULT_THEME (themeOrDefault).
 // best: the mode a theme reads best in ('dark' or 'light'); the picker marks it with a moon
 // or sun. Left out = looks good in both.
+// group: where the picker lists it (THEME_GROUPS order)
+export const THEME_GROUPS = [
+	'Clean & functional',
+	'Serious & classic',
+	'Nature & calm',
+	'Cool',
+	'Pop culture',
+	'Fun & silly'
+];
+
 export const THEMES = [
-	{ id: 'forest', label: 'Forest', custom: true },
-	{ id: 'nebula', label: 'Nebula', custom: true, best: 'dark' },
-	{ id: 'arcade', label: 'Arcade', custom: true, best: 'dark' },
-	{ id: 'matcha', label: 'Matcha', custom: true },
-	{ id: 'bauhaus', label: 'Bauhaus', custom: true, best: 'light' },
-	{ id: 'frost', label: 'Frost', custom: true },
-	{ id: 'manuscript', label: 'Manuscript', custom: true, best: 'light' },
-	{ id: 'reef', label: 'Reef', custom: true }
+	{ id: 'forest', label: 'Forest', custom: true, group: 'Clean & functional' },
+	{ id: 'paper', label: 'Paper', custom: true, group: 'Clean & functional' },
+	{ id: 'slate', label: 'Slate', custom: true, group: 'Clean & functional' },
+	{
+		id: 'manuscript',
+		label: 'Manuscript',
+		custom: true,
+		best: 'light',
+		group: 'Serious & classic'
+	},
+	{ id: 'tournament', label: 'Tournament', custom: true, group: 'Serious & classic' },
+	{ id: 'frost', label: 'Frost', custom: true, group: 'Serious & classic' },
+	{ id: 'matcha', label: 'Matcha', custom: true, group: 'Nature & calm' },
+	{ id: 'reef', label: 'Reef', custom: true, group: 'Nature & calm' },
+	{ id: 'nebula', label: 'Nebula', custom: true, best: 'dark', group: 'Cool' },
+	{ id: 'midnight', label: 'Midnight', custom: true, best: 'dark', group: 'Cool' },
+	{ id: 'ember', label: 'Ember', custom: true, best: 'dark', group: 'Cool' },
+	{ id: 'arcade', label: 'Arcade', custom: true, best: 'dark', group: 'Pop culture' },
+	{ id: 'terminal', label: 'Terminal', custom: true, best: 'dark', group: 'Pop culture' },
+	{ id: 'noir', label: 'Noir', custom: true, best: 'dark', group: 'Pop culture' },
+	{ id: 'vaporwave', label: 'Vaporwave', custom: true, group: 'Pop culture' },
+	{ id: 'comic', label: 'Comic', custom: true, best: 'light', group: 'Fun & silly' },
+	{ id: 'bauhaus', label: 'Bauhaus', custom: true, best: 'light', group: 'Fun & silly' },
+	{ id: 'bubblegum', label: 'Bubblegum', custom: true, group: 'Fun & silly' },
+	{ id: 'picnic', label: 'Picnic', custom: true, group: 'Fun & silly' },
+	{ id: 'duck', label: 'Rubber Duck', custom: true, group: 'Fun & silly' }
 ];
 
 // Signed-out visitors, and anyone who hasn't picked one
