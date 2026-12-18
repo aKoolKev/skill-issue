@@ -3,6 +3,7 @@
 	import {
 		ArrowRight,
 		BookOpen,
+		ChartNoAxesCombined,
 		CalendarCheck,
 		ChartPie,
 		Cpu,
@@ -72,6 +73,11 @@
 			icon: TrendingDown,
 			title: 'Openings that cost you',
 			text: 'Openings ranked by points lost against what your rating says you should score, and the exact move where you keep leaving the book, next to the moves theory plays instead.'
+		},
+		{
+			icon: ChartNoAxesCombined,
+			title: 'Stats that tell you something',
+			text: 'Your rating over time, how your wins and losses end, how you do by colour, opponent and time of day, and plain-words takeaways like “a third of your losses are on time”.'
 		},
 		{
 			icon: Zap,

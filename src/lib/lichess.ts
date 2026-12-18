@@ -1,7 +1,7 @@
 // Lichess's public API: free, no key, and it allows calls straight from the browser.
 // https://lichess.org/api. Like chess.com, it asks for one request at a time.
 import { PlayerNotFound, type Profile, type Ratings } from './chesscom';
-import type { Color, Game, Result } from './games';
+import type { Color, Ending, Game, Result } from './games';
 import { fetchWithRetry } from './fetchRetry';
 
 const SITE = 'https://lichess.org';
@@ -37,6 +37,16 @@ const SPEEDS: Record<string, string> = {
 
 // Statuses that mean a draw; aborted games never started, so they're skipped
 const DRAWS = new Set(['draw', 'stalemate']);
+// Lichess's statuses, as an Ending ($lib/games.ts). "timeout" is leaving the game; a plain
+// "draw" covers agreed draws and repetition alike, so it counts as agreed.
+const ENDINGS: Record<string, Ending> = {
+	mate: 'mate',
+	resign: 'resign',
+	outoftime: 'time',
+	timeout: 'abandon',
+	stalemate: 'stalemate',
+	insufficientMaterialClaim: 'material'
+};
 const SKIP = new Set(['aborted', 'noStart', 'created', 'started', 'unknownFinish']);
 
 async function getJson(url: string) {
@@ -90,6 +100,7 @@ export function toGame(raw: LichessGame, username: string): Game | null {
 			rating: them.rating ?? 0
 		},
 		moves,
+		ending: ENDINGS[raw.status] ?? (raw.status === 'draw' ? 'agreed' : 'other'),
 		clock:
 			raw.clock && raw.clocks?.length === moves.length
 				? {

@@ -308,6 +308,20 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   they play most; the pick is remembered per player on this device (`$lib/timeControl.ts`,
   `player.timeControl`).
 
+## Player stats
+
+- A **Stats** tab on every player (`/u/[username]/stats`, maths in `$lib/playerStats.ts`), from
+  the games already loaded (up to 400 over 6 months) in the picked time control.
+- **What your games say**: plain-words takeaways, shown only with enough games (`insights`):
+  losses on time, scoring worse right after a loss (same sitting, 30 min), a weaker colour, a
+  weak time of day, dropping points to lower-rated players.
+- Tiles (games, score, rating now and change, peak), rating over time (LayerChart; with All, the
+  most played time control), results by colour and by opponent strength, how wins and losses
+  end, score by time of day, and runs and habits (longest runs, after-a-loss score, average game
+  length, best win).
+- Games now keep how they ended (`Game.ending`: mate, resign, time, abandon, draw kinds) for both
+  sites; games saved before that are fetched again once, like clocks were.
+
 ## Blunder flashcards
 
 - **Why it fails:** after a wrong answer (or Show answer), a panel under the answer plays out how

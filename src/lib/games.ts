@@ -2,6 +2,21 @@ import type { RawGame } from './chesscom';
 
 export type Color = 'white' | 'black';
 export type Result = 'win' | 'loss' | 'draw';
+/**
+ * How a game ended, the same for both sites: checkmate, resignation, out of time, left the game,
+ * or a draw (agreed, repetition, stalemate, not enough material, 50 moves).
+ */
+export type Ending =
+	| 'mate'
+	| 'resign'
+	| 'time'
+	| 'abandon'
+	| 'agreed'
+	| 'repetition'
+	| 'stalemate'
+	| 'material'
+	| 'fifty'
+	| 'other';
 
 /** A game from the searched player's side */
 export interface Game {
@@ -21,6 +36,8 @@ export interface Game {
 	 * times). Missing only on games saved before clocks were kept, which get fetched again.
 	 */
 	clock?: Clock | null;
+	/** How it ended; missing only on games saved before endings were kept (fetched again) */
+	ending?: Ending;
 }
 
 export interface Clock {
@@ -58,6 +75,20 @@ const DRAWS = new Set([
 	'timevsinsufficient'
 ]);
 
+// chess.com's result codes, as an Ending: the loser's code says how a decisive game ended
+const ENDINGS: Record<string, Ending> = {
+	checkmated: 'mate',
+	resigned: 'resign',
+	timeout: 'time',
+	abandoned: 'abandon',
+	agreed: 'agreed',
+	repetition: 'repetition',
+	stalemate: 'stalemate',
+	insufficient: 'material',
+	timevsinsufficient: 'material',
+	'50move': 'fifty'
+};
+
 /**
  * The moves of a PGN in SAN. A quick text scan rather than a full chess parse: chess.com's PGNs
  * are well formed, and the moves get replayed (and checked) by chess.js wherever they're used.
@@ -87,6 +118,7 @@ export function toGame(raw: RawGame, username: string): Game | null {
 	const moves = movesFromPgn(raw.pgn);
 	if (moves.length === 0) return null;
 	const clock = clockFromPgn(raw.pgn, raw.time_control, moves.length);
+	const ending = ENDINGS[me.result === 'win' ? them.result : me.result] ?? 'other';
 
 	return {
 		id: raw.url,
@@ -97,7 +129,8 @@ export function toGame(raw: RawGame, username: string): Game | null {
 		rating: me.rating,
 		opponent: { username: them.username, rating: them.rating },
 		moves,
-		clock
+		clock,
+		ending
 	};
 }
 

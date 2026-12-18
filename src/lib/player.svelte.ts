@@ -87,8 +87,9 @@ function isCurrentMonth(archiveUrl: string) {
 
 const byNewest = (a: { endTime: number }, b: { endTime: number }) => b.endTime - a.endTime;
 
-/** Whether saved games were fetched after clock times were kept (Game.clock is null or set) */
-const hasClocks = (games: Game[]) => games.every((game) => game.clock !== undefined);
+/** Whether saved games were fetched after clock times and endings were kept */
+const hasClocks = (games: Game[]) =>
+	games.every((game) => game.clock !== undefined && game.ending !== undefined);
 
 class Player {
 	/** Lowercase username */

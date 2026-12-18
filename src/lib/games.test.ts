@@ -69,6 +69,18 @@ describe('toGame', () => {
 		}
 	});
 
+	it('keeps how the game ended, from the loser’s code when someone won', () => {
+		const lost = raw({ white: { username: 'alice', rating: 1500, result: 'timeout' } });
+		expect(toGame(lost, 'alice')?.ending).toBe('time');
+		const won = raw({
+			white: { username: 'alice', rating: 1500, result: 'win' },
+			black: { username: 'bob', rating: 1500, result: 'resigned' }
+		});
+		expect(toGame(won, 'alice')?.ending).toBe('resign');
+		const drawn = raw({ white: { username: 'alice', rating: 1500, result: 'repetition' } });
+		expect(toGame(drawn, 'alice')?.ending).toBe('repetition');
+	});
+
 	it('skips variants, custom starts and games without moves', () => {
 		expect(toGame(raw({ rules: 'chess960' }), 'alice')).toBeNull();
 		expect(toGame(raw({ initial_setup: '8/8/8/8/8/8/8/K6k w - - 0 1' }), 'alice')).toBeNull();

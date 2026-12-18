@@ -5,6 +5,7 @@
 	import {
 		BookOpen,
 		CalendarCheck,
+		ChartNoAxesCombined,
 		Cloud,
 		CloudOff,
 		ExternalLink,
@@ -58,7 +59,13 @@
 			label: 'Openings',
 			href: resolve('/u/[username]', { username }),
 			icon: BookOpen,
-			active: !/\/(blunders|review|fight|rematch|today)/.test(page.url.pathname)
+			active: !/\/(blunders|review|fight|rematch|today|stats)/.test(page.url.pathname)
+		},
+		{
+			label: 'Stats',
+			href: resolve('/u/[username]/stats', { username }),
+			icon: ChartNoAxesCombined,
+			active: /\/stats/.test(page.url.pathname)
 		},
 		{
 			label: 'Blunders',
