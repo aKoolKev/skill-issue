@@ -101,219 +101,402 @@
    On top of the shared layer above. --tb-light / --tb-dark: the board's squares when the
    player keeps the default board (Wood, data-board='brown'), so the board matches the theme. */
 
-/* Grandmaster: a tournament roll-up board, ivory and felt green. */
-:root[data-theme='grandmaster'] {
-	--tb-light: #ece6cf;
-	--tb-dark: #6f8c69;
-}
-
-/* Walnut: the page has a faint wood grain, cards are bevelled like a box lid, and the board is
-   chessground's own wood. */
-:root[data-theme='walnut'] {
+/* Forest: dappled light through leaves, moss-tinted shadows; a moss and lichen board. */
+:root[data-theme='forest'] {
+	--tb-light: #e8ecd6;
+	--tb-dark: #7f9a68;
 	& body {
 		background-image:
-			repeating-linear-gradient(
-				96deg,
-				transparent 0 7px,
-				color-mix(in oklch, var(--color-primary-700) 4%, transparent) 7px 9px,
-				transparent 9px 23px
+			radial-gradient(
+				circle at 15% 10%,
+				color-mix(in oklch, var(--color-secondary-200) 45%, transparent),
+				transparent 30%
 			),
 			radial-gradient(
-				ellipse 90% 55% at 50% -5%,
-				color-mix(in oklch, var(--color-secondary-200) 40%, transparent),
-				transparent 70%
+				circle at 85% 0%,
+				color-mix(in oklch, var(--color-primary-200) 40%, transparent),
+				transparent 35%
+			),
+			radial-gradient(
+				circle at 60% 30%,
+				color-mix(in oklch, var(--color-secondary-100) 35%, transparent),
+				transparent 25%
 			);
 	}
 	& .card {
 		--tw-shadow:
-			inset 0 1px 0 color-mix(in oklch, white 45%, transparent),
-			inset 0 -2px 0 color-mix(in oklch, var(--color-primary-900) 10%, transparent),
-			0 0 0 1px color-mix(in oklch, var(--color-primary-900) 12%, transparent),
-			0 0.5rem 1.25rem -0.5rem color-mix(in oklch, var(--color-primary-950) 25%, transparent);
+			0 0 0 1px color-mix(in oklch, var(--color-primary-700) 10%, transparent),
+			0 0.75rem 1.75rem -0.75rem color-mix(in oklch, var(--color-primary-900) 30%, transparent);
 	}
 }
-:root[data-mode='dark'][data-theme='walnut'] .card {
-	--tw-shadow:
-		inset 0 1px 0 color-mix(in oklch, var(--color-secondary-300) 12%, transparent),
-		0 0 0 1px color-mix(in oklch, var(--color-primary-400) 14%, transparent),
-		0 0.75rem 2rem -1rem black;
+:root[data-mode='dark'][data-theme='forest'] body {
+	background-image:
+		radial-gradient(
+			circle at 15% 0%,
+			color-mix(in oklch, var(--color-primary-800) 40%, transparent),
+			transparent 35%
+		),
+		radial-gradient(
+			circle at 90% 10%,
+			color-mix(in oklch, var(--color-secondary-800) 30%, transparent),
+			transparent 30%
+		);
 }
 
-/* Marble: veined stone behind the page and frosted-glass cards over it; a grey marble board. */
-:root[data-theme='marble'] {
-	--tb-light: #e8ebee;
-	--tb-dark: #8e9caa;
+/* Nebula: a starfield behind everything, magenta and cyan gas clouds, glassy cards with a glowing
+   rim and headings in light by night; a violet board. */
+:root[data-theme='nebula'] {
+	--tb-light: #ddd7f0;
+	--tb-dark: #7b68b5;
 	& body {
 		background-image:
-			linear-gradient(
-				118deg,
-				transparent 38%,
-				color-mix(in oklch, var(--color-surface-400) 14%, transparent) 40%,
-				transparent 42%
-			),
-			linear-gradient(
-				64deg,
-				transparent 62%,
-				color-mix(in oklch, var(--color-surface-400) 10%, transparent) 63%,
-				transparent 65%
+			radial-gradient(1px 1px at 12% 18%, var(--color-surface-400), transparent),
+			radial-gradient(1px 1px at 72% 8%, var(--color-surface-400), transparent),
+			radial-gradient(1.5px 1.5px at 40% 62%, var(--color-surface-400), transparent),
+			radial-gradient(1px 1px at 88% 48%, var(--color-surface-400), transparent),
+			radial-gradient(
+				ellipse 60% 40% at 85% 5%,
+				color-mix(in oklch, var(--color-primary-200) 45%, transparent),
+				transparent 70%
 			),
 			radial-gradient(
-				ellipse 80% 60% at 80% 0%,
-				color-mix(in oklch, var(--color-primary-200) 30%, transparent),
+				ellipse 50% 40% at 5% 30%,
+				color-mix(in oklch, var(--color-secondary-200) 40%, transparent),
+				transparent 70%
+			);
+		background-size:
+			220px 220px,
+			300px 300px,
+			260px 260px,
+			340px 340px,
+			auto,
+			auto;
+	}
+	& .card {
+		--tw-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-tertiary-400) 25%, transparent),
+			0 0.75rem 2rem -0.75rem color-mix(in oklch, var(--color-primary-700) 30%, transparent);
+	}
+	& :is(h1, .h1, .h2) {
+		text-transform: uppercase;
+	}
+}
+:root[data-mode='dark'][data-theme='nebula'] {
+	& body {
+		background-image:
+			radial-gradient(1px 1px at 12% 18%, white, transparent),
+			radial-gradient(1px 1px at 72% 8%, white, transparent),
+			radial-gradient(1.5px 1.5px at 40% 62%, var(--color-secondary-200), transparent),
+			radial-gradient(1px 1px at 88% 48%, white, transparent),
+			radial-gradient(
+				ellipse 60% 40% at 85% 0%,
+				color-mix(in oklch, var(--color-primary-600) 35%, transparent),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 50% 40% at 0% 30%,
+				color-mix(in oklch, var(--color-secondary-700) 30%, transparent),
 				transparent 70%
 			);
 	}
 	& .card.preset-filled-surface-100-900 {
-		background-color: color-mix(in oklch, var(--color-surface-50) 70%, transparent) !important;
-		backdrop-filter: blur(14px) saturate(1.2);
+		background-color: color-mix(in oklch, var(--color-surface-900) 75%, transparent) !important;
+		backdrop-filter: blur(10px);
 	}
-}
-:root[data-mode='dark'][data-theme='marble'] .card.preset-filled-surface-100-900 {
-	background-color: color-mix(in oklch, var(--color-surface-900) 72%, transparent) !important;
-}
-
-/* Royal: velvet light from above, gold-rimmed cards and gold-lit headings by night; a lavender
-   board. */
-:root[data-theme='royal'] {
-	--tb-light: #ece3f3;
-	--tb-dark: #8a6aa8;
 	& .card {
 		--tw-shadow:
-			0 0 0 1px color-mix(in oklch, var(--color-secondary-500) 35%, transparent),
-			0 0.5rem 1.5rem -0.5rem color-mix(in oklch, var(--color-primary-900) 25%, transparent);
-	}
-}
-:root[data-mode='dark'][data-theme='royal'] {
-	& body {
-		background-image: radial-gradient(
-			ellipse 90% 60% at 50% -10%,
-			color-mix(in oklch, var(--color-primary-600) 32%, transparent),
-			transparent 70%
-		);
+			0 0 0 1px color-mix(in oklch, var(--color-primary-400) 22%, transparent),
+			0 0 1.5rem -0.5rem color-mix(in oklch, var(--color-primary-500) 35%, transparent);
 	}
 	& :is(h1, .h1, .h2) {
-		background: linear-gradient(180deg, var(--color-secondary-200), var(--color-secondary-400));
-		background-clip: text;
-		color: transparent;
+		text-shadow: 0 0 1.25rem color-mix(in oklch, var(--color-secondary-400) 55%, transparent);
 	}
 }
 
-/* Blitz: sharp corners (the recipe), speed lines behind the page, a hot edge on every card,
-   and main buttons in quick italic capitals that glow by night; an orange board. */
-:root[data-theme='blitz'] {
-	--tb-light: #f2e7d9;
-	--tb-dark: #c87a4b;
+/* Arcade: scanlines over the screen, a neon floor grid, square buttons in capitals and neon
+   headings by night; a magenta board. */
+:root[data-theme='arcade'] {
+	--tb-light: #f0d9ee;
+	--tb-dark: #a85ba3;
 	& body {
-		background-image: repeating-linear-gradient(
-			115deg,
-			transparent 0 46px,
-			color-mix(in oklch, var(--color-primary-500) 4%, transparent) 46px 48px
-		);
+		background-image:
+			linear-gradient(
+				to top,
+				color-mix(in oklch, var(--color-primary-300) 25%, transparent),
+				transparent 30%
+			),
+			repeating-linear-gradient(
+				90deg,
+				color-mix(in oklch, var(--color-primary-400) 8%, transparent) 0 1px,
+				transparent 1px 64px
+			);
+	}
+	& :is(.btn, .chip, .badge) {
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
 	}
 	& .card {
 		--tw-shadow:
-			inset 3px 0 0 var(--color-primary-500),
-			0 0 0 1px color-mix(in oklch, var(--color-surface-950) 8%, transparent),
-			0 0.5rem 1.25rem -0.5rem color-mix(in oklch, var(--color-surface-950) 20%, transparent);
-	}
-	& :is(.preset-accent, .btn-primary) {
-		font-style: italic;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+			0 0 0 2px color-mix(in oklch, var(--color-primary-500) 35%, transparent),
+			4px 4px 0 0 color-mix(in oklch, var(--color-secondary-500) 35%, transparent);
 	}
 }
-:root[data-mode='dark'][data-theme='blitz'] {
+:root[data-mode='dark'][data-theme='arcade'] {
+	& body {
+		background-image:
+			repeating-linear-gradient(
+				0deg,
+				color-mix(in oklch, white 3%, transparent) 0 1px,
+				transparent 1px 3px
+			),
+			linear-gradient(
+				to top,
+				color-mix(in oklch, var(--color-primary-700) 35%, transparent),
+				transparent 35%
+			),
+			repeating-linear-gradient(
+				90deg,
+				color-mix(in oklch, var(--color-primary-500) 12%, transparent) 0 1px,
+				transparent 1px 64px
+			);
+	}
 	& .card {
 		--tw-shadow:
-			inset 3px 0 0 var(--color-primary-500), 0 0 0 1px color-mix(in oklch, white 6%, transparent);
+			0 0 0 1px color-mix(in oklch, var(--color-primary-500) 55%, transparent),
+			0 0 1.25rem -0.25rem color-mix(in oklch, var(--color-primary-500) 45%, transparent);
+	}
+	& :is(h1, .h1, .h2, .h3) {
+		text-shadow:
+			0 0 0.5rem color-mix(in oklch, var(--color-primary-500) 70%, transparent),
+			2px 2px 0 color-mix(in oklch, var(--color-secondary-500) 60%, transparent);
 	}
 	& :is(.preset-accent, .btn-primary):not(:disabled) {
-		filter: drop-shadow(0 0 0.6rem color-mix(in oklch, var(--color-primary-500) 45%, transparent));
+		box-shadow: 0 0 1rem -0.15rem var(--color-primary-500);
 	}
 }
 
-/* Correspondence: a ruled scoresheet behind the page, index-card cards with a red rule along the
-   top, and stamped badges; a sepia board like a printed diagram. */
-:root[data-theme='correspondence'] {
-	--tb-light: #f2ead6;
-	--tb-dark: #b49d78;
+/* Matcha: rice paper with a faint fibre, soft pillowy cards, pill buttons; a matcha and cream
+   board. */
+:root[data-theme='matcha'] {
+	--tb-light: #f1ecd6;
+	--tb-dark: #98ad74;
 	& body {
-		background-image: repeating-linear-gradient(
-			180deg,
-			transparent 0 31px,
-			color-mix(in oklch, var(--color-primary-500) 9%, transparent) 31px 32px
-		);
+		background-image:
+			repeating-linear-gradient(
+				37deg,
+				transparent 0 11px,
+				color-mix(in oklch, var(--color-tertiary-400) 4%, transparent) 11px 12px
+			),
+			repeating-linear-gradient(
+				-53deg,
+				transparent 0 17px,
+				color-mix(in oklch, var(--color-primary-400) 3%, transparent) 17px 18px
+			);
 	}
-	& .card {
-		--tw-shadow:
-			inset 0 3px 0 color-mix(in oklch, var(--color-secondary-500) 70%, transparent),
-			0 0 0 1px color-mix(in oklch, var(--color-surface-950) 10%, transparent),
-			0 0.25rem 0.75rem -0.25rem color-mix(in oklch, var(--color-surface-950) 18%, transparent);
-	}
-	& :is(.badge, .chip) {
-		rotate: -1.5deg;
-	}
-}
-
-/* Rosewood: soft and pillowy, pill-shaped buttons, a blush glow; a rosewood board. */
-:root[data-theme='rosewood'] {
-	--tb-light: #f4e4e1;
-	--tb-dark: #b5707a;
 	& :is(.btn, .btn-icon) {
 		border-radius: 9999px;
 	}
 	& .card {
 		--tw-shadow:
-			0 0 0 1px color-mix(in oklch, var(--color-primary-300) 22%, transparent),
-			0 0.75rem 2rem -0.75rem color-mix(in oklch, var(--color-primary-700) 28%, transparent);
+			0 0 0 1px color-mix(in oklch, var(--color-primary-300) 20%, transparent),
+			0 1rem 2rem -1rem color-mix(in oklch, var(--color-primary-800) 25%, transparent);
 	}
 }
 
-/* Diagram: a printed page. No glow, no shadows, no gradients: ink outlines only; a white and
-   grey board like a book diagram. */
-:root[data-theme='diagram'] {
-	--tb-light: #ffffff;
-	--tb-dark: #b3b3b3;
+/* Bauhaus: a poster. Primary shapes on the paper, ink outlines and hard offset shadows on cards
+   and main buttons, nothing soft; a cream and blue board. */
+:root[data-theme='bauhaus'] {
+	--tb-light: #f3ecdc;
+	--tb-dark: #6f8fcf;
+	--ink: var(--color-surface-950);
 	& body {
-		background-image: none;
+		background-image:
+			radial-gradient(
+				circle at 92% 12%,
+				color-mix(in oklch, var(--color-tertiary-400) 55%, transparent) 0 7rem,
+				transparent 7rem
+			),
+			linear-gradient(
+				135deg,
+				transparent 0 82%,
+				color-mix(in oklch, var(--color-secondary-500) 18%, transparent) 82% 100%
+			);
+		background-attachment: fixed;
 	}
 	& .card {
-		--tw-shadow: 0 0 0 1.5px var(--color-surface-950);
+		--tw-shadow: 0 0 0 2px var(--ink), 5px 5px 0 0 var(--ink);
 	}
 	& :is(.preset-accent, .btn-primary):not(:disabled) {
 		background-image: none;
-		box-shadow: none;
+		box-shadow:
+			0 0 0 2px var(--ink),
+			3px 3px 0 0 var(--ink);
 		filter: none;
 	}
+	& :is(h1, .h1, .h2) {
+		text-transform: uppercase;
+	}
 	& [data-board] {
-		box-shadow: 0 0 0 2px var(--color-surface-950);
+		box-shadow:
+			0 0 0 3px var(--ink),
+			6px 6px 0 0 var(--color-secondary-500);
 	}
 }
-:root[data-mode='dark'][data-theme='diagram'] {
-	--tb-light: #d9d9d9;
-	--tb-dark: #7a7a7a;
+:root[data-mode='dark'][data-theme='bauhaus'] {
+	--ink: var(--color-surface-200);
 	& body {
-		background-image: none;
-	}
-	& .card {
-		--tw-shadow: 0 0 0 1.5px var(--color-surface-200);
-	}
-	& [data-board] {
-		box-shadow: 0 0 0 2px var(--color-surface-200);
+		background-image:
+			radial-gradient(
+				circle at 92% 12%,
+				color-mix(in oklch, var(--color-tertiary-500) 30%, transparent) 0 7rem,
+				transparent 7rem
+			),
+			linear-gradient(
+				135deg,
+				transparent 0 82%,
+				color-mix(in oklch, var(--color-secondary-600) 25%, transparent) 82% 100%
+			);
 	}
 }
 
-/* The default board (Wood) takes the theme's squares, where the theme has them. */
-html[data-board='brown']:is(
-		[data-theme='grandmaster'],
-		[data-theme='marble'],
-		[data-theme='royal'],
-		[data-theme='blitz'],
-		[data-theme='correspondence'],
-		[data-theme='rosewood'],
-		[data-theme='diagram']
-	)
-	cg-board {
+/* Frost: snow light by day, the aurora by night, frosted-glass cards; an ice board. */
+:root[data-theme='frost'] {
+	--tb-light: #edf2f8;
+	--tb-dark: #93abc6;
+	& body {
+		background-image: linear-gradient(
+			180deg,
+			color-mix(in oklch, var(--color-primary-100) 60%, transparent),
+			transparent 45%
+		);
+	}
+	& .card.preset-filled-surface-100-900 {
+		background-color: color-mix(in oklch, var(--color-surface-50) 65%, transparent) !important;
+		backdrop-filter: blur(16px) saturate(1.3);
+	}
+	& .card {
+		--tw-shadow:
+			inset 0 1px 0 color-mix(in oklch, white 70%, transparent),
+			0 0 0 1px color-mix(in oklch, var(--color-primary-300) 25%, transparent),
+			0 0.75rem 2rem -1rem color-mix(in oklch, var(--color-primary-800) 25%, transparent);
+	}
+}
+:root[data-mode='dark'][data-theme='frost'] {
+	& body {
+		background-image:
+			radial-gradient(
+				ellipse 70% 35% at 30% 0%,
+				color-mix(in oklch, var(--color-secondary-500) 25%, transparent),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 60% 30% at 75% 5%,
+				color-mix(in oklch, var(--color-tertiary-500) 25%, transparent),
+				transparent 70%
+			);
+	}
+	& .card.preset-filled-surface-100-900 {
+		background-color: color-mix(in oklch, var(--color-surface-900) 70%, transparent) !important;
+	}
+	& .card {
+		--tw-shadow:
+			inset 0 1px 0 color-mix(in oklch, white 8%, transparent),
+			0 0 0 1px color-mix(in oklch, var(--color-primary-400) 18%, transparent);
+	}
+}
+
+/* Manuscript: a parchment vignette, gold double rules around cards, an illuminated first letter
+   on the page title; a vellum and sepia board. */
+:root[data-theme='manuscript'] {
+	--tb-light: #f0e2c0;
+	--tb-dark: #a8865a;
+	& body {
+		background-image: radial-gradient(
+			ellipse 120% 90% at 50% 40%,
+			transparent 55%,
+			color-mix(in oklch, var(--color-tertiary-900) 12%, transparent)
+		);
+		background-attachment: fixed;
+	}
+	& .card {
+		--tw-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-secondary-600) 55%, transparent),
+			0 0 0 4px var(--color-surface-50),
+			0 0 0 5px color-mix(in oklch, var(--color-secondary-600) 35%, transparent),
+			0 0.5rem 1.25rem -0.5rem color-mix(in oklch, var(--color-tertiary-950) 20%, transparent);
+	}
+	& h1::first-letter {
+		color: var(--color-primary-600);
+		font-size: 1.25em;
+	}
+}
+:root[data-mode='dark'][data-theme='manuscript'] {
+	& body {
+		background-image: radial-gradient(
+			ellipse 120% 90% at 50% 40%,
+			transparent 50%,
+			color-mix(in oklch, black 45%, transparent)
+		);
+	}
+	& .card {
+		--tw-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-secondary-500) 45%, transparent),
+			0 0 0 4px var(--color-surface-950),
+			0 0 0 5px color-mix(in oklch, var(--color-secondary-500) 25%, transparent);
+	}
+	& h1::first-letter {
+		color: var(--color-secondary-400);
+	}
+}
+
+/* Reef: sunlight rippling down through shallow water, a sand bar at the bottom, pill buttons;
+   a sand and teal board. */
+:root[data-theme='reef'] {
+	--tb-light: #f4e9d4;
+	--tb-dark: #5fa9a8;
+	& body {
+		background-image:
+			radial-gradient(
+				ellipse 40% 12% at 20% 0%,
+				color-mix(in oklch, var(--color-primary-200) 50%, transparent),
+				transparent
+			),
+			radial-gradient(
+				ellipse 35% 10% at 70% 4%,
+				color-mix(in oklch, var(--color-primary-200) 45%, transparent),
+				transparent
+			),
+			linear-gradient(
+				to top,
+				color-mix(in oklch, var(--color-tertiary-200) 40%, transparent),
+				transparent 25%
+			);
+	}
+	& :is(.btn, .btn-icon) {
+		border-radius: 9999px;
+	}
+	& .card {
+		--tw-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-primary-300) 25%, transparent),
+			0 1rem 2rem -1rem color-mix(in oklch, var(--color-primary-800) 30%, transparent);
+	}
+}
+:root[data-mode='dark'][data-theme='reef'] body {
+	background-image:
+		radial-gradient(
+			ellipse 40% 12% at 20% 0%,
+			color-mix(in oklch, var(--color-primary-700) 35%, transparent),
+			transparent
+		),
+		radial-gradient(
+			ellipse 35% 10% at 70% 4%,
+			color-mix(in oklch, var(--color-primary-700) 30%, transparent),
+			transparent
+		);
+}
+
+/* The default board (Wood) takes the theme's squares. */
+html[data-board='brown'] cg-board {
 	background-image: repeating-conic-gradient(var(--tb-dark) 0 25%, var(--tb-light) 0 50%);
 	background-size: 25% 25%;
 }

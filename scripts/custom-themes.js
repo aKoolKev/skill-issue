@@ -21,8 +21,11 @@ const BASE = fileURLToPath(
 );
 
 const SERIF = `ui-serif, 'New York', 'Iowan Old Style', Georgia, serif`;
-const ROUNDED = `ui-rounded, 'SF Pro Rounded', system-ui, sans-serif`;
-const TYPEWRITER = `'American Typewriter', 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace`;
+const DIDONE = `Didot, 'Bodoni 72', 'Bodoni MT', 'Iowan Old Style', ui-serif, Georgia, serif`;
+const ROUNDED = `ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif`;
+const GEOMETRIC = `Futura, 'Avenir Next', Avenir, 'Century Gothic', system-ui, sans-serif`;
+const HUMANIST = `Optima, Candara, 'Segoe UI', 'Gill Sans', system-ui, sans-serif`;
+const MONO = `ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace`;
 
 // Lightness curves a recipe can pick instead of the default (see Ramps below)
 // BRIGHT: yellows and limes only look like themselves when light, so they stay light longer
@@ -36,162 +39,164 @@ const BRIGHT = [0.98, 0.96, 0.94, 0.92, 0.89, 0.86, 0.76, 0.65, 0.54, 0.44, 0.34
 // still, close to true black. Any color can also take its own lightness curve, l.
 export const CUSTOM_THEMES = [
 	{
-		id: 'grandmaster',
-		label: 'Grandmaster',
-		// The default. A championship hall: ivory and tournament-felt green by day; by night an
-		// ebony board room with brass and gold catching the light. Claret, like a leather
-		// scorebook, for the third color. Serif headings like a chess classic
-		surface: { h: 70, c: [0.014, 0.012], void: true },
-		primary: { h: 160, c: 0.1 },
-		secondary: { h: 82, c: 0.12 },
-		tertiary: { h: 18, c: 0.13 },
+		id: 'forest',
+		label: 'Forest',
+		// The default. A walk in old woods: moss and fern greens on pale lichen by day, a dark
+		// pine floor by night, bark brown for the third color. Calm humanist headings
+		surface: { h: 120, c: [0.016, 0.012], void: true },
+		primary: { h: 145, c: 0.1 },
+		secondary: { h: 105, c: 0.1 },
+		tertiary: { h: 50, c: 0.08 },
 		success: { h: 145, c: 0.12 },
 		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-heading--font-family': SERIF,
+			'typo-heading--font-family': HUMANIST,
 			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '-0.005em',
-			'radius-base': '0.5rem',
-			'radius-container': '0.875rem'
-		}
-	},
-	{
-		id: 'walnut',
-		label: 'Walnut',
-		// A wooden club set: maple and walnut, honey-amber varnish for the main color, and the
-		// green baize of the table
-		surface: { h: 60, c: [0.022, 0.02], deep: true },
-		primary: { h: 55, c: 0.12 },
-		secondary: { h: 85, c: 0.11 },
-		tertiary: { h: 150, c: 0.08 },
-		success: { h: 140, c: 0.12 },
-		warning: { h: 75, c: 0.13 },
-		error: { h: 25, c: 0.17 },
-		vars: {
-			'typo-heading--font-family': SERIF,
-			'typo-heading--font-weight': '700',
-			'radius-base': '0.375rem',
-			'radius-container': '0.625rem'
-		}
-	},
-	{
-		id: 'marble',
-		label: 'Marble',
-		// A stone set: cool white and black marble, steel cyan, a slate and a rose vein. Crisp,
-		// tight type
-		surface: { h: 230, c: [0.006, 0.012], deep: true },
-		primary: { h: 210, c: 0.085 },
-		secondary: { h: 250, c: 0.06 },
-		tertiary: { h: 15, c: 0.09 },
-		success: { h: 155, c: 0.11 },
-		warning: { h: 75, c: 0.13 },
-		error: { h: 25, c: 0.17 },
-		vars: {
-			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '-0.02em',
 			'radius-base': '0.625rem',
 			'radius-container': '1rem'
 		}
 	},
 	{
-		id: 'royal',
-		label: 'Royal',
-		// The king and queen: royal purple, crown gold and a ruby, on a deep velvet night
-		surface: { h: 300, c: [0.012, 0.03], deep: true },
-		primary: { h: 300, c: 0.13 },
-		secondary: { h: 85, c: 0.13 },
-		tertiary: { h: 15, c: 0.15 },
-		success: { h: 150, c: 0.12 },
-		warning: { h: 75, c: 0.13 },
-		error: { h: 25, c: 0.17 },
+		id: 'nebula',
+		label: 'Nebula',
+		// Deep space: a violet-black sky, magenta gas clouds and cyan starlight. Wide geometric
+		// headings like a mission patch
+		surface: { h: 285, c: [0.018, 0.03], void: true },
+		primary: { h: 320, c: 0.17 },
+		secondary: { h: 205, c: 0.12 },
+		tertiary: { h: 270, c: 0.14 },
+		success: { h: 160, c: 0.13 },
+		warning: { h: 80, c: 0.14 },
+		error: { h: 15, c: 0.18 },
 		vars: {
-			'typo-heading--font-family': SERIF,
+			'typo-heading--font-family': GEOMETRIC,
 			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '0.01em',
+			'typo-heading--letter-spacing': '0.04em',
+			'radius-base': '0.5rem',
+			'radius-container': '1rem'
+		}
+	},
+	{
+		id: 'arcade',
+		label: 'Arcade',
+		// An 80s arcade cabinet: hot pink and cyan neon on purple-black, a yellow coin light,
+		// square pixels for corners and terminal type for headings
+		surface: { h: 300, c: [0.02, 0.035], void: true },
+		primary: { h: 350, c: 0.2 },
+		secondary: { h: 195, c: 0.14 },
+		tertiary: { h: 95, c: 0.16, l: BRIGHT },
+		success: { h: 150, c: 0.16 },
+		warning: { h: 85, c: 0.16 },
+		error: { h: 20, c: 0.2 },
+		vars: {
+			'typo-heading--font-family': MONO,
+			'typo-heading--font-weight': '800',
+			'typo-heading--letter-spacing': '-0.01em',
+			'radius-base': '0',
+			'radius-container': '0'
+		}
+	},
+	{
+		id: 'matcha',
+		label: 'Matcha',
+		// A tea house: whisked matcha green on rice-paper cream, red bean and roasted hojicha.
+		// Soft rounded type and soft corners
+		surface: { h: 100, c: [0.022, 0.014], deep: true },
+		primary: { h: 128, c: 0.11 },
+		secondary: { h: 20, c: 0.09 },
+		tertiary: { h: 65, c: 0.08 },
+		success: { h: 140, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.16 },
+		vars: {
+			'typo-heading--font-family': ROUNDED,
+			'typo-base--font-family': ROUNDED,
+			'typo-heading--font-weight': '700',
+			'radius-base': '0.875rem',
+			'radius-container': '1.5rem'
+		}
+	},
+	{
+		id: 'bauhaus',
+		label: 'Bauhaus',
+		// A 1920s design school poster: primary blue, red and yellow on off-white paper, heavy
+		// geometric type, no rounded corners, ink outlines and hard shadows
+		surface: { h: 90, c: [0.012, 0.008] },
+		primary: { h: 260, c: 0.17 },
+		secondary: { h: 27, c: 0.19 },
+		tertiary: { h: 92, c: 0.17, l: BRIGHT },
+		success: { h: 150, c: 0.13 },
+		warning: { h: 75, c: 0.15 },
+		error: { h: 27, c: 0.19 },
+		vars: {
+			'typo-heading--font-family': GEOMETRIC,
+			'typo-heading--font-weight': '800',
+			'typo-heading--letter-spacing': '-0.02em',
+			'radius-base': '0',
+			'radius-container': '0'
+		}
+	},
+	{
+		id: 'frost',
+		label: 'Frost',
+		// A Nordic winter: ice blue on snow, glacier teal, and the aurora's violet by night.
+		// Light, thin headings and frosted glass
+		surface: { h: 235, c: [0.014, 0.022] },
+		primary: { h: 230, c: 0.12 },
+		secondary: { h: 190, c: 0.08 },
+		tertiary: { h: 300, c: 0.12 },
+		success: { h: 165, c: 0.11 },
+		warning: { h: 80, c: 0.12 },
+		error: { h: 15, c: 0.16 },
+		vars: {
+			'typo-heading--font-weight': '300',
+			'typo-heading--letter-spacing': '-0.02em',
 			'radius-base': '0.5rem',
 			'radius-container': '0.875rem'
 		}
 	},
 	{
-		id: 'blitz',
-		label: 'Blitz',
-		// Bullet-fast: a charcoal night, an electric orange flag about to fall and a lightning
-		// yellow, with heavy headings
-		surface: { h: 265, c: [0.008, 0.018], void: true },
-		primary: { h: 40, c: 0.19 },
-		secondary: { h: 95, c: 0.17, l: BRIGHT },
-		tertiary: { h: 250, c: 0.14 },
-		success: { h: 150, c: 0.14 },
-		warning: { h: 80, c: 0.15 },
-		error: { h: 20, c: 0.19 },
+		id: 'manuscript',
+		label: 'Manuscript',
+		// An illuminated book: parchment, iron-gall ink, vermilion rubrics, gold leaf and lapis
+		// blue. Fine high-contrast serif for the headings, a book serif for the text
+		surface: { h: 78, c: [0.035, 0.02], deep: true },
+		primary: { h: 30, c: 0.15 },
+		secondary: { h: 85, c: 0.12 },
+		tertiary: { h: 255, c: 0.12 },
+		success: { h: 140, c: 0.11 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-heading--font-weight': '800',
-			'typo-heading--letter-spacing': '-0.025em',
+			'typo-heading--font-family': DIDONE,
+			'typo-base--font-family': SERIF,
+			'typo-heading--font-weight': '700',
 			'radius-base': '0.125rem',
 			'radius-container': '0.25rem'
 		}
 	},
 	{
-		id: 'correspondence',
-		label: 'Correspondence',
-		// Postal chess: a cream scoresheet, fountain-pen ink blue and a red postage stamp, with
-		// typed headings
-		surface: { h: 85, c: [0.024, 0.012] },
-		primary: { h: 255, c: 0.12 },
-		secondary: { h: 25, c: 0.15 },
-		tertiary: { h: 140, c: 0.07 },
-		success: { h: 145, c: 0.11 },
-		warning: { h: 75, c: 0.12 },
-		error: { h: 25, c: 0.17 },
-		vars: {
-			'typo-heading--font-family': TYPEWRITER,
-			'typo-base--font-family': SERIF,
-			'typo-heading--font-weight': '700',
-			'radius-base': '0.25rem',
-			'radius-container': '0.375rem'
-		}
-	},
-	{
-		id: 'rosewood',
-		label: 'Rosewood',
-		// A boxwood and rosewood set: blush pink-red rosewood, pale boxwood gold, a sage green.
-		// Soft, rounded type
-		surface: { h: 20, c: [0.018, 0.022], deep: true },
-		primary: { h: 355, c: 0.12 },
-		secondary: { h: 80, c: 0.1 },
-		tertiary: { h: 160, c: 0.06 },
-		success: { h: 145, c: 0.12 },
+		id: 'reef',
+		label: 'Reef',
+		// A coral reef in shallow water: sea teal, coral pink and sunlit sand, rounded like
+		// pebbles worn by the tide
+		surface: { h: 200, c: [0.018, 0.02], deep: true },
+		primary: { h: 190, c: 0.11 },
+		secondary: { h: 32, c: 0.15 },
+		tertiary: { h: 85, c: 0.1 },
+		success: { h: 160, c: 0.12 },
 		warning: { h: 75, c: 0.13 },
-		error: { h: 25, c: 0.17 },
+		error: { h: 20, c: 0.17 },
 		vars: {
 			'typo-heading--font-family': ROUNDED,
-			'typo-heading--font-weight': '700',
+			'typo-heading--font-weight': '800',
 			'radius-base': '0.75rem',
 			'radius-container': '1.25rem'
-		}
-	},
-	{
-		id: 'diagram',
-		label: 'Diagram',
-		// A book diagram: black and white, one red for the arrow. Nothing else
-		surface: { h: 0, c: 0 },
-		primary: { h: 25, c: 0.17 },
-		secondary: { h: 0, c: 0 },
-		tertiary: { h: 250, c: 0.06 },
-		success: { h: 150, c: 0.11 },
-		warning: { h: 75, c: 0.13 },
-		error: { h: 25, c: 0.17 },
-		vars: {
-			'typo-heading--font-family': SERIF,
-			'typo-heading--font-weight': '700',
-			'radius-base': '0.25rem',
-			'radius-container': '0.375rem'
 		}
 	}
 ];
 
-// ---- Ramps ------------------------------------------------------------------------------
 const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 // Lightness per shade. Accent colors peak in vividness around 500.
 const COLOR_L = [0.97, 0.93, 0.87, 0.8, 0.73, 0.66, 0.58, 0.5, 0.42, 0.35, 0.28];
