@@ -19,7 +19,6 @@
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
 	import { useFocus } from '$lib/focus.svelte';
 	import LevelBar from '$lib/components/LevelBar.svelte';
-	import Rewards from '$lib/components/Rewards.svelte';
 	import BossCard from '$lib/components/BossCard.svelte';
 	import QuestsCard from '$lib/components/QuestsCard.svelte';
 	import Achievements from '$lib/components/Achievements.svelte';
@@ -99,11 +98,9 @@
 					{streak ? `${plural(streak, 'day')} in a row` : 'No streak yet'}
 				</span>
 			</div>
-			<!-- Tap for Rank & rewards -->
-			<Rewards xp={player.xp} />
+			<!-- The level bar (tap for Rank & rewards) is in the player header just above -->
 			<p class="text-muted">
-				A few minutes a day beats an hour once a month. Each session mixes the blunder cards that
-				are due with the opening lines that cost you the most.
+				The blunder cards that are due and the opening lines that cost you most.
 			</p>
 
 			{#if !ready}
