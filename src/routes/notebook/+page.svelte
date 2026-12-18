@@ -3,14 +3,14 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { NotebookText, Plus, StickyNote } from '@lucide/svelte';
+	import { CalendarClock, NotebookText, Plus, StickyNote } from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import PinControls from '$lib/components/PinControls.svelte';
 	import { pins } from '$lib/pins.svelte';
 	import { pinnedFirst } from '$lib/pins';
 	import { notebook } from '$lib/notebook.svelte';
-	import { newStudy, titleOf, type Study } from '$lib/notebook';
+	import { isDue, newStudy, nextReview, titleOf, type Study } from '$lib/notebook';
 	import { countMoves, countNotes } from '$lib/noteTree';
 
 	// Your studies ($lib/notebook.ts): positions you laid out, the lines you played from them and
@@ -29,6 +29,11 @@
 
 	// Your pinned studies first, in the order you arranged them
 	const sorted = $derived(pinnedFirst(notebook.studies, pins.list('studies'), (s) => s.id));
+	// Quizzed studies whose review has come round (spaced repetition), most overdue first
+	const due = $derived(
+		notebook.studies.filter((s) => isDue(s)).sort((a, b) => a.review!.due - b.review!.due)
+	);
+	const quizHref = (s: Study) => `${resolve('/notebook/[id]', { id: s.id })}?quiz`;
 	const notes = (s: Study) => (s.startNote.trim() ? 1 : 0) + countNotes(s.moves);
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const when = (time: number) =>
@@ -61,7 +66,14 @@
 			<p class="text-sm text-muted">
 				{plural(countMoves(study.moves), 'move')} · {plural(notes(study), 'note')}
 			</p>
-			<p class="mt-auto text-xs text-muted">Edited {when(study.updated)}</p>
+			<p class="mt-auto text-xs text-muted">
+				{[
+					`Edited ${when(study.updated)}`,
+					study.review && !isDue(study) ? nextReview(study.review.due) : ''
+				]
+					.filter(Boolean)
+					.join(' · ')}
+			</p>
 		</div>
 	</li>
 {/snippet}
@@ -108,6 +120,31 @@
 			</button>
 		</div>
 	{:else}
+		{#if due.length}
+			<section
+				class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4"
+				aria-labelledby="due-studies"
+			>
+				<div class="flex flex-col gap-1">
+					<h2 id="due-studies" class="flex items-center gap-2 h5">
+						<CalendarClock class="size-5 text-accent-icon" aria-hidden="true" /> Due for review
+					</h2>
+					<p class="text-sm text-muted">
+						Quizzes you got right come back later each time, so a line sticks without over-studying
+						it.
+					</p>
+				</div>
+				<ul class="flex flex-col divide-y divide-surface-200-800">
+					{#each due as study (study.id)}
+						<li class="flex items-center justify-between gap-3 py-2">
+							<span class="min-w-0 truncate">{titleOf(study)}</span>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+							<a href={quizHref(study)} class="btn-secondary shrink-0 btn-sm">Quiz</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 		{#if sorted.pinned.length}
 			<section class="flex flex-col gap-3" aria-labelledby="pinned-studies">
 				<h2 id="pinned-studies" class="text-sm font-semibold text-muted">Pinned</h2>

@@ -2,7 +2,7 @@
 // in, on the account (/api/notebook). On load the two copies are merged study by study (the one
 // changed last wins), so writing on a phone and a laptop both count.
 import { load, save } from './storage';
-import { isStudyList, mergeStudies, tombstone, type Study } from './notebook';
+import { isStudyList, mergeStudies, tombstone, type Study, type StudyReview } from './notebook';
 
 const KEY = 'notebook';
 const URL = '/api/notebook';
@@ -50,6 +50,12 @@ class Notebook {
 		this.all = [next, ...this.all.filter((s) => s.id !== study.id)];
 		this.persist();
 		return next;
+	}
+
+	/** Saves a quiz's review schedule. Not an edit, so `updated` stays as it was */
+	setReview(id: string, review: StudyReview) {
+		this.all = this.all.map((s) => (s.id === id ? { ...s, review } : s));
+		this.persist();
 	}
 
 	remove(id: string) {

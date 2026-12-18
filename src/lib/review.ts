@@ -18,7 +18,7 @@ export type Progress = Record<string, CardProgress>;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 /** How long until a card in each box comes back */
-const WAIT = [10 * MINUTE, 1 * DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY];
+export const WAIT = [10 * MINUTE, 1 * DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY];
 export const TOP_BOX = WAIT.length - 1;
 
 /** The card's progress after an answer */

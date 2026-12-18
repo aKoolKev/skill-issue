@@ -5,6 +5,7 @@
 import { Chess } from 'chess.js';
 import { movetext, readMovetext } from './noteTree';
 import { marksToPgn } from './marks';
+import { TOP_BOX, WAIT } from './review';
 
 export type Side = 'white' | 'black';
 
@@ -22,6 +23,16 @@ export interface NoteMove {
 	variations?: NoteMove[][];
 }
 
+/** When a study's quiz comes back (spaced repetition, the same boxes as the blunder cards) */
+export interface StudyReview {
+	/** 0 = still learning, up to TOP_BOX = known */
+	box: number;
+	/** When it's due again, in ms */
+	due: number;
+	/** When it was last quizzed, in ms: the later of two copies wins when they merge */
+	at: number;
+}
+
 export interface Study {
 	id: string;
 	title: string;
@@ -35,6 +46,8 @@ export interface Study {
 	orientation: Side;
 	created: number;
 	updated: number;
+	/** Its review schedule, once it's been quizzed. Not an edit: changing it leaves `updated` */
+	review?: StudyReview;
 	/** Deleted: kept as a stub so the deletion reaches the other devices too */
 	deleted?: boolean;
 }
@@ -174,14 +187,54 @@ export const sameMove = (played: string, expected: string) =>
 	played.slice(0, 4) === expected.slice(0, 4);
 
 /**
+ * A study's schedule after a quiz run. Every move found first try moves it up a box (it comes
+ * back later each time); one slip with 80% or more right keeps its box; worse starts it over.
+ */
+export function reviewStudy(
+	previous: StudyReview | undefined,
+	firstTry: number,
+	asked: number,
+	now = Date.now()
+): StudyReview {
+	const was = previous?.box ?? -1;
+	const box =
+		firstTry >= asked
+			? Math.min(was + 1, TOP_BOX)
+			: asked - firstTry <= 1 && firstTry / asked >= 0.8
+				? Math.max(was, 0)
+				: 0;
+	return { box, due: now + WAIT[box], at: now };
+}
+
+/** When a study's quiz comes back, in words: "Back in 3 days" */
+export function nextReview(due: number, now = Date.now()) {
+	const minutes = Math.round((due - now) / 60_000);
+	if (minutes <= 0) return 'Due for review now';
+	if (minutes < 60) return `Back for review in ${minutes} minute${minutes === 1 ? '' : 's'}`;
+	const days = Math.round(minutes / 1440);
+	if (days <= 1) return minutes < 1440 ? 'Back for review later today' : 'Back for review tomorrow';
+	return `Back for review in ${days} days`;
+}
+
+/** Whether a quizzed study is due again (one never quizzed isn't on the schedule) */
+export const isDue = (study: Study, now = Date.now()) =>
+	Boolean(study.review && study.review.due <= now);
+
+/** The later of two review schedules */
+const laterReview = (a?: StudyReview, b?: StudyReview) => (!a ? b : !b ? a : b.at > a.at ? b : a);
+
+/**
  * Two copies of the notebook (this browser's and the account's) as one: per study, the copy
- * changed last wins, and a deletion counts as a change.
+ * changed last wins, and a deletion counts as a change. The review schedule merges on its own
+ * (the later quiz wins), so a quiz on one device never overwrites an edit made on another.
  */
 export function mergeStudies(a: Study[], b: Study[]): Study[] {
 	const byId = new Map<string, Study>();
 	for (const study of [...a, ...b]) {
 		const have = byId.get(study.id);
-		if (!have || study.updated > have.updated) byId.set(study.id, study);
+		const winner = !have || study.updated > have.updated ? study : have;
+		const review = laterReview(have?.review, study.review);
+		byId.set(study.id, review && !winner.deleted ? { ...winner, review } : winner);
 	}
 	return [...byId.values()].sort((x, y) => y.updated - x.updated);
 }

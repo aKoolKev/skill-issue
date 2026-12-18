@@ -240,6 +240,14 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   - **Quiz**: pick a side; any move you noted counts, and the other side picks one of your noted
     replies at random, so each run can take a different branch. Show the note (a hint) or Show
     me (the move as an arrow); first-try score at the end.
+  - **Review schedule** (spaced repetition, the blunder cards' boxes): a finished quiz sets when
+    the study comes back (`reviewStudy` in `$lib/notebook.ts`). All first try moves it up a box
+    (10 min, 1, 3, 7, 14, 30 days); one slip at 80%+ keeps its box; worse starts over. Saved on
+    the study as `review` without touching `updated`, and merged on its own (the later quiz wins),
+    so a quiz on one device never overwrites an edit on another (`mergeStudies`).
+  - The Notebook list shows **Due for review** with a Quiz link (`?quiz` opens the quiz as the
+    study's side), and each quizzed study says when it's back. Never-quizzed studies aren't
+    scheduled.
   - PGN in and out keeps branches as (variations) (`movetext`, `readMovetext`; chess.js drops
     them on import).
   - A FEN and PGN panel beside the board, live: the position being laid out in Set up; the PGN
