@@ -21,6 +21,9 @@ import {
 	playOn,
 	promote,
 	withMarksOn,
+	withBranchLabel,
+	branchStart,
+	within,
 	withNoteOn,
 	marksOn,
 	type LinePath
@@ -139,6 +142,22 @@ describe('branches', () => {
 		const cut = deleteFrom(both.s, [], 2);
 		expect(sans(cut.study.moves)).toEqual(['e4', 'e5']);
 		expect(branchesAt(cut.study.moves, [], 1)).toHaveLength(3);
+	});
+	it('names a branch, and knows where it starts', () => {
+		const named = withBranchLabel(both.s, [[1, 1]], ' French ');
+		expect(named.moves[1].variations?.[1][0].label).toBe('French');
+		expect(withBranchLabel(named, [[1, 1]], '').moves[1].variations?.[1][0].label).toBeUndefined();
+		expect(branchStart([[1, 0]])).toBe(1);
+		expect(
+			within(
+				[
+					[1, 0],
+					[2, 0]
+				],
+				[[1, 0]]
+			)
+		).toBe(true);
+		expect(within([], [[1, 0]])).toBe(false);
 	});
 	it('writes and reads branches as PGN', () => {
 		const s = withNoteOn(sicilian.s, sicilian.path, 3, 'Open Sicilian');
