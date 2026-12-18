@@ -173,6 +173,14 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   Stockfish (Easy, Club, Strong: `strength()` from `$lib/rematch.ts`), from the start or a pasted
   FEN or PGN. Take back, flip, new game. The moves, PGN (with headers, and SetUp/FEN for a set-up
   position) and FEN update as you play, each one tap to copy.
+- **Guess the move** (`/tools/guess`, `$lib/guess.ts`): play through a real master game from one
+  side and guess each of its moves. Pick a side and an opening (or Surprise me); `findGame` asks
+  Lichess's masters database (`explorer.lichess.ovh`, in the CSP) for the top games after that
+  opening and takes one your side didn't lose. Guessing starts past the opening (move 7 at the
+  earliest), up to 20 guesses. The master's move scores 3; a different one is judged by Stockfish
+  (`verdict`: within 3% winning chances of the master's move is as good, 2; within 8% playable,
+  1). Your move shows as an arrow beside theirs. Players stay hidden until the end, which lists
+  every guess; your best % is kept on this device.
 - **Woodpecker** (`/tools/woodpecker`, `$lib/woodpecker.ts`): the Woodpecker Method. Pick a
   theme (any tactic, forks, pins, mate in 2...), difficulty and size (20/30/50); the set comes in
   one request from Lichess's puzzle batch API (`puzzleBatch` in `$lib/puzzles.ts`) and is kept on

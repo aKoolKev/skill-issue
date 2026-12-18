@@ -14,6 +14,7 @@
 		Crosshair,
 		NotebookPen,
 		NotebookText,
+		ScanEye,
 		ShieldAlert,
 		TimerReset,
 		Wrench
@@ -44,6 +45,12 @@
 			icon: Brain,
 			title: 'Calculation drill',
 			text: 'A forcing line three or more moves deep. The pieces stay put: work it out in your head, type the whole line, then check it move by move. Builds the habit of calculating before you touch a piece.'
+		},
+		{
+			href: resolve('/tools/guess'),
+			icon: ScanEye,
+			title: 'Guess the move',
+			text: 'Play through a real master game from one side and guess each move before it’s shown. Stockfish gives part marks when yours is as good. Trains quiet moves and plans, the part of chess puzzles skip.'
 		},
 		{
 			href: resolve('/tools/endgames'),
