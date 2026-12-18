@@ -1,5 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import PinControls from '$lib/components/PinControls.svelte';
+	import { pins } from '$lib/pins.svelte';
+	import { pinnedFirst } from '$lib/pins';
 	import {
 		ArrowRight,
 		BookOpenCheck,
@@ -64,7 +69,37 @@
 			text: 'A two-sided clock for games over the board, with the usual time controls or your own. The far half turns upside down so your opponent can read it, and the screen stays on while it runs.'
 		}
 	];
+
+	onMount(() => void pins.open(Boolean(page.data.user)));
+	// Your pinned tools first, in the order you arranged them
+	const sorted = $derived(pinnedFirst(tools, pins.list('tools'), (t) => t.title));
 </script>
+
+{#snippet card(tool: (typeof tools)[number])}
+	<li
+		class="group relative flex h-full flex-col gap-3 card preset-filled-surface-100-900 p-5 transition-colors hover:preset-filled-surface-200-800"
+	>
+		<div class="flex items-start justify-between gap-2">
+			<span class="flex size-11 items-center justify-center rounded-full preset-tonal">
+				<tool.icon class="size-5 text-accent-icon" aria-hidden="true" />
+			</span>
+			<PinControls scope="tools" id={tool.title} name={tool.title} />
+		</div>
+		<h2 class="h4">
+			<!-- The whole card is the link (its ::after covers the card); the pin buttons sit above it -->
+			<a href={tool.href} class="after:absolute after:inset-0 after:rounded-container"
+				>{tool.title}</a
+			>
+		</h2>
+		<p class="text-sm text-muted">{tool.text}</p>
+		<span
+			class="mt-auto flex items-center gap-1 text-sm font-semibold text-accent"
+			aria-hidden="true"
+		>
+			Open <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+		</span>
+	</li>
+{/snippet}
 
 <svelte:head>
 	<title>Tools · Skill Issue</title>
@@ -78,23 +113,16 @@
 		<p class="text-muted">Practice with no account needed.</p>
 	</header>
 
+	{#if sorted.pinned.length}
+		<section class="flex flex-col gap-3" aria-labelledby="pinned-tools">
+			<h2 id="pinned-tools" class="text-sm font-semibold text-muted">Pinned</h2>
+			<ul class="grid gap-3 sm:grid-cols-2">
+				{#each sorted.pinned as tool (tool.href)}{@render card(tool)}{/each}
+			</ul>
+		</section>
+		<h2 class="text-sm font-semibold text-muted">All tools</h2>
+	{/if}
 	<ul class="grid gap-3 sm:grid-cols-2">
-		{#each tools as tool (tool.href)}
-			<li>
-				<a
-					href={tool.href}
-					class="group flex h-full flex-col gap-3 card preset-filled-surface-100-900 p-5 transition-colors hover:preset-filled-surface-200-800"
-				>
-					<span class="flex size-11 items-center justify-center rounded-full preset-tonal">
-						<tool.icon class="size-5 text-accent-icon" aria-hidden="true" />
-					</span>
-					<h2 class="h4">{tool.title}</h2>
-					<p class="text-sm text-muted">{tool.text}</p>
-					<span class="mt-auto flex items-center gap-1 text-sm font-semibold text-accent">
-						Open <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
-					</span>
-				</a>
-			</li>
-		{/each}
+		{#each sorted.rest as tool (tool.href)}{@render card(tool)}{/each}
 	</ul>
 </main>

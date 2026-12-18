@@ -9,6 +9,12 @@
 	import { OPENINGS } from '$lib/data/openingGuide';
 	import { CATEGORIES, CONCEPTS, type Category } from '$lib/data/library';
 	import { library } from '$lib/library.svelte';
+	import { onMount } from 'svelte';
+	import PinControls from '$lib/components/PinControls.svelte';
+	import { pins } from '$lib/pins.svelte';
+	import { pinnedFirst } from '$lib/pins';
+
+	onMount(() => void pins.open(Boolean(page.data.user)));
 
 	// Two sections, picked at the top: Topics (chess ideas every player should know, grouped by
 	// kind, with a quiz to drill them) and Openings & defences (OpeningGuide). ?section=openings
@@ -33,6 +39,8 @@
 					`${c.name} ${c.summary}`.toLowerCase().includes(query.trim().toLowerCase()))
 		)
 	);
+	// Your pinned topics first, in the order you arranged them
+	const sorted = $derived(pinnedFirst(shown, pins.list('topics'), (c) => c.id));
 	const learnedCount = $derived(CONCEPTS.filter((c) => library.learned(c.id)).length);
 
 	function go(params: Record<string, string>) {
@@ -50,6 +58,35 @@
 	const quizHref = $derived(resolve('/library/quiz') + (category ? `?category=${category}` : ''));
 	const categories = Object.entries(CATEGORIES) as [Category, (typeof CATEGORIES)[Category]][];
 </script>
+
+{#snippet topic(concept: (typeof CONCEPTS)[number])}
+	<li
+		class="relative flex h-full flex-col gap-2 card preset-filled-surface-100-900 p-4 transition-colors hover:preset-filled-surface-200-800"
+	>
+		<div class="flex items-start justify-between gap-2">
+			<h2 class="text-base font-semibold">
+				<!-- The whole card is the link (its ::after covers the card); the pin buttons sit above it -->
+				<a
+					href={resolve('/library/[id]', { id: concept.id })}
+					class="after:absolute after:inset-0 after:rounded-container">{concept.name}</a
+				>
+			</h2>
+			<div class="flex shrink-0 items-center gap-1">
+				{#if library.learned(concept.id)}
+					<CircleCheck class="size-5 shrink-0 text-tint-success" aria-label="Learned" />
+				{/if}
+				<PinControls scope="topics" id={concept.id} name={concept.name} />
+			</div>
+		</div>
+		<p class="text-sm text-muted">{concept.summary}</p>
+		<div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+			<span class="chip preset-tonal text-xs">{CATEGORIES[concept.category].label}</span>
+			{#if concept.puzzle}
+				<span class="chip preset-accent-soft text-xs"><Puzzle class="size-3" /> Puzzle</span>
+			{/if}
+		</div>
+	</li>
+{/snippet}
 
 <svelte:head>
 	<title>Library · Skill Issue</title>
@@ -134,31 +171,17 @@
 		</div>
 
 		{#if shown.length}
+			{#if sorted.pinned.length}
+				<section class="flex flex-col gap-3" aria-labelledby="pinned-topics">
+					<h2 id="pinned-topics" class="text-sm font-semibold text-muted">Pinned</h2>
+					<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						{#each sorted.pinned as concept (concept.id)}{@render topic(concept)}{/each}
+					</ul>
+				</section>
+				{#if sorted.rest.length}<h2 class="text-sm font-semibold text-muted">All topics</h2>{/if}
+			{/if}
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each shown as concept (concept.id)}
-					<li>
-						<a
-							href={resolve('/library/[id]', { id: concept.id })}
-							class="flex h-full flex-col gap-2 card preset-filled-surface-100-900 p-4 transition-colors hover:preset-filled-surface-200-800"
-						>
-							<div class="flex items-start justify-between gap-2">
-								<h2 class="text-base font-semibold">{concept.name}</h2>
-								{#if library.learned(concept.id)}
-									<CircleCheck class="size-5 shrink-0 text-tint-success" aria-label="Learned" />
-								{/if}
-							</div>
-							<p class="text-sm text-muted">{concept.summary}</p>
-							<div class="mt-auto flex flex-wrap gap-1.5 pt-1">
-								<span class="chip preset-tonal text-xs">{CATEGORIES[concept.category].label}</span>
-								{#if concept.puzzle}
-									<span class="chip preset-accent-soft text-xs"
-										><Puzzle class="size-3" /> Puzzle</span
-									>
-								{/if}
-							</div>
-						</a>
-					</li>
-				{/each}
+				{#each sorted.rest as concept (concept.id)}{@render topic(concept)}{/each}
 			</ul>
 		{:else}
 			<p class="card preset-filled-surface-100-900 p-5 text-muted">Nothing matches “{query}”.</p>

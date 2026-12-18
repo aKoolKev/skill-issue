@@ -6,6 +6,8 @@
 	import { resolve } from '$app/paths';
 	import { Target } from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
+	import PinControls from '$lib/components/PinControls.svelte';
+	import { pins } from '$lib/pins.svelte';
 	import { GROUPS, OPENINGS, type GuideGroup, type GuideOpening } from '$lib/data/openingGuide';
 
 	let { query = '' }: { query?: string } = $props();
@@ -32,13 +34,54 @@
 
 	const groups = Object.entries(GROUPS) as [GuideGroup, (typeof GROUPS)[GuideGroup]][];
 	const q = $derived(query.trim().toLowerCase());
+	const matches = (o: GuideOpening) =>
+		!q || `${o.name} ${o.idea} ${o.moves}`.toLowerCase().includes(q);
+	// Pinned openings get their own section at the top, in the order you arranged them
+	const pinned = $derived(
+		pins
+			.list('openings')
+			.flatMap((id) => OPENINGS.filter((o) => o.id === id))
+			.filter(matches)
+	);
 	const shown = (group: GuideGroup) =>
-		OPENINGS.filter(
-			(o) => o.group === group && (!q || `${o.name} ${o.idea} ${o.moves}`.toLowerCase().includes(q))
-		);
-	const any = $derived(groups.some(([g]) => shown(g).length));
+		OPENINGS.filter((o) => o.group === group && matches(o) && !pins.has('openings', o.id));
+	const any = $derived(pinned.length > 0 || groups.some(([g]) => shown(g).length));
 </script>
 
+{#snippet card(o: GuideOpening)}
+	{@const pos = position(o)}
+	{@const side = GROUPS[o.group].side}
+	<li class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
+		<div class="flex items-start gap-3">
+			<div class="w-24 shrink-0 overflow-hidden rounded-base">
+				<Board fen={pos.fen} lastMove={pos.last} orientation={side} coordinates={false} />
+			</div>
+			<div class="flex min-w-0 flex-1 flex-col gap-1">
+				<div class="flex items-start justify-between gap-1">
+					<h3 class="text-base font-semibold">{o.name}</h3>
+					<PinControls scope="openings" id={o.id} name={o.name} class="-mt-1 -mr-2" />
+				</div>
+				<p class="font-mono text-xs text-muted">{numbered(o.moves)}</p>
+			</div>
+		</div>
+		<p class="text-sm">{o.idea}</p>
+		{#if o.drill}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
+			<a href={drillHref(o)} class="mt-auto btn self-start preset-tonal btn-sm">
+				<Target class="size-4" /> Drill it as {side === 'white' ? 'White' : 'Black'}
+			</a>
+		{/if}
+	</li>
+{/snippet}
+
+{#if pinned.length}
+	<section class="flex flex-col gap-3" aria-labelledby="group-pinned">
+		<h2 id="group-pinned" class="h4">Pinned</h2>
+		<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			{#each pinned as o (o.id)}{@render card(o)}{/each}
+		</ul>
+	</section>
+{/if}
 {#each groups as [group, info] (group)}
 	{@const list = shown(group)}
 	{#if list.length}
@@ -49,30 +92,7 @@
 			</div>
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each list as o (o.id)}
-					{@const pos = position(o)}
-					<li class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
-						<div class="flex items-start gap-3">
-							<div class="w-24 shrink-0 overflow-hidden rounded-base">
-								<Board
-									fen={pos.fen}
-									lastMove={pos.last}
-									orientation={info.side}
-									coordinates={false}
-								/>
-							</div>
-							<div class="flex min-w-0 flex-col gap-1">
-								<h3 class="text-base font-semibold">{o.name}</h3>
-								<p class="font-mono text-xs text-muted">{numbered(o.moves)}</p>
-							</div>
-						</div>
-						<p class="text-sm">{o.idea}</p>
-						{#if o.drill}
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query -->
-							<a href={drillHref(o)} class="mt-auto btn self-start preset-tonal btn-sm">
-								<Target class="size-4" /> Drill it as {info.side === 'white' ? 'White' : 'Black'}
-							</a>
-						{/if}
-					</li>
+					{@render card(o)}
 				{/each}
 			</ul>
 		</section>

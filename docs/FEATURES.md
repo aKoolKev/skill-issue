@@ -135,6 +135,15 @@ flowchart TD
   calm rate or worse, it says so with a tip (an increment and a time budget, or a two-second
   blunder check). With too few moves in a hurry, it says that instead of guessing.
 
+## Pins
+
+- A pin on every card in Tools, Library topics, Openings & defences and the Notebook puts it in a
+  **Pinned** section at the top. Pinned cards get ‹ › to rearrange them.
+- Saved on the device and, signed in, on the account (`$lib/pins.ts`, `$lib/pins.svelte.ts`,
+  `/api/pins`: one `player_data` row with an empty player, like the Notebook). The copy changed
+  last wins. Pins for things that no longer exist are skipped.
+- Cards are one link (a stretched `::after`) so the pin buttons can sit on top of them.
+
 ## Tools
 
 Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
