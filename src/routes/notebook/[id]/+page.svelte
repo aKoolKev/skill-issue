@@ -14,9 +14,11 @@
 		Copy,
 		Eye,
 		FlipVertical2,
+		GitBranch,
 		Lightbulb,
 		RotateCcw,
 		Trash2,
+		Star,
 		Undo2,
 		Upload
 	} from '@lucide/svelte';
@@ -36,8 +38,6 @@
 		START_FEN,
 		importText,
 		moveNumber,
-		noteAt,
-		playAt,
 		positionProblem,
 		positions,
 		sameMove,
@@ -45,11 +45,21 @@
 		studyPgn,
 		titleOf,
 		turnOf,
-		withNote,
 		type NoteMove,
 		type Side,
 		type Study
 	} from '$lib/notebook';
+	import {
+		branchesAt,
+		countMoves,
+		deleteFrom,
+		lineOf,
+		noteOn,
+		playOn,
+		promote,
+		withNoteOn,
+		type LinePath
+	} from '$lib/noteTree';
 
 	// One Notebook study ($lib/notebook.ts). Four modes: Set up (lay out the starting position),
 	// Write (play the line and write a note on each position), Play through (step along reading
@@ -64,7 +74,10 @@
 
 	const id = $derived(page.params.id ?? '');
 	const study = $derived(notebook.byId(id));
-	const steps = $derived(study ? positions(study) : []);
+	// The line on the board: the main line, or the branches picked at each fork ($lib/noteTree.ts)
+	let path = $state<LinePath>([]);
+	const line = $derived(study ? lineOf(study.moves, path) : []);
+	const steps = $derived(study ? positions({ start: study.start, moves: line }) : []);
 	const last = $derived(steps.length - 1);
 
 	let mode = $state<Mode>('play');
@@ -97,7 +110,10 @@
 		mode = next;
 		if (next === 'setup' && study) startSetup(study);
 		if (next === 'quiz') resetQuiz();
-		if (next === 'play') step = 0;
+		if (next === 'play') {
+			step = 0;
+			path = [];
+		}
 		step = Math.min(step, last);
 	}
 
@@ -132,6 +148,7 @@
 		if (!study || problem) return;
 		update({ ...study, start: draft, startNote: study.startNote, moves: [] });
 		step = 0;
+		path = [];
 		mode = 'write';
 	}
 
@@ -145,44 +162,85 @@
 		source = '';
 		loadError = '';
 		step = 0;
+		path = [];
 		mode = read.moves.length ? 'play' : 'write';
 	}
 
 	// ── Write ───────────────────────────────────────────────────────────
-	let dropped = $state<{ at: number; moves: NoteMove[] } | null>(null);
+	/** The study before the last delete, so it can be put back */
+	let undo = $state<{ study: Study; path: LinePath; step: number; count: number } | null>(null);
 
+	/** A move on the board: follows a noted move, adds to the line, or starts a branch */
 	function record(uci: string) {
-		if (!study) return;
-		const played = playAt(study, step, uci);
+		if (!study || !steps[step]) return;
+		const played = playOn(study, path, step, steps[step].fen, uci);
 		if (!played) {
 			revision += 1;
 			return;
 		}
 		if (played.study !== study) update(played.study);
-		dropped = played.dropped.length ? { at: step, moves: played.dropped } : null;
+		path = played.path;
 		step += 1;
-	}
-
-	function undoDrop() {
-		if (!study || !dropped) return;
-		update({ ...study, moves: [...study.moves.slice(0, dropped.at), ...dropped.moves] });
-		step = dropped.at;
-		dropped = null;
+		undo = null;
 	}
 
 	function deleteFromHere() {
-		if (!study || step >= study.moves.length) return;
-		dropped = { at: step, moves: study.moves.slice(step) };
-		update({ ...study, moves: study.moves.slice(0, step) });
+		if (!study || step >= line.length) return;
+		const cut = deleteFrom(study, path, step);
+		undo = {
+			study,
+			path,
+			step,
+			count: countMoves(study.moves) - countMoves(cut.study.moves)
+		};
+		update(cut.study);
+		path = cut.path;
 	}
 
-	const note = $derived(study ? noteAt(study, step) : '');
-	const setNote = (text: string) => study && update(withNote(study, step, text));
+	function undoDelete() {
+		if (!undo) return;
+		update({ ...undo.study, updated: Date.now() });
+		path = undo.path;
+		step = undo.step;
+		undo = null;
+	}
+
+	/** The branch this line takes at the current fork becomes the main line */
+	function makeMain() {
+		if (!study || !forkStep) return;
+		const p = promote(study, path, forkStep - 1);
+		update(p.study);
+		path = p.path;
+	}
+
+	const note = $derived(study ? noteOn(study, path, step) : '');
+	const setNote = (text: string) => study && update(withNoteOn(study, path, step, text));
+
+	/** The moves noted from this position, when there's more than one: the forks to pick from */
+	const forks = $derived(study ? branchesAt(study.moves, path, step) : []);
+	/** The last step where this line left the main line (a branch's first move), if it did */
+	const forkStep = $derived.by(() => {
+		if (!study || !path.length) return 0;
+		let offset = 0;
+		for (const [at] of path) offset += at;
+		return offset + 1;
+	});
+	function takeBranch(to: LinePath) {
+		path = to;
+		step += 1;
+		undo = null;
+	}
 
 	// ── Step controls (Write and Play through) ──────────────────────────
 	const go = (to: number) => {
 		step = Math.max(0, Math.min(last, to));
-		dropped = null;
+		undo = null;
+	};
+	/** Jumps to a move in the move tree: that move's line, at that move */
+	const jump = (to: LinePath, at: number) => {
+		path = to;
+		step = at;
+		undo = null;
 	};
 
 	function onkeydown(event: KeyboardEvent) {
@@ -209,20 +267,30 @@
 	let lastNote = $state('');
 	let replyTimer: ReturnType<typeof setTimeout> | undefined;
 
+	// The quiz walks the study's branches: any move you noted counts, and the other side picks
+	// one of the replies you noted at random, so each run can take a different branch
+	let quizPath = $state<LinePath>([]);
+	let asked = $state(0);
+	const quizLine = $derived(study ? lineOf(study.moves, quizPath) : []);
+	const quizSteps = $derived(study ? positions({ start: study.start, moves: quizLine }) : []);
+	const hasBranches = $derived(Boolean(study?.moves.some((m) => m.variations?.length)));
+	const mainSteps = $derived(study ? positions(study) : []);
 	const myMoves = $derived(
-		study ? study.moves.filter((_, i) => turnOf(steps[i]?.fen ?? START_FEN) === quizSide) : []
+		study ? study.moves.filter((_, i) => turnOf(mainSteps[i]?.fen ?? START_FEN) === quizSide) : []
 	);
-	const quizDone = $derived(Boolean(study) && quizStep >= (study?.moves.length ?? 0));
-	const quizTurn = $derived(turnOf(steps[quizStep]?.fen ?? START_FEN));
+	const quizDone = $derived(Boolean(study) && quizStep >= quizLine.length);
+	const quizTurn = $derived(turnOf(quizSteps[quizStep]?.fen ?? START_FEN));
 	const yourMove = $derived(!quizDone && quizTurn === quizSide);
-	const expected = $derived(study?.moves[quizStep]);
+	const expected = $derived(quizLine[quizStep]);
 
 	function resetQuiz(side = quizSide) {
 		clearTimeout(replyTimer);
 		quizSide = side;
 		quizStep = 0;
+		quizPath = [];
 		missed = 0;
 		firstTry = 0;
+		asked = 0;
 		lastNote = '';
 		clearTry();
 		if (study && study.orientation !== side) update({ ...study, orientation: side });
@@ -236,11 +304,14 @@
 		wrong = false;
 	}
 
-	/** The other side plays the study's move after a moment */
+	/** The other side plays one of the study's moves here, after a moment */
 	function reply() {
 		clearTimeout(replyTimer);
 		replyTimer = setTimeout(() => {
-			if (mode !== 'quiz' || quizDone || yourMove) return;
+			if (mode !== 'quiz' || quizDone || yourMove || !study) return;
+			const options = branchesAt(study.moves, quizPath, quizStep);
+			const pick = options[Math.floor(Math.random() * options.length)];
+			if (pick) quizPath = pick.path;
 			quizStep += 1;
 			clearTry();
 			reply();
@@ -249,12 +320,15 @@
 
 	function answer(uci: string) {
 		if (!expected || !study) return;
-		if (sameMove(uci, expected.uci)) {
+		const found = branchesAt(study.moves, quizPath, quizStep).find((b) => sameMove(uci, b.uci));
+		if (found) {
 			if (!missedHere && !showMove) firstTry += 1;
+			asked += 1;
+			quizPath = found.path;
 			quizStep += 1;
 			// The last move of the line is a little win; any other right move a tick
-			buzz(quizStep >= study.moves.length ? 'win' : 'right');
-			lastNote = noteAt(study, quizStep);
+			buzz(quizStep >= quizLine.length ? 'win' : 'right');
+			lastNote = noteOn(study, quizPath, quizStep);
 			clearTry();
 			reply();
 		} else {
@@ -267,8 +341,11 @@
 	}
 
 	// ── The board in each mode ──────────────────────────────────────────
-	const shown = $derived(mode === 'quiz' ? quizStep : step);
-	const position = $derived(steps[Math.min(shown, last)]);
+	const position = $derived(
+		mode === 'quiz'
+			? quizSteps[Math.min(quizStep, quizSteps.length - 1)]
+			: steps[Math.min(step, last)]
+	);
 	const movable = $derived.by<Side | undefined>(() => {
 		if (!position) return undefined;
 		if (mode === 'write') return turnOf(position.fen);
@@ -352,27 +429,76 @@
 	</SegmentedControl>
 {/snippet}
 
-{#snippet moveList(current: number, clickable: boolean)}
+<!-- The moves as a tree: the main line in a row, each branch indented under the move it
+     replaces, in brackets like a book. Tap any move to go there. -->
+{#snippet moveList()}
 	{#if study?.moves.length}
-		<ol class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm" aria-label="Moves">
-			{#each study.moves as move, i (i)}
-				<li class="flex items-center gap-1">
-					{#if label(i)}<span class="text-muted tabular-nums">{label(i)}</span>{/if}
-					<button
-						type="button"
-						class="chip font-mono {current === i + 1
-							? 'preset-accent'
-							: 'preset-tonal'} {move.note.trim() ? 'underline decoration-dotted' : ''}"
-						disabled={!clickable}
-						aria-current={current === i + 1 ? 'step' : undefined}
-						title={move.note.trim() ? 'Has a note' : undefined}
-						onclick={() => go(i + 1)}>{move.san}</button
-					>
-				</li>
-			{/each}
-		</ol>
+		<div
+			class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm"
+			role="list"
+			aria-label="Moves"
+		>
+			{@render branch(study.moves, [], 0)}
+		</div>
+		{#if hasBranches}
+			<p class="text-xs text-muted">Indented lines are branches. Tap a move to follow it.</p>
+		{/if}
 	{:else}
 		<p class="text-sm text-muted">No moves yet.</p>
+	{/if}
+{/snippet}
+
+{#snippet branch(moves: NoteMove[], base: LinePath, ply: number)}
+	{#each moves as move, i (i)}
+		{@const at = ply + i}
+		{@const current = line[step - 1] === move}
+		{@const number = study ? moveNumber(study.start, at) : null}
+		<span class="flex items-center gap-1" role="listitem">
+			{#if number && (number.white || i === 0 || moves[i - 1]?.variations?.length || moves[i - 1]?.note.trim())}
+				<span class="text-muted tabular-nums">{number.number}{number.white ? '.' : '…'}</span>
+			{/if}
+			<button
+				type="button"
+				class="chip font-mono {current
+					? 'preset-accent'
+					: base.length
+						? 'hover:preset-tonal'
+						: 'preset-tonal'} {move.note.trim() ? 'underline decoration-dotted' : ''}"
+				aria-current={current ? 'step' : undefined}
+				title={move.note.trim() ? 'Has a note' : undefined}
+				onclick={() => jump(base, at + 1)}>{move.san}</button
+			>
+		</span>
+		{#each move.variations ?? [] as variation, v (v)}
+			<div
+				class="my-0.5 flex basis-full flex-wrap items-center gap-x-1 gap-y-1 border-l-2 border-primary-500/40 pl-2 text-[0.8125rem]"
+				role="list"
+				aria-label="Branch"
+			>
+				{@render branch(variation, [...base, [i, v]], at)}
+			</div>
+		{/each}
+	{/each}
+{/snippet}
+
+<!-- When more than one move was noted from here: pick which one to follow -->
+{#snippet forkPicker()}
+	{#if forks.length > 1}
+		<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Moves noted from here">
+			<span class="flex items-center gap-1 text-sm text-muted">
+				<GitBranch class="size-4" aria-hidden="true" /> Next:
+			</span>
+			{#each forks as fork (fork.uci)}
+				{@const taken = line[step]?.uci === fork.uci}
+				<button
+					type="button"
+					class="chip font-mono {taken ? 'preset-accent' : 'preset-tonal'}"
+					aria-pressed={taken}
+					onclick={() => takeBranch(taken ? path : fork.path)}
+					>{fork.san}{#if fork.main}<span class="sr-only"> (main line)</span>{/if}</button
+				>
+			{/each}
+		</div>
 	{/if}
 {/snippet}
 
@@ -550,7 +676,8 @@
 						</button>
 						{#if study.moves.length && !unchanged}
 							<p class="text-xs text-muted">
-								A new position starts a fresh line: the {study.moves.length} moves recorded so far go.
+								A new position starts a fresh line: the {countMoves(study.moves)} moves recorded so far
+								go.
 							</p>
 						{/if}
 					</section>
@@ -586,7 +713,7 @@
 						<label for="study-note" class="text-base font-semibold">
 							{step === 0
 								? 'Note on the starting position'
-								: `Note after ${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${study.moves[step - 1].san}`}
+								: `Note after ${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${line[step - 1].san}`}
 						</label>
 						<NoteEditor
 							id="study-note"
@@ -594,11 +721,12 @@
 								? 'What’s going on here? What’s the plan?'
 								: 'Why this move? What does it threaten, what does it stop?'}
 							value={note}
-							move={step ? study.moves[step - 1].san : undefined}
+							move={step ? line[step - 1].san : undefined}
 							onchange={(text) => setNote(text)}
 						/>
 						<p class="text-xs text-muted">
-							Moves follow the rules, as in a game: play either side to add one. To move pieces
+							Moves follow the rules, as in a game: play either side to add one. Play a different
+							move from any position to start a branch; the line you had stays. To move pieces
 							anywhere, use Set up. Saved as you type.
 						</p>
 					</section>
@@ -607,21 +735,32 @@
 						class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4"
 						aria-label="The line"
 					>
-						{@render moveList(step, true)}
-						{#if dropped}
+						{@render moveList()}
+						{@render forkPicker()}
+						{#if undo}
 							<p class="flex flex-wrap items-center gap-2 text-sm" role="status">
-								Removed {dropped.moves.length}
-								{dropped.moves.length === 1 ? 'move' : 'moves'}.
-								<button type="button" class="btn preset-tonal btn-sm" onclick={undoDrop}
+								Removed {undo.count}
+								{undo.count === 1 ? 'move' : 'moves'}.
+								<button type="button" class="btn preset-tonal btn-sm" onclick={undoDelete}
 									><Undo2 class="size-4" /> Undo</button
 								>
 							</p>
-						{:else if step < study.moves.length}
-							<button
-								type="button"
-								class="btn self-start preset-tonal btn-sm"
-								onclick={deleteFromHere}><Trash2 class="size-4" /> Delete moves from here</button
-							>
+						{:else if step < line.length || path.length}
+							<div class="flex flex-wrap gap-2">
+								{#if path.length}
+									<button type="button" class="btn preset-tonal btn-sm" onclick={makeMain}
+										><Star class="size-4" /> Make this the main line</button
+									>
+								{/if}
+								{#if step < line.length}
+									<button type="button" class="btn preset-tonal btn-sm" onclick={deleteFromHere}
+										><Trash2 class="size-4" />
+										{forkStep === step + 1
+											? 'Delete this branch'
+											: 'Delete moves from here'}</button
+									>
+								{/if}
+							</div>
 						{/if}
 					</section>
 				{:else if mode === 'play'}
@@ -633,7 +772,7 @@
 						<p class="text-xs font-semibold tracking-wide text-muted uppercase">
 							{step === 0
 								? 'Start'
-								: `${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${study.moves[step - 1].san}`}
+								: `${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${line[step - 1].san}`}
 						</p>
 						{#if note.trim()}
 							<!-- Each step's note eases in as you step to it -->
@@ -645,7 +784,8 @@
 						{/if}
 					</section>
 					<section class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4">
-						{@render moveList(step, true)}
+						{@render forkPicker()}
+						{@render moveList()}
 						<p class="text-xs text-muted">← and → step through.</p>
 					</section>
 					{#if !study.moves.length && !study.startNote.trim()}
@@ -665,6 +805,12 @@
 						],
 						resetQuiz
 					)}
+					{#if hasBranches && myMoves.length}
+						<p class="text-sm text-muted">
+							<GitBranch class="inline size-4 align-[-2px]" aria-hidden="true" /> Any move you noted counts.
+							The other side picks one of your noted replies at random, so go again to meet every branch.
+						</p>
+					{/if}
 					{#if !myMoves.length}
 						<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-5">
 							<p>
@@ -681,7 +827,7 @@
 						>
 							<h2 class="h4">Done</h2>
 							<p>
-								<strong class="text-2xl tabular-nums">{firstTry} / {myMoves.length}</strong>
+								<strong class="text-2xl tabular-nums">{firstTry} / {asked}</strong>
 								<span class="text-muted">found first try</span>
 							</p>
 							{#if lastNote.trim()}<NoteText note={lastNote} />{/if}
@@ -706,14 +852,14 @@
 									{/if}
 								</p>
 							{/key}
-							{#if showHint && noteAt(study, quizStep).trim()}
-								<NoteText note={noteAt(study, quizStep)} />
+							{#if showHint && noteOn(study, quizPath, quizStep).trim()}
+								<NoteText note={noteOn(study, quizPath, quizStep)} />
 							{:else if lastNote.trim()}
 								<NoteText note={lastNote} class="text-muted" />
 							{/if}
 							{#if yourMove}
 								<div class="flex flex-wrap gap-2">
-									{#if noteAt(study, quizStep).trim() && !showHint}
+									{#if noteOn(study, quizPath, quizStep).trim() && !showHint}
 										<button
 											type="button"
 											class="btn preset-tonal btn-sm"
