@@ -15,6 +15,8 @@
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import ShareApp from '$lib/components/ShareApp.svelte';
+	import OutageBanner from '$lib/components/OutageBanner.svelte';
+	import { outages } from '$lib/outages.svelte';
 	import { APP_NAME } from '$lib/title';
 	import { toaster } from '$lib/toaster';
 
@@ -63,6 +65,8 @@
 	});
 	// A tick on every button, menu item and nav tab on phones ($lib/haptics.ts)
 	onMount(hapticsEverywhere);
+	// Whether chess.com and Lichess are answering, for the banner under the header
+	onMount(() => outages.start());
 
 	// Page changes cross-fade (the View Transitions API, where the browser has it; layout.css
 	// times it and turns it off with reduced motion). Not for a change of query or hash only.
@@ -120,25 +124,14 @@
      in the stretching row, so a short page still has its footer at the bottom of the screen -->
 <div class="grid min-h-[calc(100dvh-var(--header-h))] grid-rows-[1fr_auto] pb-20 md:pb-0">
 	<div class="min-w-0">
+		<OutageBanner />
 		{@render children()}
 	</div>
 
-	<!-- Credits: chess.com's terms ask for attribution, and Stockfish and the opening names are
-	     other people's open work -->
+	<!-- Who made what (Stockfish, the board, pieces, data) is on /credits; the footer only says the
+	     app isn't chess.com's or Lichess's, since their names are all over it -->
 	<footer class="border-t border-surface-200-800 px-4 py-6 text-center text-xs text-muted">
-		<p>
-			Games from chess.com’s and Lichess’s public APIs · Not affiliated with either · Analysis by
-			<a class="anchor" href="https://stockfishchess.org" target="_blank" rel="noreferrer"
-				>Stockfish</a
-			>
-			· Openings from
-			<a
-				class="anchor"
-				href="https://github.com/lichess-org/chess-openings"
-				target="_blank"
-				rel="noreferrer">lichess-org/chess-openings</a
-			>
-		</p>
+		<p>Not affiliated with chess.com or Lichess</p>
 		<ShareApp class="mt-2 text-xs" />
 		<p class="mt-1">
 			<a class="anchor" href={resolve('/terms')}>Terms</a> ·

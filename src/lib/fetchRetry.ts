@@ -14,6 +14,8 @@ export interface RetryOptions {
 	sleep?: (ms: number) => Promise<void>;
 }
 
+import { noteFailure, noteResponse } from './services';
+
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Whether an answer is worth trying again */
@@ -48,11 +50,18 @@ export async function fetchWithRetry(
 			res = await doFetch(url, init);
 		} catch (error) {
 			// No answer at all (offline, connection dropped)
-			if (attempt >= tries) throw error;
+			if (attempt >= tries) {
+				noteFailure(url, error);
+				throw error;
+			}
 			await sleep(backoff(attempt, baseMs, null, maxWaitMs));
 			continue;
 		}
-		if (!isRetryable(res.status) || attempt >= tries) return res;
+		if (!isRetryable(res.status) || attempt >= tries) {
+			// Tells the outage banner whether the service is answering ($lib/services.ts)
+			noteResponse(url, res.status);
+			return res;
+		}
 		await sleep(backoff(attempt, baseMs, res.headers.get('retry-after'), maxWaitMs));
 	}
 }

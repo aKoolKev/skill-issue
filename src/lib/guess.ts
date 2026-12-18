@@ -4,6 +4,7 @@
 // good. The old "solitaire chess" exercise from magazines and books.
 import { Chess } from 'chess.js';
 import type { Color } from './games';
+import { watchedFetch } from './services';
 
 export interface Opening {
 	value: string;
@@ -118,7 +119,7 @@ export function verdict(yours: number, masters: number, same: boolean): Verdict 
 const EXPLORER = 'https://explorer.lichess.ovh';
 
 async function getJson(url: string, signal?: AbortSignal) {
-	const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+	const response = await watchedFetch(url, { headers: { Accept: 'application/json' }, signal });
 	if (response.status === 429) throw new Error('Lichess is busy: try again in a minute');
 	if (!response.ok) throw new Error(`Lichess answered ${response.status}`);
 	return response.json();
@@ -139,7 +140,7 @@ export async function findGame(opening: Opening, side: Color, signal?: AbortSign
 		const pick = pickGame(games, side);
 		if (!pick) break;
 		games.splice(games.indexOf(pick), 1);
-		const response = await fetch(`${EXPLORER}/masters/pgn/${encodeURIComponent(pick.id)}`, {
+		const response = await watchedFetch(`${EXPLORER}/masters/pgn/${encodeURIComponent(pick.id)}`, {
 			signal
 		});
 		if (!response.ok) continue;
