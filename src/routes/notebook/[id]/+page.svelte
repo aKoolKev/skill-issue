@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Dialog, Portal, SegmentedControl, Switch } from '@skeletonlabs/skeleton-svelte';
+	import { Dialog, Menu, Portal, SegmentedControl, Switch } from '@skeletonlabs/skeleton-svelte';
 	import {
 		ArrowLeft,
 		Check,
@@ -13,6 +13,7 @@
 		ChevronRight,
 		Copy,
 		Eye,
+		EllipsisVertical,
 		Eraser,
 		FlipVertical2,
 		GitBranch,
@@ -21,6 +22,7 @@
 		RotateCcw,
 		Trash2,
 		Star,
+		Tag,
 		Undo2,
 		Upload
 	} from '@lucide/svelte';
@@ -62,6 +64,9 @@
 		noteOn,
 		playOn,
 		promote,
+		branchStart,
+		withBranchLabel,
+		within,
 		withNoteOn,
 		type LinePath
 	} from '$lib/noteTree';
@@ -214,6 +219,55 @@
 		path = undo.path;
 		step = undo.step;
 		undo = null;
+	}
+
+	/** The name of the line on the board: the last named branch it takes */
+	const lineName = $derived.by(() => {
+		if (!study) return '';
+		let name = '';
+		let seq = study.moves;
+		for (const [at, v] of path) {
+			const next = seq[at]?.variations?.[v];
+			if (!next) break;
+			if (next[0].label) name = next[0].label;
+			seq = next;
+		}
+		return name;
+	});
+
+	// ── Lines in the move list: name, promote or delete one from its own menu ──
+	let naming = $state<string | null>(null);
+	let nameDraft = $state('');
+	function renameBranch(fork: LinePath, label: string) {
+		if (!study) return;
+		update(withBranchLabel(study, fork, label));
+		naming = null;
+	}
+	function branchAction(action: string, fork: LinePath, label: string) {
+		if (!study) return;
+		if (action === 'name') {
+			nameDraft = label;
+			naming = JSON.stringify(fork);
+		} else if (action === 'main') {
+			const p = promote(study, fork, branchStart(fork));
+			update(p.study);
+			path = p.path;
+		} else if (action === 'delete') {
+			const start = branchStart(fork);
+			const cut = deleteFrom(study, fork, start);
+			undo = {
+				study,
+				path,
+				step,
+				count: countMoves(study.moves) - countMoves(cut.study.moves)
+			};
+			update(cut.study);
+			// Standing in the deleted line: step back to where it branched off
+			if (within(path, fork)) {
+				path = fork.slice(0, -1);
+				step = Math.min(step, start);
+			}
+		}
 	}
 
 	/** The branch this line takes at the current fork becomes the main line */
@@ -518,12 +572,85 @@
 			>
 		</span>
 		{#each move.variations ?? [] as variation, v (v)}
+			{@const fork = [...base, [i, v]] as LinePath}
+			{@const key = JSON.stringify(fork)}
 			<div
-				class="my-0.5 flex basis-full flex-wrap items-center gap-x-1 gap-y-1 border-l-2 border-primary-500/40 pl-2 text-[0.8125rem]"
-				role="list"
-				aria-label="Branch"
+				class="my-0.5 flex basis-full flex-col gap-1 border-l-2 pl-2 text-[0.8125rem] {within(
+					path,
+					fork
+				)
+					? 'border-primary-500'
+					: 'border-primary-500/30'}"
+				role="group"
+				aria-label={variation[0].label ? `Line: ${variation[0].label}` : 'Branch'}
 			>
-				{@render branch(variation, [...base, [i, v]], at)}
+				<!-- The line's name and its menu: name it, make it the main line, delete it -->
+				<div class="flex items-center gap-1">
+					{#if naming === key}
+						<form
+							class="flex flex-1 items-center gap-1"
+							onsubmit={(e) => {
+								e.preventDefault();
+								renameBranch(fork, nameDraft);
+							}}
+						>
+							<ClearableInput
+								class="flex-1"
+								inputClass="input-sm"
+								aria-label="Name of this line"
+								placeholder="e.g. Najdorf, If they take"
+								clearLabel="Clear the name"
+								maxlength={40}
+								bind:value={nameDraft}
+							/>
+							<button type="submit" class="btn preset-tonal btn-sm">Save</button>
+							<button
+								type="button"
+								class="btn btn-sm hover:preset-tonal"
+								onclick={() => (naming = null)}>Cancel</button
+							>
+						</form>
+					{:else}
+						{#if variation[0].label}
+							<span class="badge preset-accent-soft font-semibold">{variation[0].label}</span>
+						{/if}
+						{#if mode === 'write'}
+							<Menu onSelect={(d) => branchAction(d.value, fork, variation[0].label ?? '')}>
+								<Menu.Trigger
+									class="btn-icon btn-icon-sm hover:preset-tonal"
+									aria-label="Line options: {variation[0].label ||
+										`the branch with ${variation[0].san}`}"
+									title="Name, promote or delete this line"
+								>
+									<EllipsisVertical class="size-4" />
+								</Menu.Trigger>
+								<Portal>
+									<Menu.Positioner class="z-50!">
+										<Menu.Content class="card preset-filled-surface-100-900 p-1 shadow-xl">
+											<Menu.Item value="name" class="flex items-center gap-2 px-2 py-1.5">
+												<Tag class="size-4" /><Menu.ItemText>
+													{variation[0].label ? 'Rename this line' : 'Name this line'}
+												</Menu.ItemText>
+											</Menu.Item>
+											<Menu.Item value="main" class="flex items-center gap-2 px-2 py-1.5">
+												<Star class="size-4" /><Menu.ItemText>Make it the main line</Menu.ItemText>
+											</Menu.Item>
+											<Menu.Item
+												value="delete"
+												class="flex items-center gap-2 px-2 py-1.5 text-danger"
+											>
+												<Trash2 class="size-4" /><Menu.ItemText>Delete this line</Menu.ItemText>
+											</Menu.Item>
+										</Menu.Content>
+									</Menu.Positioner>
+								</Portal>
+							</Menu>
+						{/if}
+					{/if}
+				</div>
+				<div class="flex flex-wrap items-center gap-x-1 gap-y-1" role="list">
+					{@render branch(variation, fork, at)}
+				</div>
 			</div>
 		{/each}
 	{/each}
@@ -893,7 +1020,9 @@
 						aria-live="polite"
 						aria-label="Note"
 					>
-						<p class="text-xs font-semibold tracking-wide text-muted uppercase">
+						<p class="flex flex-wrap items-center gap-2 font-mono text-sm font-semibold text-muted">
+							{#if lineName}<span class="badge preset-accent-soft normal-case">{lineName}</span
+								>{/if}
 							{step === 0
 								? 'Start'
 								: `${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${line[step - 1].san}`}

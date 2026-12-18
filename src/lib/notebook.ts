@@ -14,6 +14,8 @@ export interface NoteMove {
 	san: string;
 	/** The note on the position after this move */
 	note: string;
+	/** A name for the branch this move starts, like "Najdorf" (first move of a branch only) */
+	label?: string;
 	/** Arrows and circles drawn on the position after this move ($lib/marks.ts) */
 	marks?: string[];
 	/** Other moves played instead of this one, each a line of its own ($lib/noteTree.ts) */

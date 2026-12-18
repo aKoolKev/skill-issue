@@ -263,6 +263,24 @@ export function promote(
 	};
 }
 
+/** The ply a branch starts at: its path's fork indexes added up */
+export const branchStart = (branch: LinePath) => branch.reduce((sum, [at]) => sum + at, 0);
+
+/** The study with a branch (given by the path that ends on it) named, or its name cleared */
+export function withBranchLabel(study: Study, branch: LinePath, label: string): Study {
+	if (!branch.length) return study;
+	return {
+		...study,
+		moves: updateLine(study.moves, branch, branch.length, (line) =>
+			line.map((move, i) => (i === 0 ? { ...move, label: label.trim() || undefined } : move))
+		)
+	};
+}
+
+/** Whether `path` runs through `branch` (the line on the board is in that branch) */
+export const within = (path: LinePath, branch: LinePath) =>
+	branch.every((fork, i) => path[i]?.[0] === fork[0] && path[i]?.[1] === fork[1]);
+
 /** How many moves a study holds, branches included */
 export function countMoves(moves: NoteMove[]): number {
 	return moves.reduce(

@@ -202,6 +202,9 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     The move list is a tree: the main line in a row, each branch indented under the move it
     replaces. Where more than one move was noted, a "Next:" row picks which to follow. On a
     branch: Make this the main line (`promote`) and Delete this branch (`deleteFrom`, with Undo).
+  - **Line names and menus**: each branch in the move list has a ⋮ menu (Write): Name this line
+    (`label` on its first move, `withBranchLabel`), Make it the main line, Delete this line (with
+    Undo). Names show at the top of the branch and above the note in Play through.
   - **Write**: play moves for either side (`playOn`). A note per position, saved as you type.
     Stepping back shows how to branch ("play a different move here"); a new branch says the old
     line is still there.
