@@ -135,7 +135,8 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   no coordinates, from White's or Black's side. "Find the square" names one to tap; "Name the
   square" circles one and offers four names, mixed with the squares it's easy to confuse it with.
   The best score per drill and side is kept on this device. A king and "White's side (you)" /
-  "Black's side" above and below the board say which way it faces.
+  "Black's side" above and below the board say which way it faces. The board shows only while a
+  round is on; before and after, the page is the setup card and your progress.
 - Board vision progress (`VisionProgress.svelte`, maths in `$lib/visionStats.ts`): every answer
   (square asked, square given, time) and every round is kept on this device (IndexedDB
   `vision-log`, capped). Under the drill, per side and drill: rounds, best, % right and time per

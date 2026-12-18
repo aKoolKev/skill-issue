@@ -159,32 +159,31 @@
 		<ArrowLeft class="size-4" /> Tools
 	</a>
 
-	<div class="grid gap-5 md:grid-cols-[minmax(0,28rem)_1fr] md:items-start">
-		<div class="flex flex-col gap-3">
-			{#if phase === 'play'}
-				<div class="flex items-center justify-between gap-3">
-					{#if mode === 'find'}
-						<p class="h2 tabular-nums" aria-live="polite">
-							<span class="sr-only">Tap </span>{target}
-						</p>
-					{:else}
-						<p class="text-lg font-semibold">Which square is circled?</p>
-					{/if}
-					<p class="text-right text-sm text-muted tabular-nums">
-						<!-- The score pops each time it goes up -->
-						{#key score}
-							<span class="inline-block text-2xl font-bold text-accent" in:pop>{score}</span>
-						{/key}
-						{#if misses}<span class="block">{misses} missed</span>{/if}
+	<!-- The board only while a round is on; before and after, the setup and your progress -->
+	{#if phase === 'play'}
+		<div class="mx-auto flex w-full max-w-md flex-col gap-3">
+			<div class="flex items-center justify-between gap-3">
+				{#if mode === 'find'}
+					<p class="h2 tabular-nums" aria-live="polite">
+						<span class="sr-only">Tap </span>{target}
 					</p>
-				</div>
-				<Progress value={left} max={ROUND_SECONDS} class="w-full">
-					<Progress.Label class="sr-only">{left} seconds left</Progress.Label>
-					<Progress.Track class="h-2">
-						<Progress.Range class="bg-primary-500 transition-[width] duration-1000 ease-linear" />
-					</Progress.Track>
-				</Progress>
-			{/if}
+				{:else}
+					<p class="text-lg font-semibold">Which square is circled?</p>
+				{/if}
+				<p class="text-right text-sm text-muted tabular-nums">
+					<!-- The score pops each time it goes up -->
+					{#key score}
+						<span class="inline-block text-2xl font-bold text-accent" in:pop>{score}</span>
+					{/key}
+					{#if misses}<span class="block">{misses} missed</span>{/if}
+				</p>
+			</div>
+			<Progress value={left} max={ROUND_SECONDS} class="w-full">
+				<Progress.Label class="sr-only">{left} seconds left</Progress.Label>
+				<Progress.Track class="h-2">
+					<Progress.Range class="bg-primary-500 transition-[width] duration-1000 ease-linear" />
+				</Progress.Track>
+			</Progress>
 			<!-- Which side is which: with no coordinates, nothing else on the board says -->
 			{@render edge(side === 'white' ? 'black' : 'white')}
 			<Board
@@ -196,7 +195,7 @@
 				class="overflow-hidden rounded-container"
 			/>
 			{@render edge(side)}
-			{#if phase === 'play' && mode === 'name'}
+			{#if mode === 'name'}
 				<div class="grid grid-cols-4 gap-2">
 					{#each choices as choice (choice)}
 						<button
@@ -208,75 +207,67 @@
 				</div>
 			{/if}
 		</div>
-
-		{#if phase !== 'play'}
-			<div class="flex flex-col gap-4 card preset-filled-surface-100-900 p-5">
-				{#if phase === 'done'}
-					<p class="flex items-center gap-2 h3">
-						{#if newBest}<Trophy class="size-7 text-accent-icon" aria-hidden="true" /> New best!{:else}Time’s
-							up{/if}
-					</p>
-					<p>
-						<span class="text-3xl font-bold text-accent tabular-nums">{score}</span>
-						<span class="text-muted">
-							right{misses ? `, ${misses} missed` : ''}. Best: {best}.
-						</span>
-					</p>
-				{:else}
-					<h1 class="flex items-center gap-3 h3">
-						<Crosshair class="size-7 text-accent-icon" aria-hidden="true" /> Board vision
-					</h1>
-					<p class="text-muted">
-						{ROUND_SECONDS} seconds, no coordinates on the board. Score as many squares as you can.
-					</p>
-				{/if}
-
-				<SegmentedControl value={mode} onValueChange={(d) => pickMode(d.value as VisionMode)}>
-					<SegmentedControl.Label class="sr-only">Drill</SegmentedControl.Label>
-					<SegmentedControl.Control class="w-full gap-1 p-1">
-						<SegmentedControl.Indicator class="preset-accent" />
-						{#each MODES as option (option.value)}
-							<SegmentedControl.Item value={option.value} class="btn-sm">
-								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
-									{option.label}
-								</SegmentedControl.ItemText>
-								<SegmentedControl.ItemHiddenInput />
-							</SegmentedControl.Item>
-						{/each}
-					</SegmentedControl.Control>
-				</SegmentedControl>
-				<SegmentedControl
-					value={side}
-					onValueChange={(d) => pickSide(d.value as 'white' | 'black')}
-				>
-					<SegmentedControl.Label class="sr-only">Board side</SegmentedControl.Label>
-					<SegmentedControl.Control class="w-full gap-1 p-1">
-						<SegmentedControl.Indicator class="preset-accent" />
-						{#each SIDES as option (option.value)}
-							<SegmentedControl.Item value={option.value} class="btn-sm">
-								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
-									{option.label}
-								</SegmentedControl.ItemText>
-								<SegmentedControl.ItemHiddenInput />
-							</SegmentedControl.Item>
-						{/each}
-					</SegmentedControl.Control>
-				</SegmentedControl>
-
-				<p class="text-sm text-muted">
-					{mode === 'find'
-						? 'A square is named: tap it on the board.'
-						: 'A square is circled: pick its name.'}
-					{#if best}Your best here: {best}.{/if}
+	{:else}
+		<div class="flex w-full max-w-2xl flex-col gap-4 card preset-filled-surface-100-900 p-5">
+			{#if phase === 'done'}
+				<p class="flex items-center gap-2 h3">
+					{#if newBest}<Trophy class="size-7 text-accent-icon" aria-hidden="true" /> New best!{:else}Time’s
+						up{/if}
 				</p>
-				<button type="button" class="btn self-start preset-accent btn-lg" onclick={start}>
-					{#if phase === 'done'}<RotateCcw class="size-5" /> Go again{:else}<Play class="size-5" /> Start{/if}
-				</button>
-			</div>
-		{/if}
-	</div>
+				<p>
+					<span class="text-3xl font-bold text-accent tabular-nums">{score}</span>
+					<span class="text-muted">
+						right{misses ? `, ${misses} missed` : ''}. Best: {best}.
+					</span>
+				</p>
+			{:else}
+				<h1 class="flex items-center gap-3 h3">
+					<Crosshair class="size-7 text-accent-icon" aria-hidden="true" /> Board vision
+				</h1>
+				<p class="text-muted">
+					{ROUND_SECONDS} seconds, no coordinates on the board. Score as many squares as you can.
+				</p>
+			{/if}
 
-	{#if phase !== 'play'}
+			<SegmentedControl value={mode} onValueChange={(d) => pickMode(d.value as VisionMode)}>
+				<SegmentedControl.Label class="sr-only">Drill</SegmentedControl.Label>
+				<SegmentedControl.Control class="w-full gap-1 p-1">
+					<SegmentedControl.Indicator class="preset-accent" />
+					{#each MODES as option (option.value)}
+						<SegmentedControl.Item value={option.value} class="btn-sm">
+							<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+								{option.label}
+							</SegmentedControl.ItemText>
+							<SegmentedControl.ItemHiddenInput />
+						</SegmentedControl.Item>
+					{/each}
+				</SegmentedControl.Control>
+			</SegmentedControl>
+			<SegmentedControl value={side} onValueChange={(d) => pickSide(d.value as 'white' | 'black')}>
+				<SegmentedControl.Label class="sr-only">Board side</SegmentedControl.Label>
+				<SegmentedControl.Control class="w-full gap-1 p-1">
+					<SegmentedControl.Indicator class="preset-accent" />
+					{#each SIDES as option (option.value)}
+						<SegmentedControl.Item value={option.value} class="btn-sm">
+							<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+								{option.label}
+							</SegmentedControl.ItemText>
+							<SegmentedControl.ItemHiddenInput />
+						</SegmentedControl.Item>
+					{/each}
+				</SegmentedControl.Control>
+			</SegmentedControl>
+
+			<p class="text-sm text-muted">
+				{mode === 'find'
+					? 'A square is named: tap it on the board.'
+					: 'A square is circled: pick its name.'}
+				{#if best}Your best here: {best}.{/if}
+			</p>
+			<button type="button" class="btn self-start preset-accent btn-lg" onclick={start}>
+				{#if phase === 'done'}<RotateCcw class="size-5" /> Go again{:else}<Play class="size-5" /> Start{/if}
+			</button>
+		</div>
 		<VisionProgress {log} {side} />
 	{/if}
 </main>
