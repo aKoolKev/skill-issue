@@ -17,7 +17,7 @@
 	import { ACHIEVEMENTS, fraction, goalOf, type Achievement } from '$lib/achievements';
 	import { player } from '$lib/player.svelte';
 
-	// Achievements on Today: how many are earned, the closest few still locked, and a dialog with
+	// Achievements on Today: how many are earned, the closest one still locked, and a dialog with
 	// all of them (earned ones with their date, locked ones with a progress bar).
 	const ICONS: Record<string, typeof Trophy> = {
 		right: Target,
@@ -40,7 +40,7 @@
 	const next = $derived(
 		ACHIEVEMENTS.filter((a) => !earned[a.id])
 			.sort((a, b) => fraction(b, progress) - fraction(a, progress))
-			.slice(0, 3)
+			.slice(0, 1)
 	);
 	// Earned first (newest first), then locked, closest first
 	const all = $derived(
@@ -88,27 +88,9 @@
 	</li>
 {/snippet}
 
-<section
-	class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4 sm:p-5"
-	aria-labelledby="achievements-heading"
->
-	<div class="flex flex-wrap items-baseline justify-between gap-2">
-		<h2 id="achievements-heading" class="flex items-center gap-2 h5">
-			<Trophy class="size-5 text-accent-icon" aria-hidden="true" /> Achievements
-		</h2>
-		<span class="text-sm text-muted">{count} of {ACHIEVEMENTS.length}</span>
-	</div>
-	{#if next.length}
-		<ul class="flex flex-col gap-3" aria-label="Closest to unlocking">
-			{#each next as a (a.id)}
-				{@render row(a, false)}
-			{/each}
-		</ul>
-	{:else}
-		<p class="text-sm text-muted">Every achievement earned. Well played.</p>
-	{/if}
+{#snippet seeAll()}
 	<Dialog>
-		<Dialog.Trigger class="btn self-start preset-tonal btn-sm">
+		<Dialog.Trigger class="btn preset-tonal btn-sm">
 			<Trophy class="size-4" aria-hidden="true" /> See all
 		</Dialog.Trigger>
 		<Portal>
@@ -141,4 +123,26 @@
 			</Dialog.Positioner>
 		</Portal>
 	</Dialog>
+{/snippet}
+
+<section
+	class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4 sm:p-5"
+	aria-labelledby="achievements-heading"
+>
+	<div class="flex flex-wrap items-center gap-2">
+		<h2 id="achievements-heading" class="flex items-center gap-2 h5">
+			<Trophy class="size-5 text-accent-icon" aria-hidden="true" /> Achievements
+		</h2>
+		<span class="ml-auto text-sm text-muted">{count} of {ACHIEVEMENTS.length}</span>
+		{@render seeAll()}
+	</div>
+	{#if next.length}
+		<ul class="flex flex-col gap-3" aria-label="Closest to unlocking">
+			{#each next as a (a.id)}
+				{@render row(a, false)}
+			{/each}
+		</ul>
+	{:else}
+		<p class="text-sm text-muted">Every achievement earned. Well played.</p>
+	{/if}
 </section>

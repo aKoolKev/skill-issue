@@ -364,6 +364,10 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   data (`notes`, card id → `{text, at}`, up to 500 characters): `player.saveNote`, merged per card
   by the later edit (`mergeNotes` in `$lib/merge.ts`), synced to the account like the rest.
 
+- The Blunders tab, in order: counts and Review, Bosses, Your patterns folded to its one-line
+  summary (a Skeleton Collapsible; open while one of its filters is on), the cards, then the
+  clock insights and Find blunders (which stays above the cards while a check runs or before
+  there are any).
 - Stockfish (`$lib/engine.ts`, a Web Worker) checks every move; a drop of 15+ points in winning
   chances that wasn't the engine's move becomes a card (`$lib/analysis.ts`).
 - Cards are tagged by kind and phase (`$lib/tactics.ts`), explained in words (`$lib/explain.ts`),
@@ -441,8 +445,8 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 - The store keeps running totals (`player.trophies`, saved and synced as the `trophies` kind: the
   higher totals and the earliest date win) and checks them after each answer, fight win, quest
   clear and session (`player.record`).
-- Today's Achievements card shows the count and the three closest to unlocking; See all opens
-  every badge (`Achievements.svelte`, Skeleton Dialog).
+- Today's Achievements card shows the count and the one closest to unlocking; See all (next to
+  the count) opens every badge (`Achievements.svelte`, Skeleton Dialog).
 - Whatever one answer earns (quests, achievements) shows as one short toast, so they don't stack
   over the board.
 - Sounds (`$lib/sound.svelte.ts`): short tones made with Web Audio, no files. A right answer
@@ -477,8 +481,10 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 
 - `/library` has two sections, picked with a SegmentedControl at the top (`?section=openings`):
   - **Topics**: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz
-    (`$lib/data/library.ts`, `$lib/library.svelte.ts`), filtered by category chips. No username
-    needed. `npm run library:check` checks every puzzle.
+    (`$lib/data/library.ts`, `$lib/library.svelte.ts`), filtered by category chips and shown
+    under a heading per category (with All picked), so cards don't repeat it; a puzzle icon by
+    the title marks topics with a puzzle. Pinned topics come first and keep their category chip.
+    No username needed. `npm run library:check` checks every puzzle.
   - **Openings & defences** (`OpeningGuide.svelte`, `$lib/data/openingGuide.ts`): 20 openings
     worth knowing first, grouped as Openings for White, Defences to 1.e4 and Defences to 1.d4.
     Each has a small board after its main moves, the moves and the idea behind it, and **Drill

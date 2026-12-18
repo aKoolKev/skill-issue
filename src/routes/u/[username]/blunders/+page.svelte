@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Dialog, Portal, Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
+	import {
+		Collapsible,
+		Dialog,
+		Portal,
+		Progress,
+		SegmentedControl
+	} from '@skeletonlabs/skeleton-svelte';
 	import {
 		ChartPie,
 		Clock,
@@ -56,6 +62,8 @@
 	const types = $derived(countBy(player.cards, blunderType));
 	const phases = $derived(countBy(player.cards, gamePhase));
 	const missedWins = $derived(player.cards.filter(isMissedWin).length);
+	// Your patterns: folded to their one-line summary until opened (or a filter from them is on)
+	let patternsOpen = $state(false);
 	const topType = $derived(types.find(([type]) => type !== 'positional') ?? types[0]);
 	const filtered = $derived(player.cards.filter(filter.test));
 	const pick = (next: CardFilter) => (filter = filter.query === next.query ? ALL_CARDS : next);
@@ -129,8 +137,7 @@
 				<span class="text-sm text-muted">{beaten} of {allBosses.length} defeated</span>
 			</div>
 			<p class="text-sm text-muted">
-				Every kind of mistake you make is a boss. Each right answer on its cards is a hit; misses
-				and new blunders of that kind heal it. Tap one to fight it.
+				Each kind of mistake is a boss: right answers hit it, misses heal it. Tap one to fight.
 			</p>
 			<ul class="flex flex-col gap-2">
 				{#each allBosses as boss (boss.type)}
@@ -142,19 +149,29 @@
 
 	<!-- Patterns: which kinds of mistakes, and when in the game -->
 	{#if player.cards.length}
-		<div class="flex flex-col gap-4 card preset-filled-surface-100-900 p-4">
-			<div class="flex flex-col gap-1">
-				<h2 class="flex items-center gap-2 h5">
-					<ChartPie class="size-5 text-accent-icon" aria-hidden="true" /> Your patterns
-				</h2>
-				{#if topType}
-					<p class="text-sm">
-						Your most common mistake: <strong>{TYPES[topType[0]].plural}</strong>
-						({topType[1]} of {player.cards.length}). Tap a row to see and drill just those.
-					</p>
-				{/if}
+		<Collapsible
+			open={patternsOpen || Boolean(filter.query)}
+			onOpenChange={(d) => (patternsOpen = d.open)}
+			class="flex flex-col gap-4 card preset-filled-surface-100-900 p-4"
+		>
+			<div class="flex items-start justify-between gap-3">
+				<div class="flex flex-col gap-1">
+					<h2 class="flex items-center gap-2 h5">
+						<ChartPie class="size-5 text-accent-icon" aria-hidden="true" /> Your patterns
+					</h2>
+					{#if topType}
+						<p class="text-sm">
+							Most common: <strong>{TYPES[topType[0]].plural}</strong>
+							({topType[1]} of {player.cards.length}).
+						</p>
+					{/if}
+				</div>
+				<Collapsible.Trigger class="btn shrink-0 preset-tonal btn-sm">
+					{patternsOpen || filter.query ? 'Hide' : 'Show all'}
+				</Collapsible.Trigger>
 			</div>
-			<div class="grid gap-6 md:grid-cols-2">
+			<Collapsible.Content class="grid gap-6 md:grid-cols-2">
+				<p class="text-sm text-muted md:col-span-2">Tap a row to see and drill just those.</p>
 				<ul class="flex flex-col gap-1">
 					{#each types as [type, count] (type)}
 						{@const f = byType(type)}
@@ -213,34 +230,42 @@
 						<span>
 							<strong>Missed wins</strong>
 							<span class="block text-xs text-muted"
-								>Your opponent blundered and you let them off the hook</span
+								>Your opponent blundered and you let them off the hook (found in games checked since
+								Missed wins arrived: clear and re-check for older ones)</span
 							>
 						</span>
 						<span class="shrink-0 text-xl font-bold tabular-nums">{missedWins}</span>
 					</button>
 				</div>
-			</div>
-		</div>
+			</Collapsible.Content>
+		</Collapsible>
 	{/if}
 
 	<!-- Your clock: blundering when low on time, or when moving too fast ($lib/clock.ts) -->
-	<ClockInsights
-		games={player.games}
-		cards={player.cards}
-		checked={new Set(Object.keys(player.analyzed))}
-	/>
+	<div class="order-last empty:hidden">
+		<ClockInsights
+			games={player.games}
+			cards={player.cards}
+			checked={new Set(Object.keys(player.analyzed))}
+		/>
+	</div>
 
 	<!-- Running the engine -->
-	<div class="flex flex-col gap-4 card border border-surface-200-800 p-4">
+	<!-- Once there are cards it moves below them (flex order), unless a check is running -->
+	<div
+		class="flex flex-col gap-4 card border border-surface-200-800 p-4 {player.cards.length &&
+		!player.job
+			? 'order-last'
+			: ''}"
+	>
 		<div class="flex items-start gap-3">
 			<Cpu class="mt-0.5 size-5 shrink-0 text-accent-icon" />
 			<div class="flex flex-col gap-1">
 				<h2 class="text-base font-bold">Find blunders</h2>
 				<p class="text-sm text-muted">
-					Stockfish runs in your browser and checks every move. Each game takes about 5–20 seconds.
-					Keep this tab open; cards appear as each game finishes. {analyzedCount} games checked so far.
-					Missed wins come from games checked after they were added: clear and re-check to find them in
-					older games.
+					Stockfish checks every move in your browser, about 5–20 seconds a game; keep this tab
+					open.
+					{analyzedCount} games checked so far.
 				</p>
 			</div>
 		</div>

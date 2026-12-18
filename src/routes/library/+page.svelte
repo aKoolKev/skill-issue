@@ -57,11 +57,21 @@
 
 	const quizHref = $derived(resolve('/library/quiz') + (category ? `?category=${category}` : ''));
 	const categories = Object.entries(CATEGORIES) as [Category, (typeof CATEGORIES)[Category]][];
+	// The unpinned topics under a heading per category, so the cards needn't each say theirs
+	const groups = $derived(
+		categories
+			.map(([id, info]) => ({
+				id,
+				label: info.label,
+				topics: sorted.rest.filter((c) => c.category === id)
+			}))
+			.filter((g) => g.topics.length)
+	);
 </script>
 
 {#snippet topic(concept: (typeof CONCEPTS)[number])}
 	<li
-		class="relative flex h-full flex-col gap-2 card preset-filled-surface-100-900 p-4 transition-colors hover:preset-filled-surface-200-800"
+		class="relative flex h-full flex-col gap-1.5 card preset-filled-surface-100-900 p-3 transition-colors hover:preset-filled-surface-200-800 sm:gap-2 sm:p-4"
 	>
 		<div class="flex items-start justify-between gap-2">
 			<h2 class="text-base font-semibold">
@@ -72,6 +82,9 @@
 				>
 			</h2>
 			<div class="flex shrink-0 items-center gap-1">
+				{#if concept.puzzle}
+					<Puzzle class="size-4 shrink-0 text-accent-icon" aria-label="Has a puzzle" />
+				{/if}
 				{#if library.learned(concept.id)}
 					<CircleCheck class="size-5 shrink-0 text-tint-success" aria-label="Learned" />
 				{/if}
@@ -79,12 +92,12 @@
 			</div>
 		</div>
 		<p class="text-sm text-muted">{concept.summary}</p>
-		<div class="mt-auto flex flex-wrap gap-1.5 pt-1">
-			<span class="chip preset-tonal text-xs">{CATEGORIES[concept.category].label}</span>
-			{#if concept.puzzle}
-				<span class="chip preset-accent-soft text-xs"><Puzzle class="size-3" /> Puzzle</span>
-			{/if}
-		</div>
+		{#if sorted.pinned.includes(concept)}
+			<!-- Pinned topics sit outside their category's heading, so they still say it -->
+			<span class="mt-auto chip self-start preset-tonal text-xs"
+				>{CATEGORIES[concept.category].label}</span
+			>
+		{/if}
 	</li>
 {/snippet}
 
@@ -181,11 +194,21 @@
 						{#each sorted.pinned as concept (concept.id)}{@render topic(concept)}{/each}
 					</ul>
 				</section>
-				{#if sorted.rest.length}<h2 class="text-sm font-semibold text-muted">All topics</h2>{/if}
 			{/if}
-			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each sorted.rest as concept (concept.id)}{@render topic(concept)}{/each}
-			</ul>
+			{#each groups as group (group.id)}
+				<section class="flex flex-col gap-3" aria-labelledby="topics-{group.id}">
+					<!-- One category picked: its name is already on the chip and the button -->
+					<h2
+						id="topics-{group.id}"
+						class="flex items-baseline gap-2 h5 {category ? 'sr-only' : ''}"
+					>
+						{group.label} <span class="text-sm font-normal text-muted">{group.topics.length}</span>
+					</h2>
+					<ul class="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+						{#each group.topics as concept (concept.id)}{@render topic(concept)}{/each}
+					</ul>
+				</section>
+			{/each}
 		{:else}
 			<p class="card preset-filled-surface-100-900 p-5 text-muted">Nothing matches “{query}”.</p>
 		{/if}
