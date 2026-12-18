@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isFirstMove, numberedLine, parsePuzzle, solutionSteps } from './puzzles';
+import {
+	fenAt,
+	isFirstMove,
+	isSolverMove,
+	numberedLine,
+	parsePuzzle,
+	solutionSteps
+} from './puzzles';
 
 // Scholar's mate: after 3... Nf6?? White mates with Qxf7#
 const RAW = {
@@ -36,5 +43,21 @@ describe('lines', () => {
 		expect(numberedLine('8/8/8/8/8/8/8/k6K b - - 0 12', ['Ka2', 'Kg1', 'Ka3'])).toBe(
 			'12... Ka2 13. Kg1 Ka3'
 		);
+	});
+});
+
+describe('isSolverMove', () => {
+	// A fork line: White to move, Nc7+ forks king and rook, the king steps aside, Nxa8
+	const LINE = {
+		...parsePuzzle(RAW)!,
+		fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1',
+		solution: ['d5c7', 'e8d7', 'c7a8'],
+		solutionSan: ['Nc7+', 'Kd7', 'Nxa8']
+	};
+	it('checks each of the solver’s moves along the line', () => {
+		expect(isSolverMove(LINE, 0, 'd5c7')).toBe(true);
+		expect(isSolverMove(LINE, 0, 'd5e7')).toBe(false);
+		expect(isSolverMove(LINE, 2, 'c7a8')).toBe(true);
+		expect(fenAt(LINE, 2).startsWith('r7/2Nk4')).toBe(true);
 	});
 });

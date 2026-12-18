@@ -113,6 +113,55 @@ export async function nextPuzzle(
 	throw new Error('No puzzle came back from Lichess');
 }
 
+/**
+ * A set of puzzles at once (Lichess's batch endpoint, no account needed), for the Woodpecker
+ * drill. Ones that don't parse are dropped; the same puzzle never comes twice.
+ */
+export async function puzzleBatch(options: {
+	angle?: string;
+	difficulty?: Difficulty;
+	nb: number;
+	signal?: AbortSignal;
+}): Promise<Puzzle[]> {
+	const params = new URLSearchParams({
+		nb: String(options.nb),
+		difficulty: options.difficulty ?? 'normal'
+	});
+	const angle = encodeURIComponent(options.angle ?? 'mix');
+	const response = await fetch(`https://lichess.org/api/puzzle/batch/${angle}?${params}`, {
+		headers: { Accept: 'application/json' },
+		signal: options.signal
+	});
+	if (response.status === 429) throw new Error('Lichess is busy: try again in a minute');
+	if (!response.ok) throw new Error(`Lichess answered ${response.status}`);
+	const body = (await response.json()) as { puzzles?: RawPuzzle[] };
+	const seen = new Set<string>();
+	const out: Puzzle[] = [];
+	for (const raw of body.puzzles ?? []) {
+		const puzzle = parsePuzzle(raw);
+		if (puzzle && !seen.has(puzzle.id)) {
+			seen.add(puzzle.id);
+			out.push(puzzle);
+		}
+	}
+	if (!out.length) throw new Error('No puzzles came back from Lichess');
+	return out;
+}
+
+/** The position before the solution's move at `ply` (0 = the puzzle's own position) */
+export function fenAt(puzzle: Puzzle, ply: number) {
+	const chess = new Chess(puzzle.fen);
+	for (const uci of puzzle.solution.slice(0, ply)) {
+		chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+	}
+	return chess.fen();
+}
+
+/** Whether the solver's move at `ply` is right: the puzzle's, or any mate in one there */
+export function isSolverMove(puzzle: Puzzle, ply: number, uci: string) {
+	return uci === puzzle.solution[ply] || mates(fenAt(puzzle, ply), uci);
+}
+
 /** Whether a move (UCI) from `fen` gives checkmate */
 export function mates(fen: string, uci: string) {
 	try {
