@@ -72,6 +72,9 @@ flowchart TD
 - Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
   background, card edges and board. With the default board (Wood), the board takes the theme's
   squares (`--tb-light` / `--tb-dark`).
+- Share the app (`ShareApp.svelte`): in the footer of every page, and on Today's "Done for
+  today" card. Opens the phone's share sheet (Web Share) with the home page's link, or copies
+  the link and says so; never the page you're on.
 - Start-up splash (`src/app.html`): the logo drops in over a row of board squares that ripple
   while the app loads, drawn inline so it shows before any CSS or JavaScript; `+layout.svelte`
   fades it out once the app runs (shown at least 0.9 s so it doesn't flicker). Once per tab

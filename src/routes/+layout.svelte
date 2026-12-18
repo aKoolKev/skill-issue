@@ -14,6 +14,7 @@
 	import { hapticsEverywhere } from '$lib/haptics';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
+	import ShareApp from '$lib/components/ShareApp.svelte';
 	import { APP_NAME } from '$lib/title';
 	import { toaster } from '$lib/toaster';
 
@@ -138,6 +139,7 @@
 				rel="noreferrer">lichess-org/chess-openings</a
 			>
 		</p>
+		<ShareApp class="mt-2 text-xs" />
 		<p class="mt-1">
 			<a class="anchor" href={resolve('/terms')}>Terms</a> ·
 			<a class="anchor" href={resolve('/privacy')}>Privacy</a>
