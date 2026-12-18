@@ -91,6 +91,10 @@ flowchart TD
   compute and transfer from Neon's API), chess.com and Lichess health (`$lib/server/status.js`,
   shared with `/api/status`) and the latest GitHub Actions runs (public API, cached 5 minutes).
   Each source fails on its own with its error.
+- Test accounts: browser tests sign up with `@example.com` addresses. /admin never counts them,
+  and `netlify/functions/clean-test-accounts.mjs` (a Netlify scheduled function, daily) deletes
+  any older than a day, which cascades to their sessions, profile and progress. Use only
+  `@example.com` for test sign-ups so they're cleaned up.
 - Page view counts (`traffic` table, `$lib/server/traffic.js`, `/api/track`): after each
   navigation the browser sends the route id ("/library/[id]", never the real path) and whether
   it started a visit (first page in the tab). Counted per route per UTC day, with no cookie, IP

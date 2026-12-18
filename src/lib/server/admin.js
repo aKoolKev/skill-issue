@@ -21,6 +21,10 @@ async function attempt(get) {
 /** @param {import('drizzle-orm').SQL} query */
 const rows = async (query) => /** @type {Record<string, any>[]} */ ((await db.execute(query)).rows);
 
+// Test accounts (@example.com, removed daily by netlify/functions/clean-test-accounts.mjs) never
+// count: only real people's profiles and progress
+const REAL = sql`user_id in (select id from neon_auth."user" where email not ilike '%@example.com')`;
+
 /** Accounts: total, new, active (their progress synced) and which site they linked */
 async function people() {
 	const [counts] = await rows(sql`
@@ -31,17 +35,17 @@ async function people() {
 			count(*) filter (where created_at > now() - interval '30 days')::int as new_month,
 			count(chess_username)::int as linked,
 			count(*) filter (where chess_username like '%@lichess')::int as lichess
-		from profiles`);
+		from profiles where ${REAL}`);
 	const [active] = await rows(sql`
 		select
 			count(distinct user_id) filter (where updated_at > now() - interval '1 day')::int as day,
 			count(distinct user_id) filter (where updated_at > now() - interval '7 days')::int as week,
 			count(distinct user_id) filter (where updated_at > now() - interval '30 days')::int as month
-		from player_data`);
+		from player_data where ${REAL}`);
 	const signups = await rows(sql`
 		select to_char(d, 'YYYY-MM-DD') as day, count(p.user_id)::int as count
 		from generate_series((now() at time zone 'utc')::date - 29, (now() at time zone 'utc')::date, interval '1 day') d
-		left join profiles p on (p.created_at at time zone 'utc')::date = d::date
+		left join profiles p on (p.created_at at time zone 'utc')::date = d::date and p.${REAL}
 		group by d order by d`);
 	return {
 		total: Number(counts.total),
