@@ -69,6 +69,9 @@
 		"@better-auth/core": "1.7.29",
 		"@better-auth/passkey": "1.7.29",
 		"@better-auth/oauth-provider": "1.7.29",
-		"zod": "4.6.7"
+		"zod": "4.6.7",
+		"@esbuild-kit/core-utils": {
+			"esbuild": "0.25.12"
+		}
 	}
 }
