@@ -17,7 +17,10 @@
 	import Board from '$lib/components/Board.svelte';
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
-	import { Engine } from '$lib/engine';
+	import { Engine, type Score } from '$lib/engine';
+	import EvalBar from '$lib/components/EvalBar.svelte';
+	import { readLocal, writeLocal } from '$lib/storage';
+	import EvalToggle from '$lib/components/EvalToggle.svelte';
 	import { strength } from '$lib/rematch';
 	import { movesText, pgnOf, statusOf } from '$lib/notation';
 
@@ -55,6 +58,10 @@
 	let source = $state('');
 	let loadError = $state('');
 	let engine: Engine | null = null;
+	/** Stockfish's bar beside the board (EvalBar), remembered on this device */
+	let showEval = $state(readLocal<boolean>('eval-bar', false));
+	let evalWhite = $state<Score | null>(null);
+	let evalThinking = $state(false);
 	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 	onDestroy(() => {
@@ -217,15 +224,22 @@
 
 	<div class="grid gap-5 md:grid-cols-[minmax(0,28rem)_1fr] md:items-start">
 		<div class="flex flex-col gap-3">
-			<Board
-				{fen}
-				{orientation}
-				{movable}
-				{lastMove}
-				{revision}
-				onmove={move}
-				class="overflow-hidden rounded-container"
-			/>
+			<div class="flex items-stretch gap-2">
+				{#if showEval}
+					<EvalBar {fen} {orientation} bind:white={evalWhite} bind:thinking={evalThinking} />
+				{/if}
+				<div class="min-w-0 flex-1">
+					<Board
+						{fen}
+						{orientation}
+						{movable}
+						{lastMove}
+						{revision}
+						onmove={move}
+						class="overflow-hidden rounded-container"
+					/>
+				</div>
+			</div>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<p class="flex items-center gap-2 text-sm font-medium" aria-live="polite">
 					{#if thinking}<Spinner class="size-4" /> Stockfish is thinking…{:else}{status}{/if}
@@ -256,6 +270,12 @@
 					</button>
 				</div>
 			</div>
+			<EvalToggle
+				bind:on={showEval}
+				white={evalWhite}
+				thinking={evalThinking}
+				onchange={(on) => writeLocal('eval-bar', on)}
+			/>
 		</div>
 
 		<div class="flex flex-col gap-4">
