@@ -18,8 +18,8 @@
 		{ value: 'name', label: 'Name the square' }
 	];
 	const SIDES = [
-		{ value: 'white', label: 'As White' },
-		{ value: 'black', label: 'As Black' }
+		{ value: 'white', label: 'From White’s side' },
+		{ value: 'black', label: 'From Black’s side' }
 	] as const;
 
 	let mode = $state<VisionMode>(readLocal<VisionMode>('vision-mode', 'find'));
@@ -107,6 +107,19 @@
 	<title>Board vision · Skill Issue</title>
 </svelte:head>
 
+{#snippet edge(color: 'white' | 'black')}
+	<p
+		class="flex items-center justify-center gap-1.5 text-sm {color === side
+			? 'font-semibold'
+			: 'text-muted'}"
+	>
+		<span class="cg-wrap edge-king size-5" aria-hidden="true"
+			><piece class="king {color}"></piece></span
+		>
+		{color === 'white' ? 'White' : 'Black'}’s side{color === side ? ' (you)' : ''}
+	</p>
+{/snippet}
+
 <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
 	<a
 		href={resolve('/tools')}
@@ -138,6 +151,8 @@
 					</Progress.Track>
 				</Progress>
 			{/if}
+			<!-- Which side is which: with no coordinates, nothing else on the board says -->
+			{@render edge(side === 'white' ? 'black' : 'white')}
 			<Board
 				fen={EMPTY}
 				orientation={side}
@@ -146,6 +161,7 @@
 				onselect={mode === 'find' ? answer : undefined}
 				class="overflow-hidden rounded-container"
 			/>
+			{@render edge(side)}
 			{#if phase === 'play' && mode === 'name'}
 				<div class="grid grid-cols-4 gap-2">
 					{#each choices as choice (choice)}
@@ -226,3 +242,13 @@
 		{/if}
 	</div>
 </main>
+
+<style>
+	/* A king from the board's own piece set beside each side's name */
+	.edge-king :global(piece) {
+		position: static;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>

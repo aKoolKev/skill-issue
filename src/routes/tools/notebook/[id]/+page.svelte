@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Dialog, Portal, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
+	import { Dialog, Portal, SegmentedControl, Switch } from '@skeletonlabs/skeleton-svelte';
 	import {
 		ArrowLeft,
 		Check,
@@ -21,11 +21,13 @@
 		Upload
 	} from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
+	import { buzz } from '$lib/haptics';
 	import BoardEditor from '$lib/components/BoardEditor.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
+	import { readLocal, writeLocal } from '$lib/storage';
 	import {
 		EMPTY_BOARD,
 		START_FEN,
@@ -64,6 +66,12 @@
 
 	let mode = $state<Mode>('play');
 	let step = $state(0);
+	/** Dots on the squares a picked piece can reach, in Write and Quiz (off makes the quiz harder) */
+	let showDests = $state(readLocal<boolean>('notebook-dests', true));
+	function setDests(on: boolean) {
+		showDests = on;
+		writeLocal('notebook-dests', on);
+	}
 	let revision = $state(0);
 
 	onMount(() => {
@@ -241,10 +249,13 @@
 		if (sameMove(uci, expected.uci)) {
 			if (!missedHere && !showMove) firstTry += 1;
 			quizStep += 1;
+			// The last move of the line is a little win; any other right move a tick
+			buzz(quizStep >= study.moves.length ? 'win' : 'right');
 			lastNote = noteAt(study, quizStep);
 			clearTry();
 			reply();
 		} else {
+			buzz('wrong');
 			if (!missedHere) missed += 1;
 			missedHere = true;
 			wrong = true;
@@ -273,13 +284,21 @@
 			: []
 	);
 
-	// ── Copy, delete ────────────────────────────────────────────────────
+	// ── Notation: the FEN and PGN, live as you set up or play ──────────
+	type Format = 'fen' | 'pgn';
+	let format = $state<Format>('pgn');
+	/** Set up shows the position being laid out; the other modes the step on the board */
+	const notation = $derived.by(() => {
+		if (!study) return '';
+		if (mode === 'setup') return draft;
+		if (format === 'fen') return position?.fen ?? study.start;
+		return studyPgn(study);
+	});
 	let copied = $state(false);
 	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-	async function copyPgn() {
-		if (!study) return;
+	async function copyNotation() {
 		try {
-			await navigator.clipboard.writeText(studyPgn(study));
+			await navigator.clipboard.writeText(notation);
 			copied = true;
 			clearTimeout(copiedTimer);
 			copiedTimer = setTimeout(() => (copied = false), 1800);
@@ -427,6 +446,7 @@
 						fen={position.fen}
 						orientation={study.orientation}
 						{movable}
+						dests={showDests}
 						lastMove={position.lastMove}
 						{arrows}
 						{revision}
@@ -448,6 +468,22 @@
 						onclick={flip}><FlipVertical2 class="size-4" /></button
 					>
 				</div>
+				{#if mode === 'write' || mode === 'quiz'}
+					<Switch
+						class="flex items-center justify-between gap-4"
+						checked={showDests}
+						onCheckedChange={(d) => setDests(d.checked)}
+					>
+						<Switch.Label class="flex flex-col">
+							<span class="text-sm font-medium">Show legal moves</span>
+							<span class="text-xs text-muted">Dots where the piece you pick can go</span>
+						</Switch.Label>
+						<Switch.Control class="shrink-0">
+							<Switch.Thumb />
+						</Switch.Control>
+						<Switch.HiddenInput />
+					</Switch>
+				{/if}
 			</div>
 
 			<div class="flex flex-col gap-4">
@@ -471,8 +507,9 @@
 					>
 						<h2 class="text-base font-semibold">Lay out the position</h2>
 						<p class="text-sm text-muted">
-							Drag pieces from the trays, move them around, drag them off to remove them. Castling
-							is allowed where the king and rook haven’t moved.
+							Free placement: move any piece anywhere, no rules. Drag pieces in from the trays and
+							off the board to remove them. Castling is allowed where the king and rook haven’t
+							moved.
 						</p>
 						{@render segments(
 							'Side to move',
@@ -560,7 +597,8 @@
 							onclear={() => setNote('')}
 						/>
 						<p class="text-xs text-muted">
-							Play a move on the board for either side to add it. Saved as you type.
+							Moves follow the rules, as in a game: play either side to add one. To move pieces
+							anywhere, use Set up. Saved as you type.
 						</p>
 					</section>
 
@@ -695,17 +733,41 @@
 					{/if}
 				{/if}
 
-				{#if mode === 'play' || mode === 'write'}
-					<div class="flex flex-wrap gap-2">
-						<button type="button" class="btn preset-tonal btn-sm" onclick={copyPgn}>
-							{#if copied}<Check class="size-4" /> Copied{:else}<Copy class="size-4" /> Copy PGN{/if}
+				{#if mode !== 'quiz'}
+					<section
+						class="flex flex-col gap-3 card preset-filled-surface-100-900 p-4"
+						aria-label="FEN and PGN"
+					>
+						{#if mode === 'setup'}
+							<h2 class="text-sm font-semibold">FEN</h2>
+						{:else}
+							{@render segments(
+								'Format',
+								format,
+								[
+									{ value: 'pgn', label: 'PGN, notes as comments' },
+									{ value: 'fen', label: 'FEN of this step' }
+								],
+								(v) => (format = v)
+							)}
+						{/if}
+						<pre
+							class="max-h-48 overflow-auto rounded-base preset-filled-surface-50-950 p-3 font-mono text-xs break-words whitespace-pre-wrap select-all"
+							data-testid="notation">{notation}</pre>
+						<button type="button" class="btn self-start preset-tonal btn-sm" onclick={copyNotation}>
+							{#if copied}<Check class="size-4" /> Copied{:else}<Copy class="size-4" /> Copy {mode ===
+									'setup' || format === 'fen'
+									? 'FEN'
+									: 'PGN'}{/if}
 						</button>
-						<button
-							type="button"
-							class="btn btn-sm hover:preset-tonal"
-							onclick={() => (confirmDelete = true)}><Trash2 class="size-4" /> Delete study</button
-						>
-					</div>
+					</section>
+				{/if}
+				{#if mode === 'play' || mode === 'write'}
+					<button
+						type="button"
+						class="btn self-start btn-sm hover:preset-tonal"
+						onclick={() => (confirmDelete = true)}><Trash2 class="size-4" /> Delete study</button
+					>
 				{/if}
 			</div>
 		</div>

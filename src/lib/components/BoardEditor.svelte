@@ -7,6 +7,7 @@
 	import type { Side } from '$lib/notebook';
 	import { motionReduced, preferences } from '$lib/preferences.svelte';
 	import { haptic } from '$lib/haptics';
+	import { play } from '$lib/sound.svelte';
 
 	// A board to lay out by hand (the Notebook's set up). Drag pieces around, off the board to
 	// remove them, or in from the trays above and below it. Tapping a tray piece picks it as a
@@ -45,6 +46,7 @@
 		cg.setPieces(new Map([[key, piece]]));
 		cg.selectSquare(null);
 		haptic();
+		play.move();
 		report();
 	}
 
@@ -60,7 +62,12 @@
 			highlight: { lastMove: false, check: false },
 			drawable: { enabled: false },
 			events: {
-				change: report,
+				// A piece moved, dropped in from a tray or dragged off: a tick as it lands
+				change: () => {
+					haptic();
+					play.move();
+					report();
+				},
 				select: (key) => paint(key)
 			}
 		});
@@ -150,7 +157,11 @@
 
 <div class="flex flex-col gap-2">
 	{@render tray(orientation === 'white' ? 'black' : 'white')}
-	<div class="aspect-square w-full overflow-hidden rounded-container">
+	<!-- Re-measure the board on each press (see Board.svelte) -->
+	<div
+		class="aspect-square w-full overflow-hidden rounded-container"
+		onpointerdowncapture={() => cg?.state.dom.bounds.clear()}
+	>
 		<div bind:this={element} class="size-full"></div>
 	</div>
 	{@render tray(orientation)}

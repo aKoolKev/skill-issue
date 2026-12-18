@@ -121,7 +121,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 - **Board vision** (`/tools/vision`, `$lib/vision.ts`): 30-second rounds on an empty board with
   no coordinates, from White's or Black's side. "Find the square" names one to tap; "Name the
   square" circles one and offers four names, mixed with the squares it's easy to confuse it with.
-  The best score per drill and side is kept on this device.
+  The best score per drill and side is kept on this device. A king and "White's side (you)" /
+  "Black's side" above and below the board say which way it faces.
+- Every board re-measures where it is on each press (`Board.svelte`): chessground only re-measures
+  on resize or scroll, so when something appeared above a board (the vision timer), taps landed a
+  square off.
 - **Board and notation** (`/tools/board`, `$lib/notation.ts`): move for both sides or play
   Stockfish (Easy, Club, Strong: `strength()` from `$lib/rematch.ts`), from the start or a pasted
   FEN or PGN. Take back, flip, new game. The moves, PGN (with headers, and SetUp/FEN for a set-up
@@ -168,7 +172,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   - **Play through**: step with the buttons or ← → Home End, the note on each step.
   - **Quiz**: pick a side; the other side answers from the study, you find your moves. Show the
     note (a hint) or Show me (the move as an arrow); first-try score at the end.
-  - Copy PGN (notes as comments), delete with a confirm. Kept in this browser
+  - A FEN and PGN panel beside the board, live: the position being laid out in Set up; the PGN
+    (notes as comments) or the shown step's FEN otherwise, one tap to copy.
+  - Show legal moves switch (Write and Quiz, kept on this device): `Board.svelte`'s `dests`.
+  - Haptics: a buzz for right, wrong and the line's last move in the quiz, a tick as pieces land.
+  - Delete with a confirm. Kept in this browser
     (`$lib/notebook.svelte.ts`) and, signed in, on the account (`/api/notebook`: one `player_data`
     row with an empty player). On load the copies merge per study, the one edited last winning;
     deleted studies stay as stubs so the deletion reaches other devices (`mergeStudies`).
@@ -310,7 +318,8 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 - Whatever one answer earns (quests, achievements) shows as one short toast, so they don't stack
   over the board.
 - Sounds (`$lib/sound.svelte.ts`): short tones made with Web Audio, no files. A right answer
-  (pitched up with the combo), a miss, a quest, an achievement, a level up. The Sounds switch in
+  (pitched up with the combo), a miss, a quest, an achievement, a level up. Every board knocks as
+  a move lands, twice for a capture (`play.move`, from `Board.svelte` when its last move changes). The Sounds switch in
   Rank & rewards turns them off on this device.
 
 ## XP, combos and levels
