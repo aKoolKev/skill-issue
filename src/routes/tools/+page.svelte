@@ -7,6 +7,7 @@
 		Crown,
 		Crosshair,
 		NotebookPen,
+		NotebookText,
 		ShieldAlert,
 		TimerReset,
 		Wrench
@@ -14,6 +15,12 @@
 
 	// Small tools around the board, open to everyone: no account or linked games needed
 	const tools = [
+		{
+			href: resolve('/tools/notebook'),
+			icon: NotebookText,
+			title: 'Notebook',
+			text: 'Set up any position by hand, play a line from it and write a note on every move. Then play it through like a lesson, or get quizzed: find your moves while the other side answers from your notes.'
+		},
 		{
 			href: resolve('/tools/threats'),
 			icon: ShieldAlert,

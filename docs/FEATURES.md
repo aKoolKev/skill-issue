@@ -23,7 +23,7 @@ flowchart TD
     PLAYER --> OPEN[Opening lessons]
     PLAYER --> TODAY[Daily session + streak]
     V --> LIB[Library: concepts, puzzles, quiz]
-    V --> TOOLS[Tools: board vision, board and notation, chess clock, threat spotter, calculation drill, endgame trainer, opening drill]
+    V --> TOOLS[Tools: notebook, board vision, board and notation, chess clock, threat spotter, calculation drill, endgame trainer, opening drill]
     PLAYER --> PROF[Profile: account, board style, preferences, accessibility]
     PROF --> P0[Change chess account]
     PROF --> P1[Name + username]
@@ -157,6 +157,21 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   Black's first tap starts White's clock, the increment is added after each move, tenths under
   20 seconds, pause, reset, Space on a keyboard, a buzz and sound when a flag falls, and a wake
   lock so the screen stays on.
+- **Notebook** (`/tools/notebook`, `$lib/notebook.ts`): your own studies. A study is a position,
+  a line of moves from it and a note on every step.
+  - **Set up**: drag pieces from the trays (`BoardEditor.svelte`), tap a tray piece to place it
+    square by square, the eraser, drag off to remove, side to move. Castling is allowed where king
+    and rook are home (`setupFen`); `positionProblem` turns away missing kings, back-rank pawns and
+    a side in check out of turn. Or paste a FEN, or a PGN whose {comments} become notes.
+  - **Write**: play moves for either side; a different move at a step replaces the rest of the
+    line, with Undo (`playAt`). A note per position, saved as you type.
+  - **Play through**: step with the buttons or ← → Home End, the note on each step.
+  - **Quiz**: pick a side; the other side answers from the study, you find your moves. Show the
+    note (a hint) or Show me (the move as an arrow); first-try score at the end.
+  - Copy PGN (notes as comments), delete with a confirm. Kept in this browser
+    (`$lib/notebook.svelte.ts`) and, signed in, on the account (`/api/notebook`: one `player_data`
+    row with an empty player). On load the copies merge per study, the one edited last winning;
+    deleted studies stay as stubs so the deletion reaches other devices (`mergeStudies`).
 - `Board.svelte` gained `onselect` (any square tapped) and `coordinates` (hide the a-h / 1-8).
 
 ## App icon
