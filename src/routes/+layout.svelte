@@ -86,9 +86,12 @@
 	</header>
 </div>
 
-<!-- room for the bottom nav on phones -->
-<div class="pb-20 md:pb-0">
-	{@render children()}
+<!-- room for the bottom nav on phones. At least the screen's height below the header, the page
+     in the stretching row, so a short page still has its footer at the bottom of the screen -->
+<div class="grid min-h-[calc(100dvh-var(--header-h))] grid-rows-[1fr_auto] pb-20 md:pb-0">
+	<div class="min-w-0">
+		{@render children()}
+	</div>
 
 	<!-- Credits: chess.com's terms ask for attribution, and Stockfish and the opening names are
 	     other people's open work -->
