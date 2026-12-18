@@ -160,6 +160,12 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   answer; a heatmap board (red often wrong, green known, the % on each square); scores round by
   round and % right by file and by rank (LayerChart, themed by `layerchart/skeleton-5.css`); the
   squares to work on and the squares you mix up.
+  - **Accuracy trend**: % right each round and over the last 5 (`scoreSeries`), with "94% over
+    your last 5 rounds, up 19 points on the 5 before" (`accuracyTrend`).
+  - **My weak spots**: a switch above Start drills only your 12 most-missed squares for that
+    drill and side (`weakSet`, needs 4+). Answers still count per square, so squares drop off as
+    you learn them; these rounds (`weak: true`) stay out of the score and accuracy trends and your
+    best.
 - Every board re-measures where it is on each press (`Board.svelte`): chessground only re-measures
   on resize or scroll, so when something appeared above a board (the vision timer), taps landed a
   square off.

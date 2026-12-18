@@ -10,6 +10,8 @@
 		addRound,
 		isVisionLog,
 		VISION_LOG,
+		WEAK_MIN,
+		weakSet,
 		type VisionAttempt,
 		type VisionLog
 	} from '$lib/visionStats';
@@ -75,8 +77,28 @@
 		writeLocal('vision-side', value);
 	}
 
+	// ── Weak spots: drill only the squares you miss most ($lib/visionStats.ts weakSet) ──
+	const SETS = [
+		{ value: 'all', label: 'All squares' },
+		{ value: 'weak', label: 'My weak spots' }
+	] as const;
+	let squareSet = $state<'all' | 'weak'>(readLocal<'all' | 'weak'>('vision-set', 'all'));
+	const weak = $derived(weakSet(log, { mode, side }));
+	const weakReady = $derived(weak.length >= WEAK_MIN);
+	/** The set this round actually uses: weak spots only once there are enough of them */
+	const useWeak = $derived(squareSet === 'weak' && weakReady);
+	/** Fixed when a round starts, so getting a square right mid-round doesn't reshuffle it */
+	let roundSquares: string[] = [];
+	function pickSet(value: 'all' | 'weak') {
+		squareSet = value;
+		writeLocal('vision-set', value);
+	}
+
 	function nextSquare() {
-		target = randomSquare(Math.random, target);
+		const pool = roundSquares.filter((s) => s !== target);
+		target = pool.length
+			? pool[Math.floor(Math.random() * pool.length)]
+			: randomSquare(Math.random, target);
 		choices = choicesFor(target);
 		askedAt = performance.now();
 	}
@@ -88,6 +110,7 @@
 		newBest = false;
 		left = ROUND_SECONDS;
 		roundAttempts = [];
+		roundSquares = useWeak ? [...weak] : [];
 		nextSquare();
 		phase = 'play';
 		clearInterval(timer);
@@ -101,11 +124,12 @@
 		clearInterval(timer);
 		phase = 'done';
 		if (roundAttempts.length) {
-			const round = { at: Date.now(), mode, side, score, misses };
+			const round = { at: Date.now(), mode, side, score, misses, weak: useWeak || undefined };
 			log = addRound(log, round, roundAttempts);
 			save(VISION_LOG, $state.snapshot(log));
 		}
-		if (score > best) {
+		// A weak-spots round is easier to score less on, so it doesn't count for your best
+		if (!useWeak && score > best) {
 			best = score;
 			newBest = true;
 			writeLocal(bestKey(mode, side), score);
@@ -262,6 +286,37 @@
 					</SegmentedControl.Control>
 				</SegmentedControl>
 			</div>
+
+			<SegmentedControl value={squareSet} onValueChange={(d) => pickSet(d.value as 'all' | 'weak')}>
+				<SegmentedControl.Label class="sr-only">Squares</SegmentedControl.Label>
+				<SegmentedControl.Control class="w-full gap-1 p-1 md:w-1/2">
+					<SegmentedControl.Indicator class="preset-accent" />
+					{#each SETS as option (option.value)}
+						<SegmentedControl.Item value={option.value} class="btn-sm">
+							<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+								{option.label}{option.value === 'weak' && weakReady ? ` (${weak.length})` : ''}
+							</SegmentedControl.ItemText>
+							<SegmentedControl.ItemHiddenInput />
+						</SegmentedControl.Item>
+					{/each}
+				</SegmentedControl.Control>
+			</SegmentedControl>
+			{#if squareSet === 'weak'}
+				<p class="flex flex-wrap items-center gap-1.5 text-sm">
+					{#if weakReady}
+						Only the squares you miss most:
+						{#each weak as square (square)}<span class="chip preset-tonal font-mono text-xs"
+								>{square}</span
+							>{/each}
+						<span class="text-muted">These rounds don’t count toward your best.</span>
+					{:else}
+						<span class="text-muted">
+							Not enough misses yet to know your weak spots in this drill. Play a few rounds of all
+							squares first; this round uses all of them.
+						</span>
+					{/if}
+				</p>
+			{/if}
 
 			<p class="text-sm text-muted">
 				{mode === 'find'

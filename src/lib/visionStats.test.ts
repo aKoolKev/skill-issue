@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+	accuracyTrend,
 	addRound,
+	weakSet,
 	byLine,
 	bySquare,
 	confusions,
@@ -8,7 +10,8 @@ import {
 	summary,
 	weakest,
 	type VisionAttempt,
-	type VisionLog
+	type VisionLog,
+	type VisionRound
 } from './visionStats';
 
 const at = (target: string, answer: string, ms = 1000, side: 'white' | 'black' = 'white') =>
@@ -63,5 +66,44 @@ describe('vision stats', () => {
 		const next = addRound(big, log.rounds[0], [at('h8', 'h8')]);
 		expect(next.attempts).toHaveLength(4000);
 		expect(next.attempts.at(-1)?.target).toBe('h8');
+	});
+
+	it('tracks accuracy round by round, with a rolling average and a trend', () => {
+		let log: VisionLog = { attempts: [], rounds: [] };
+		const r = (score: number, misses: number, at: number): VisionRound => ({
+			at,
+			mode: 'find',
+			side: 'white',
+			score,
+			misses
+		});
+		for (let i = 0; i < 5; i++) log = addRound(log, r(6, 4, i), []);
+		for (let i = 5; i < 10; i++) log = addRound(log, r(9, 1, i), []);
+		const series = scoreSeries(log, { mode: 'all', side: 'white' });
+		expect(series[0].accuracy).toBe(0.6);
+		expect(series[9].average).toBe(0.9);
+		expect(series[5].average).toBeCloseTo((6 * 4 + 9) / 50);
+		log = addRound(log, { ...r(1, 9, 11), weak: true }, []);
+		expect(scoreSeries(log, { mode: 'all', side: 'white' })).toHaveLength(10);
+		const trend = accuracyTrend(log, { mode: 'all', side: 'white' });
+		expect(trend.now).toBe(0.9);
+		expect(trend.change).toBeCloseTo(0.3);
+	});
+	it('picks the squares you miss most for a weak-spots round', () => {
+		const attempts = [
+			at('a1', 'a2'),
+			at('a1', 'a1'),
+			at('b2', 'b3'),
+			at('b2', 'b3'),
+			at('c3', 'c3'),
+			at('c3', 'c3'),
+			at('d4', 'd5')
+		];
+		const log = addRound(
+			{ attempts: [], rounds: [] },
+			{ at: 0, mode: 'find', side: 'white', score: 3, misses: 4 },
+			attempts
+		);
+		expect(weakSet(log, { mode: 'find', side: 'white' })).toEqual(['b2', 'a1']);
 	});
 });

@@ -22,6 +22,8 @@ export interface VisionRound {
 	side: Side;
 	score: number;
 	misses: number;
+	/** Played on your weak squares only: left out of the score and accuracy trends */
+	weak?: boolean;
 }
 
 export interface VisionLog {
@@ -103,6 +105,15 @@ export function weakest(squares: Record<string, Tally>, count = 5, min = 3) {
 		.slice(0, count);
 }
 
+/** How many squares a weak-spots round drills */
+export const WEAK_SET = 12;
+/** Fewer weak squares than this and there's nothing worth a round yet */
+export const WEAK_MIN = 4;
+
+/** The squares to drill in a weak-spots round: the ones you miss most, with 2+ tries */
+export const weakSet = (log: VisionLog, f: Filter) =>
+	weakest(bySquare(log, f), WEAK_SET, 2).map((w) => w.square);
+
 /** The mix-ups you make most: asked for one square, gave another */
 export function confusions(log: VisionLog, f: Filter, count = 5) {
 	const counts: Record<string, number> = {};
@@ -138,9 +149,44 @@ export function summary(log: VisionLog, f: Filter) {
 /** Scores round by round (the last `count`), for the chart */
 export function scoreSeries(log: VisionLog, f: Filter, count = 40) {
 	return log.rounds
-		.filter(matches(f))
+		.filter((r) => matches(f)(r) && !r.weak)
 		.slice(-count)
-		.map((r, i) => ({ round: i + 1, score: r.score, misses: r.misses, at: new Date(r.at) }));
+		.map((r, i, rounds) => {
+			const window = rounds.slice(Math.max(0, i - AVERAGE_OF + 1), i + 1);
+			return {
+				round: i + 1,
+				score: r.score,
+				misses: r.misses,
+				at: new Date(r.at),
+				/** Share right this round, 0–1 (null if nothing was answered) */
+				accuracy: roundAccuracy(r),
+				/** Share right over this round and the ones before it (up to AVERAGE_OF) */
+				average: pooled(window)
+			};
+		});
+}
+
+/** Rounds in the rolling average of the accuracy chart */
+export const AVERAGE_OF = 5;
+
+const roundAccuracy = (r: VisionRound) =>
+	r.score + r.misses ? r.score / (r.score + r.misses) : null;
+
+/** Right answers over all answers in some rounds, so a long round counts for more */
+function pooled(rounds: VisionRound[]) {
+	const right = rounds.reduce((n, r) => n + r.score, 0);
+	const tries = rounds.reduce((n, r) => n + r.score + r.misses, 0);
+	return tries ? right / tries : null;
+}
+
+/** Accuracy over the latest rounds against the ones before, for a line like "up 6 points" */
+export function accuracyTrend(log: VisionLog, f: Filter) {
+	const rounds = log.rounds.filter((r) => matches(f)(r) && !r.weak);
+	const recent = rounds.slice(-AVERAGE_OF);
+	const before = rounds.slice(-AVERAGE_OF * 2, -AVERAGE_OF);
+	const now = pooled(recent);
+	const then = before.length ? pooled(before) : null;
+	return { now, then, change: now !== null && then !== null ? now - then : null };
 }
 
 /** Whether a saved value looks like the log */

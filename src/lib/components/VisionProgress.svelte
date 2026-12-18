@@ -11,6 +11,8 @@
 		byLine,
 		bySquare,
 		confusions,
+		AVERAGE_OF,
+		accuracyTrend,
 		scoreSeries,
 		summary,
 		weakest,
@@ -34,6 +36,8 @@
 	let worst = $derived(weakest(squares));
 	let mixups = $derived(confusions(log, filter));
 	let scores = $derived(scoreSeries(log, filter));
+	let trend = $derived(accuracyTrend(log, filter));
+	let lockedAccuracy = $state(false);
 	const pct = (a: number | null) => (a === null ? '–' : `${Math.round(a * 100)}%`);
 	const lineRows = (rows: typeof lines.files) =>
 		rows.map((r) => ({
@@ -173,6 +177,54 @@
 									locked: lockedScores,
 									hideDelay: 300,
 									onclick: () => (lockedScores = !lockedScores)
+								}}
+							/>
+						</div>
+					{:else}
+						<p class="text-sm text-muted">Play another round to see the trend.</p>
+					{/if}
+				</figure>
+
+				<figure class="flex flex-col gap-2 card preset-filled-surface-100-900 p-5">
+					<figcaption class="flex flex-col gap-0.5">
+						<span class="font-semibold">Accuracy, round by round</span>
+						<span class="text-sm text-muted">
+							{#if trend.now !== null}
+								{pct(trend.now)} right over your last {AVERAGE_OF} rounds{#if trend.change !== null && Math.abs(trend.change) >= 0.01},
+									{trend.change > 0 ? 'up' : 'down'}
+									{Math.round(Math.abs(trend.change) * 100)} points on the {AVERAGE_OF} before{/if}.
+							{/if}
+						</span>
+					</figcaption>
+					{#if scores.length > 1}
+						<div class="h-40">
+							<LineChart
+								data={scores}
+								x="round"
+								yDomain={[0, 1]}
+								series={[
+									{
+										key: 'accuracy',
+										label: 'Each round',
+										color: 'var(--color-surface-400)'
+									},
+									{
+										key: 'average',
+										label: `Last ${AVERAGE_OF} rounds`,
+										color: 'var(--color-primary-500)'
+									}
+								]}
+								legend
+								props={{
+									spline: { class: 'stroke-2' },
+									xAxis: { format: (v: number) => `#${v}` },
+									yAxis: { format: (v: number) => `${Math.round(v * 100)}%` },
+									tooltip: { item: { format: (v: number) => pct(v) } }
+								}}
+								tooltipContext={{
+									locked: lockedAccuracy,
+									hideDelay: 300,
+									onclick: () => (lockedAccuracy = !lockedAccuracy)
 								}}
 							/>
 						</div>
