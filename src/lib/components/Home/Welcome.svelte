@@ -173,8 +173,8 @@
 				Drills for the skills that win games: spot the threat your last move allowed, calculate a
 				forcing line in your head, beat Stockfish in the endgames everyone should know, and play
 				openings against the book. Keep a notebook: set up any position, write why each move works,
-				then get quizzed on it. Plus board vision, a board that writes the PGN, and a chess clock.
-				No account needed.
+				then get quizzed on it. Plus board vision with a heatmap of the squares you miss, a board
+				that writes the PGN, and a chess clock. No account needed.
 			</p>
 		</div>
 	</a>

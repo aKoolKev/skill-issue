@@ -136,6 +136,12 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   square" circles one and offers four names, mixed with the squares it's easy to confuse it with.
   The best score per drill and side is kept on this device. A king and "White's side (you)" /
   "Black's side" above and below the board say which way it faces.
+- Board vision progress (`VisionProgress.svelte`, maths in `$lib/visionStats.ts`): every answer
+  (square asked, square given, time) and every round is kept on this device (IndexedDB
+  `vision-log`, capped). Under the drill, per side and drill: rounds, best, % right and time per
+  answer; a heatmap board (red often wrong, green known, the % on each square); scores round by
+  round and % right by file and by rank (LayerChart, themed by `layerchart/skeleton-5.css`); the
+  squares to work on and the squares you mix up.
 - Every board re-measures where it is on each press (`Board.svelte`): chessground only re-measures
   on resize or scroll, so when something appeared above a board (the vision timer), taps landed a
   square off.

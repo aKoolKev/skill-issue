@@ -20,6 +20,9 @@
 @import '../lib/custom-themes/diagram.css';
 @import '../lib/custom-themes/extras.css';
 
+/* Charts (LayerChart) take the theme's colours */
+@import 'layerchart/skeleton-5.css';
+
 /* The board (Lichess's chessground): layout, wood colors and cburnett pieces, all open source */
 @import 'chessground/assets/chessground.base.css';
 @import 'chessground/assets/chessground.brown.css';
