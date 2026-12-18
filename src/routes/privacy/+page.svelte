@@ -8,7 +8,7 @@
 
 <article class="mx-auto max-w-prose space-y-4 p-6">
 	<h1 class="h2">Privacy Policy</h1>
-	<p class="text-muted">Last updated: December 6, 2026</p>
+	<p class="text-muted">Last updated: December 18, 2026</p>
 
 	<p>We collect only what {APP_NAME} needs to work. We don't sell your data or show ads.</p>
 
@@ -21,6 +21,12 @@
 			<strong>Chess account and progress:</strong> the chess.com or Lichess username you link, and for
 			it the blunder cards found, your answers, opening practice, streak and XP, so they follow you to
 			other devices.
+		</li>
+		<li>
+			<strong>Page view counts:</strong> how many times each kind of page (like “a Library topic”) is
+			opened per day, and whether it started a visit, to see how much the app is used. Only the totals
+			are kept: no cookie, no IP address, no username and nothing that links a view to you. Browsers set
+			to Do Not Track or Global Privacy Control aren't counted.
 		</li>
 	</ul>
 

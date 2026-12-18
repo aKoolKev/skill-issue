@@ -7,7 +7,7 @@ import { metaTags } from '$lib/seo';
 // Paths that need a signed-in user. Checked here rather than in a layout load,
 // so form actions and endpoints under them are covered too.
 // The chess pages are your own linked account's (/u/...), so they need one too.
-const PROTECTED = ['/profile', '/u'];
+const PROTECTED = ['/profile', '/u', '/admin'];
 
 /** @param {string} pathname */
 const isProtected = (pathname) =>

@@ -1,4 +1,14 @@
-import { jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+	boolean,
+	date,
+	integer,
+	jsonb,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uuid
+} from 'drizzle-orm/pg-core';
 import { authUser } from './authUser';
 
 // The app's own tables. Neon Auth owns the neon_auth schema (users, sessions); every table here
@@ -19,6 +29,9 @@ export const profiles = pgTable('profiles', {
 	// Which player is "me": a chess.com username, or a Lichess one ending in @lichess ($lib/source).
 	// Opening the app goes to their Today page.
 	chessUsername: text('chess_username'),
+	// Can open /admin (usage, traffic, the stack's health). Switched on by hand in the database,
+	// so no email address has to live in the code
+	isAdmin: boolean('is_admin').notNull().default(false),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
@@ -39,4 +52,22 @@ export const playerData = pgTable(
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(table) => [primaryKey({ columns: [table.userId, table.player, table.kind] })]
+);
+
+// Page views, counted per page per day for /admin. Deliberately not tied to anyone: no user id,
+// no IP address, no cookie. The page is its route id ("/u/[username]/today"), never the real
+// path, so no username is stored either ($lib/server/traffic.js).
+export const traffic = pgTable(
+	'traffic',
+	{
+		day: date('day').notNull(),
+		route: text('route').notNull(),
+		// Every page shown
+		views: integer('views').notNull().default(0),
+		// The first page of a visit (a new tab or window)
+		visits: integer('visits').notNull().default(0),
+		// Views by someone signed in
+		signedIn: integer('signed_in').notNull().default(0)
+	},
+	(table) => [primaryKey({ columns: [table.day, table.route] })]
 );

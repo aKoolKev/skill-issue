@@ -32,7 +32,9 @@ export const load = async ({ locals }) => {
 		xp: typeof saved?.data === 'number' ? saved.data : 0,
 		// The profile row is made on the first visit after sign-up, so it's when they joined
 		memberSince: locals.profile?.createdAt.toISOString(),
-		username: locals.profile?.username ?? ''
+		username: locals.profile?.username ?? '',
+		// Shows the way into /admin; only accounts switched on by hand in the database
+		isAdmin: locals.profile?.isAdmin === true
 	};
 };
 
