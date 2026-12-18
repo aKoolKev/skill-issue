@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
 	START_FEN,
 	importText,
+	isDue,
 	mergeStudies,
+	nextReview,
+	reviewStudy,
 	moveNumber,
 	newStudy,
 	positionProblem,
@@ -211,5 +214,43 @@ describe('mergeStudies', () => {
 		expect(mergeStudies([a, c], [b]).map((s) => s.title)).toEqual(['new', '']);
 		const gone = tombstone(b, 20);
 		expect(mergeStudies([b], [gone])[0].deleted).toBe(true);
+	});
+});
+
+describe('review schedule', () => {
+	const DAY = 86_400_000;
+	it('moves up a box on a clean run, keeps it on one slip, starts over otherwise', () => {
+		const first = reviewStudy(undefined, 5, 5, 0);
+		expect(first).toEqual({ box: 0, due: 10 * 60_000, at: 0 });
+		const second = reviewStudy(first, 5, 5, 0);
+		expect(second.box).toBe(1);
+		expect(second.due).toBe(DAY);
+		expect(reviewStudy({ ...second, box: 3 }, 9, 10, 0).box).toBe(3);
+		expect(reviewStudy({ ...second, box: 3 }, 3, 4, 0).box).toBe(0);
+		expect(reviewStudy({ ...second, box: 3 }, 6, 10, 0).box).toBe(0);
+		expect(reviewStudy({ box: 5, due: 0, at: 0 }, 4, 4, 0).box).toBe(5);
+	});
+	it('says when it comes back', () => {
+		expect(nextReview(0, 10)).toBe('Due for review now');
+		expect(nextReview(10 * 60_000, 0)).toBe('Back for review in 10 minutes');
+		expect(nextReview(DAY, 0)).toBe('Back for review tomorrow');
+		expect(nextReview(7 * DAY, 0)).toBe('Back for review in 7 days');
+	});
+	it('is due only once quizzed and past its time', () => {
+		const study = newStudy(1, 'x');
+		expect(isDue(study, 100)).toBe(false);
+		expect(isDue({ ...study, review: { box: 0, due: 50, at: 0 } }, 100)).toBe(true);
+		expect(isDue({ ...study, review: { box: 0, due: 500, at: 0 } }, 100)).toBe(false);
+	});
+	it('merges the schedule apart from the edits', () => {
+		// Edited on the laptop (later), quizzed on the phone (on the older copy)
+		const laptop = { ...newStudy(1, 'x'), title: 'edited', updated: 9 };
+		const phone = { ...newStudy(1, 'x'), updated: 5, review: { box: 2, due: 99, at: 20 } };
+		const merged = mergeStudies([laptop], [phone])[0];
+		expect(merged.title).toBe('edited');
+		expect(merged.review?.box).toBe(2);
+		const older = { ...laptop, review: { box: 0, due: 1, at: 10 } };
+		expect(mergeStudies([older], [phone])[0].review?.at).toBe(20);
+		expect(mergeStudies([tombstone(phone, 30)], [phone])[0].review).toBeUndefined();
 	});
 });

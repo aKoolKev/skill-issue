@@ -23,6 +23,7 @@
 		Trash2,
 		Star,
 		StickyNote,
+		CalendarClock,
 		Tag,
 		Undo2,
 		Upload
@@ -47,7 +48,9 @@
 		START_FEN,
 		importText,
 		moveNumber,
+		nextReview,
 		positionProblem,
+		reviewStudy,
 		positions,
 		sameMove,
 		setupFen,
@@ -108,6 +111,15 @@
 	let evalWhite = $state<Score | null>(null);
 	let evalThinking = $state(false);
 	const evalHere = $derived(showEval && (mode === 'write' || mode === 'play'));
+
+	// "Review" links from the Notebook list open the quiz straight away (?quiz)
+	let quizLink = page.url.searchParams.has('quiz');
+	$effect(() => {
+		if (!quizLink || !study) return;
+		quizLink = false;
+		quizSide = study.orientation;
+		setMode('quiz');
+	});
 
 	onMount(() => {
 		void notebook.open(Boolean(page.data.user));
@@ -436,8 +448,17 @@
 	const yourMove = $derived(!quizDone && quizTurn === quizSide);
 	const expected = $derived(quizLine[quizStep]);
 
+	// A finished run sets when the study comes back (spaced repetition, $lib/notebook.ts)
+	let reviewed = $state(false);
+	$effect(() => {
+		if (mode !== 'quiz' || !quizDone || reviewed || !asked || !study) return;
+		reviewed = true;
+		notebook.setReview(study.id, reviewStudy(study.review, firstTry, asked));
+	});
+
 	function resetQuiz(side = quizSide) {
 		clearTimeout(replyTimer);
+		reviewed = false;
 		quizSide = side;
 		quizStep = 0;
 		quizPath = [];
@@ -1245,6 +1266,12 @@
 								<strong class="text-2xl tabular-nums">{firstTry} / {asked}</strong>
 								<span class="text-muted">found first try</span>
 							</p>
+							{#if study.review}
+								<p class="flex items-center gap-2 text-sm text-muted">
+									<CalendarClock class="size-4" aria-hidden="true" />
+									{nextReview(study.review.due)}
+								</p>
+							{/if}
 							{#if lastNote.trim()}<NoteText note={lastNote} />{/if}
 							<button type="button" class="btn preset-accent" onclick={() => resetQuiz()}
 								><RotateCcw class="size-4" /> Again</button
