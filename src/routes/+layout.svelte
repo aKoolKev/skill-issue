@@ -45,6 +45,21 @@
 		loadSound();
 		applyPreferences();
 	});
+	// The start-up splash (app.html) fades out once the app runs, after showing for long enough
+	// that it doesn't just flicker (none of that with reduced motion)
+	onMount(() => {
+		const splash = document.getElementById('splash');
+		if (!splash) return;
+		const html = document.documentElement;
+		const still =
+			html.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const wait = still || html.dataset.splash === 'skip' ? 0 : Math.max(0, 900 - performance.now());
+		const timers = [
+			setTimeout(() => html.classList.add('splash-done'), wait),
+			setTimeout(() => splash.remove(), wait + 400)
+		];
+		return () => timers.forEach(clearTimeout);
+	});
 	// A tick on every button, menu item and nav tab on phones ($lib/haptics.ts)
 	onMount(hapticsEverywhere);
 

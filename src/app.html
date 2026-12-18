@@ -42,9 +42,131 @@
 			} catch {
 				// Storage blocked or unreadable: the defaults
 			}
+			// 4. The start-up splash (below) plays once a visit: skip it on later loads in this tab
+			try {
+				if (sessionStorage.getItem('splash')) document.documentElement.dataset.splash = 'skip';
+				else sessionStorage.setItem('splash', '1');
+			} catch {
+				// Storage blocked: show it
+			}
 		</script>
+		<!-- The start-up splash. Inline, so it draws before the app's CSS and JavaScript arrive;
+		     +layout.svelte fades it out once the app is running. Colors are the theme's, with
+		     fallbacks for the instant before its stylesheet loads. -->
+		<style>
+			#splash {
+				position: fixed;
+				inset: 0;
+				z-index: 9999;
+				display: grid;
+				place-items: center;
+				background: var(--color-root-bg-light, #f4f6ef);
+				transition:
+					opacity 320ms ease-in,
+					visibility 0s 320ms;
+				/* If the app never starts, don't hide the page behind this for ever */
+				animation: splash-give-up 0s 8s forwards;
+			}
+			html[data-mode='dark'] #splash {
+				background: var(--color-root-bg-dark, #151a16);
+			}
+			html[data-splash='skip'] #splash {
+				display: none;
+			}
+			html.splash-done #splash {
+				opacity: 0;
+				visibility: hidden;
+			}
+			.splash-inner {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 1rem;
+			}
+			.splash-logo {
+				width: 4.5rem;
+				height: 4.5rem;
+				image-rendering: pixelated;
+			}
+			.splash-name {
+				margin: 0;
+				font:
+					600 1.25rem/1.2 system-ui,
+					sans-serif;
+				letter-spacing: -0.01em;
+				color: var(--color-surface-950, #1c1f1a);
+			}
+			html[data-mode='dark'] .splash-name {
+				color: var(--color-surface-50, #eef1ea);
+			}
+			.splash-board {
+				display: grid;
+				grid-template-columns: repeat(8, 0.75rem);
+				gap: 3px;
+			}
+			.splash-board i {
+				height: 0.75rem;
+				border-radius: 2px;
+				background: var(--color-primary-500, #5f8f5a);
+			}
+			.splash-board i:nth-child(even) {
+				background: var(--color-primary-300, #a9c7a2);
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				html:not([data-motion='reduce']) .splash-logo {
+					animation: splash-drop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+				}
+				html:not([data-motion='reduce']) .splash-name {
+					animation: splash-rise 400ms 160ms ease-out both;
+				}
+				/* A wave runs along the row of squares for as long as the app is loading */
+				html:not([data-motion='reduce']) .splash-board i {
+					animation: splash-wave 1100ms calc(var(--i) * 90ms) ease-in-out infinite both;
+				}
+			}
+			@keyframes splash-drop {
+				from {
+					opacity: 0;
+					transform: translateY(-1.25rem) scale(0.6) rotate(-10deg);
+				}
+			}
+			@keyframes splash-rise {
+				from {
+					opacity: 0;
+					transform: translateY(0.5rem);
+				}
+			}
+			@keyframes splash-wave {
+				0%,
+				60%,
+				100% {
+					opacity: 0.35;
+					transform: none;
+				}
+				30% {
+					opacity: 1;
+					transform: translateY(-0.4rem);
+				}
+			}
+			@keyframes splash-give-up {
+				to {
+					opacity: 0;
+					visibility: hidden;
+				}
+			}
+		</style>
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="splash" aria-hidden="true">
+			<div class="splash-inner">
+				<img class="splash-logo" src="%sveltekit.assets%/favicon.svg" alt="" />
+				<p class="splash-name">Skill Issue</p>
+				<div class="splash-board">
+					<i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i><i style="--i: 3"></i
+					><i style="--i: 4"></i><i style="--i: 5"></i><i style="--i: 6"></i><i style="--i: 7"></i>
+				</div>
+			</div>
+		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

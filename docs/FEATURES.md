@@ -72,6 +72,10 @@ flowchart TD
 - Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
   background, card edges and board. With the default board (Wood), the board takes the theme's
   squares (`--tb-light` / `--tb-dark`).
+- Start-up splash (`src/app.html`): the logo drops in over a row of board squares that ripple
+  while the app loads, drawn inline so it shows before any CSS or JavaScript; `+layout.svelte`
+  fades it out once the app runs (shown at least 0.9 s so it doesn't flicker). Once per tab
+  (sessionStorage), still with reduced motion, and it gives up after 8 s if the app never starts.
 - Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
   in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
   shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.
