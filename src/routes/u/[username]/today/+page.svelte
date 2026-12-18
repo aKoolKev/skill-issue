@@ -21,6 +21,7 @@
 	import LevelBar from '$lib/components/LevelBar.svelte';
 	import BossCard from '$lib/components/BossCard.svelte';
 	import QuestsCard from '$lib/components/QuestsCard.svelte';
+	import ShareApp from '$lib/components/ShareApp.svelte';
 	import Achievements from '$lib/components/Achievements.svelte';
 	import RematchCard from '$lib/components/RematchCard.svelte';
 	import { rematches } from '$lib/rematch';
@@ -187,6 +188,10 @@
 				>
 				<a href={resolve('/u/[username]', { username })} class="btn preset-tonal">Your openings</a>
 			</div>
+			<!-- The moment someone has just had a good session is when they'd tell a friend -->
+			<p class="flex flex-wrap items-center gap-1 text-sm text-muted">
+				Know someone who keeps losing the same way? <ShareApp label="Share the app" />
+			</p>
 		</div>
 	{:else if step}
 		<Progress value={index} max={steps.length} class="flex flex-col gap-1.5">
