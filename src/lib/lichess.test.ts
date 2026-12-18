@@ -28,6 +28,7 @@ describe('Lichess games', () => {
 			rating: 1700,
 			opponent: { username: 'someone', rating: 1650 },
 			moves: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'],
+			ending: 'mate',
 			clock: null
 		});
 		expect(toGame(raw(), 'someone')?.result).toBe('win');
@@ -66,5 +67,7 @@ describe('Lichess games', () => {
 		expect(toGame(raw({ variant: 'chess960' }), 'thibault')).toBeNull();
 		expect(toGame(raw({ initialFen: '8/8/8/8/8/8/8/8 w - - 0 1' }), 'thibault')).toBeNull();
 		expect(toGame(raw({ status: 'aborted' }), 'thibault')).toBeNull();
+		expect(toGame(raw({ status: 'outoftime' }), 'thibault')?.ending).toBe('time');
+		expect(toGame(raw({ winner: undefined, status: 'draw' }), 'thibault')?.ending).toBe('agreed');
 	});
 });
