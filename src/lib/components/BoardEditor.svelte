@@ -159,6 +159,7 @@
 	{@render tray(orientation === 'white' ? 'black' : 'white')}
 	<!-- Re-measure the board on each press (see Board.svelte) -->
 	<div
+		data-board
 		class="aspect-square w-full overflow-hidden rounded-container"
 		onpointerdowncapture={() => cg?.state.dom.bounds.clear()}
 	>

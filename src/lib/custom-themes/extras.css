@@ -257,3 +257,87 @@
 [data-mode='dark'][data-theme='staunton'] body {
 	--square: color-mix(in oklch, var(--color-surface-50) 3%, transparent);
 }
+
+/* Grandmaster (the default): the premium touches, in both modes.
+   - The page: a soft pool of light from the top, like a lamp over the board, on ivory by day
+     and ebony by night.
+   - Cards: lighter than the page by day, with a hairline edge and a soft, layered shadow; by
+     night a faint lit top edge instead, since shadows vanish on a dark page.
+   - Main buttons: a gentle top-lit gradient and a small shadow, so they read as pressable.
+   - Boards ([data-board]): framed with a thin brass edge and a deep shadow, like a set on a
+     tournament table.
+   - Brass text selection and typing cursor. */
+[data-theme='grandmaster'] {
+	& body {
+		background-image: radial-gradient(
+			ellipse 90% 55% at 50% -5%,
+			color-mix(in oklch, var(--color-secondary-200) 38%, transparent),
+			transparent 70%
+		);
+		background-attachment: fixed;
+	}
+	& .card {
+		--tw-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-surface-950) 6%, transparent),
+			0 1px 2px color-mix(in oklch, var(--color-surface-950) 6%, transparent),
+			0 0.5rem 1.5rem -0.5rem color-mix(in oklch, var(--color-surface-950) 12%, transparent);
+		box-shadow:
+			var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+			var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+	}
+	& :is(.preset-accent, .btn-primary):not(:disabled) {
+		background-image: linear-gradient(
+			to bottom,
+			color-mix(in oklch, white 12%, transparent),
+			transparent 60%
+		);
+		box-shadow:
+			inset 0 1px 0 color-mix(in oklch, white 22%, transparent),
+			0 1px 2px color-mix(in oklch, var(--color-primary-950) 25%, transparent),
+			0 0.25rem 0.75rem -0.25rem color-mix(in oklch, var(--color-primary-800) 45%, transparent);
+	}
+	/* By day, the usual cards sit lighter than the page, like paper on a desk */
+	&:not([data-mode='dark']) .card.preset-filled-surface-100-900 {
+		background-color: color-mix(in oklch, var(--color-surface-50) 55%, white);
+	}
+	&:not([data-mode='dark']) .card.preset-filled-surface-100-900:is(a, button):hover {
+		background-color: var(--color-surface-50);
+	}
+	& [data-board] {
+		box-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-secondary-600) 45%, transparent),
+			0 0.75rem 2rem -0.75rem color-mix(in oklch, var(--color-surface-950) 45%, transparent);
+	}
+	& ::selection {
+		background: color-mix(in oklch, var(--color-secondary-400) 40%, transparent);
+	}
+	& :is(input, textarea) {
+		caret-color: var(--color-secondary-600);
+	}
+}
+[data-mode='dark'][data-theme='grandmaster'] {
+	& body {
+		background-image: radial-gradient(
+			ellipse 90% 55% at 50% -5%,
+			color-mix(in oklch, var(--color-primary-700) 30%, transparent),
+			transparent 70%
+		);
+	}
+	& .card {
+		--tw-shadow:
+			inset 0 1px 0 color-mix(in oklch, white 6%, transparent),
+			0 0 0 1px color-mix(in oklch, white 5%, transparent),
+			0 0.75rem 2rem -1rem color-mix(in oklch, black 70%, transparent);
+	}
+	& [data-board] {
+		box-shadow:
+			0 0 0 1px color-mix(in oklch, var(--color-secondary-400) 35%, transparent),
+			0 1rem 2.5rem -0.75rem color-mix(in oklch, black 75%, transparent);
+	}
+	& :is(input, textarea) {
+		caret-color: var(--color-secondary-400);
+	}
+	& {
+		scrollbar-color: var(--color-surface-800) transparent;
+	}
+}

@@ -37,9 +37,31 @@ const BRIGHT = [0.98, 0.96, 0.94, 0.92, 0.89, 0.86, 0.76, 0.65, 0.54, 0.44, 0.34
 // still, close to true black. Any color can also take its own lightness curve, l.
 export const CUSTOM_THEMES = [
 	{
+		id: 'grandmaster',
+		label: 'Grandmaster',
+		// The app's default. A championship hall: ivory and tournament-felt green by day; by
+		// night an ebony board room, deep and quiet, with brass and gold catching the light.
+		// Claret, like a leather scorebook, for the third color. Serif headings like a chess
+		// classic. Soft depth on cards and buttons and a framed board (extras.css)
+		surface: { h: 70, c: [0.014, 0.012], void: true },
+		primary: { h: 160, c: 0.1 },
+		secondary: { h: 82, c: 0.12 },
+		tertiary: { h: 18, c: 0.13 },
+		success: { h: 145, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': SERIF,
+			'typo-heading--font-weight': '600',
+			'typo-heading--letter-spacing': '-0.005em',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
 		id: 'staunton',
 		label: 'Staunton',
-		// The app's default. A tournament set: ivory and maple squares by day, walnut and ebony
+		// The old default. A tournament set: ivory and maple squares by day, walnut and ebony
 		// by night, the green of a club board for the main color, walnut brown and brass for the
 		// rest, and serif headings like an old chess book. Calm in both modes, so it's the one
 		// every visitor sees first. A faint checkerboard sits behind the page (extras.css)
