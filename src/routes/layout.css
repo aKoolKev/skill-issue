@@ -8,16 +8,16 @@
 
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton-svelte';
-/* The app's chess themes ($lib/themes.js lists them; add or remove one in both places), plus
+/* The app's themes ($lib/themes.js lists them; add or remove one in both places), plus
    the premium touches every theme shares (extras.css) */
-@import '../lib/custom-themes/grandmaster.css';
-@import '../lib/custom-themes/walnut.css';
-@import '../lib/custom-themes/marble.css';
-@import '../lib/custom-themes/royal.css';
-@import '../lib/custom-themes/blitz.css';
-@import '../lib/custom-themes/correspondence.css';
-@import '../lib/custom-themes/rosewood.css';
-@import '../lib/custom-themes/diagram.css';
+@import '../lib/custom-themes/forest.css';
+@import '../lib/custom-themes/nebula.css';
+@import '../lib/custom-themes/arcade.css';
+@import '../lib/custom-themes/matcha.css';
+@import '../lib/custom-themes/bauhaus.css';
+@import '../lib/custom-themes/frost.css';
+@import '../lib/custom-themes/manuscript.css';
+@import '../lib/custom-themes/reef.css';
 @import '../lib/custom-themes/extras.css';
 
 /* Charts (LayerChart) take the theme's colours */

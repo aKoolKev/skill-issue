@@ -69,18 +69,27 @@ flowchart TD
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
-- Each theme has its own personality on top (`extras.css`): Walnut's wood grain and bevelled
-  cards, Marble's veined stone and frosted glass, Royal's gold rims and gold-lit headings, Blitz's
-  sharp corners, speed lines and italic capitals, Correspondence's ruled scoresheet and stamped
-  badges, Rosewood's pill buttons and blush glow, Diagram's flat ink outlines. With the default
-  board (Wood), the board takes the theme's squares (`--tb-light` / `--tb-dark`).
+- Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
+  background, card edges and board. With the default board (Wood), the board takes the theme's
+  squares (`--tb-light` / `--tb-dark`).
 - Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
   in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
   shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.
-- Eight chess themes, each made for light and dark (recipes in `scripts/custom-themes.js`, listed
-  in `$lib/themes.js`): Grandmaster (the default: ivory and felt green, ebony and brass at night),
-  Walnut, Marble, Royal, Blitz, Correspondence, Rosewood and Diagram. A saved theme that's gone
-  falls back to Grandmaster.
+- Eight themes, each inspired by something different and made for light and dark (recipes in
+  `scripts/custom-themes.js`, listed in `$lib/themes.js`):
+  - **Forest** (the default; nature): moss and fern on lichen, dappled light, humanist headings.
+  - **Nebula** (space): a starfield, magenta and cyan gas clouds, glassy glowing cards, wide
+    capitals.
+  - **Arcade** (80s synthwave): pink and cyan neon, a floor grid and scanlines, square corners,
+    terminal type, buttons in capitals.
+  - **Matcha** (tea house): matcha and rice paper, rounded type, pill buttons, soft cards.
+  - **Bauhaus** (art movement): primary colours, poster shapes, heavy geometric capitals, ink
+    outlines and hard offset shadows.
+  - **Frost** (Nordic winter): ice blue, frosted glass, thin headings, the aurora at night.
+  - **Manuscript** (illuminated books): parchment vignette, gold double rules, vermilion first
+    letter, Didone headings and a book serif.
+  - **Reef** (ocean): teal, coral and sand, sunlight ripples, pebble-round buttons.
+  - A saved theme that's gone falls back to Forest.
 - Premium touches every theme shares (`custom-themes/extras.css`): a soft pool of light from the
   top of the page, cards lighter than the page with a hairline edge and layered shadow (a lit top
   edge in dark mode), top-lit main buttons, boards (`[data-board]`) framed with a deep shadow.

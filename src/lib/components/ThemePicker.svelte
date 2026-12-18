@@ -17,8 +17,8 @@
 
 	let open = $state(false);
 
-	// One section: the app's chess themes
-	const THEME_GROUPS = [{ label: 'Chess themes', themes: THEMES }];
+	// One section: the app's themes
+	const THEME_GROUPS = [{ label: 'Themes', themes: THEMES }];
 
 	// The theme being saved right now, if any. The swatches are locked until it's
 	// done, so a second pick can't race the first one's save (or its rollback).
