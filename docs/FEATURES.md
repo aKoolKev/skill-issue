@@ -80,6 +80,8 @@ flowchart TD
   the public pages; `robots.txt` points to it and keeps `/u/`, `/profile` and `/api/` out.
   `/tools`, `/library` and `/library/[id]` are server-rendered (`ssr = true` in their
   `+page.ts`) so their text is in the HTML; the drills stay browser-only.
+- Google Search Console verifies the site through `static/google14e35c4c32e41379.html`. Keep it
+  (Google re-checks it) and leave its one line exactly as it is.
 - Outage banner (`OutageBanner.svelte`, `$lib/outages.svelte.ts`, `$lib/services.ts`): when
   chess.com, Lichess or Lichess's master-games explorer is down or slow, a notice under the
   header names it, says what won't load, and that it's on their side. Two sources: on start-up
