@@ -5,11 +5,16 @@ import { emptyPins, isPins, mergePins, movePin, togglePin, type PinScope, type P
 
 const KEY = 'pins';
 const URL = '/api/pins';
+// Reordering is a few quick clicks, so the account copy waits for a pause and sends the last one.
+// Moving between pages keeps the timer; a tab closed inside the wait still has it on this device,
+// and the next visit's merge sends it.
+const WAIT_MS = 800;
 
 class PinStore {
 	data = $state<Pins>(emptyPins());
 	private opened = false;
 	private signedIn = false;
+	private timer: ReturnType<typeof setTimeout> | undefined;
 
 	async open(signedIn: boolean) {
 		this.signedIn = signedIn;
@@ -51,10 +56,14 @@ class PinStore {
 	private set(scope: PinScope, list: string[]) {
 		this.data = { scopes: { ...this.data.scopes, [scope]: list }, updated: Date.now() };
 		writeLocal(KEY, $state.snapshot(this.data));
-		if (this.signedIn) this.send();
+		if (!this.signedIn) return;
+		clearTimeout(this.timer);
+		this.timer = setTimeout(() => this.send(), WAIT_MS);
 	}
 
 	private send() {
+		clearTimeout(this.timer);
+		this.timer = undefined;
 		fetch(URL, {
 			method: 'PUT',
 			headers: { 'content-type': 'application/json' },
