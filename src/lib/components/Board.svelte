@@ -9,6 +9,7 @@
 	import type { Color } from '$lib/games';
 	import { motionReduced, preferences } from '$lib/preferences.svelte';
 	import { haptic } from '$lib/haptics';
+	import { play } from '$lib/sound.svelte';
 
 	// A chess board (Lichess's open-source chessground). Shows `fen`; when `movable` is a color,
 	// that side can drag or click a legal move, reported through `onmove` as UCI ("e2e4", "e7e8q").
@@ -23,6 +24,7 @@
 		onmove,
 		onselect,
 		coordinates = preferences.coordinates,
+		dests = true,
 		revision = 0,
 		class: className = ''
 	}: {
@@ -38,6 +40,8 @@
 		onselect?: (square: string) => void;
 		/** Show the file letters and rank numbers along the edges (default: the profile's setting) */
 		coordinates?: boolean;
+		/** Dots on the squares the picked piece can move to */
+		dests?: boolean;
 		/** Bump to redraw from `fen` even when it hasn't changed (e.g. to take back a wrong move) */
 		revision?: number;
 		class?: string;
@@ -88,7 +92,7 @@
 				free: false,
 				color: canMove ? movable : undefined,
 				dests: canMove && chess ? destinations(chess) : new Map(),
-				showDests: true,
+				showDests: dests,
 				events: {
 					after: (orig, dest) => {
 						// A tick under the finger as the piece lands
@@ -116,6 +120,21 @@
 		};
 	});
 
+	// A knock each time a move is shown (yours, an engine's or the book's reply, stepping through a
+	// line), two for a capture. Not on the first position, a reset or a redraw of the same one.
+	let shownMove = '';
+	let shownBoard = '';
+	$effect(() => {
+		const placement = fen.split(' ')[0];
+		const move = lastMove?.join('') ?? '';
+		if (shownBoard && move && placement !== shownBoard && move !== shownMove) {
+			const pieces = (b: string) => b.replace(/[^a-z]/gi, '').length;
+			play.move(pieces(placement) < pieces(shownBoard));
+		}
+		shownBoard = placement;
+		shownMove = move;
+	});
+
 	// Push every prop change to the board
 	$effect(() => {
 		void revision;
@@ -124,6 +143,12 @@
 	});
 </script>
 
-<div class="aspect-square w-full {className}">
+<!-- chessground caches where the board is and only re-measures on resize or scroll, so when
+     something above it appears (a drill's timer) taps land a square off. Re-measure on every press,
+     before chessground reads it -->
+<div
+	class="aspect-square w-full {className}"
+	onpointerdowncapture={() => board?.state.dom.bounds.clear()}
+>
 	<div bind:this={element} class="size-full"></div>
 </div>
