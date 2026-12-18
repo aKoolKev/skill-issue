@@ -72,7 +72,7 @@ npm run dev
 | `npm run db:generate`     | Write a migration after editing `schema.js`        |
 | `npm run db:migrate`      | Apply pending migrations to the database in `.env` |
 | `npm run db:studio`       | Browse the database                                |
-| `npm run themes:custom`   | Rebuild the Signature themes                       |
+| `npm run themes:custom`   | Rebuild the chess themes                           |
 | `npm run themes:contrast` | Rebuild `theme-contrast.css` after changing themes |
 | `npm run openings`        | Rebuild `src/lib/data/openings.json`               |
 | `npm run library:check`   | Check every library puzzle is legal and solvable   |

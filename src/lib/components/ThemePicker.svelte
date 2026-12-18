@@ -17,12 +17,8 @@
 
 	let open = $state(false);
 
-	// The picker's two sections: the app's own themes (Signature), then a short pick of
-	// Skeleton's built-in ones (Classic)
-	const THEME_GROUPS = [
-		{ label: 'Signature', themes: THEMES.filter((t) => t.custom) },
-		{ label: 'Classic', themes: THEMES.filter((t) => !t.custom) }
-	];
+	// One section: the app's chess themes
+	const THEME_GROUPS = [{ label: 'Chess themes', themes: THEMES }];
 
 	// The theme being saved right now, if any. The swatches are locked until it's
 	// done, so a second pick can't race the first one's save (or its rollback).
@@ -156,13 +152,12 @@
 						to your account.
 					</p>
 				{:else}
-					<!-- Key for the moon / sun on the swatches, once for both sections -->
+					<!-- Key for the moon / sun on the swatches -->
 					<p class="mb-1 flex items-center gap-1 text-xs text-muted">
 						<Moon class="size-3" aria-hidden="true" /> best in dark
 						<span aria-hidden="true">·</span>
 						<Sun class="size-3" aria-hidden="true" /> best in light
 					</p>
-					<!-- The app's own themes first, then Skeleton's -->
 					{#each THEME_GROUPS as group (group.label)}
 						<h4 class="mt-2 mb-1 text-xs font-semibold tracking-wide text-muted uppercase">
 							{group.label}

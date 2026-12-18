@@ -69,14 +69,14 @@ flowchart TD
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
-- The default theme is Grandmaster, made for chess: ivory and tournament-felt green by day, ebony
-  with brass and gold by night, claret as the third colour, serif headings. Premium touches in
-  `custom-themes/extras.css`: a soft pool of light from the top of the page, cards lighter than
-  the page with a hairline edge and layered shadow (a lit top edge in dark mode), top-lit main
-  buttons, and boards (`[data-board]`) framed in brass with a deep shadow. Staunton, the old
-  default (with the faint checkerboard), is still in the picker.
-- Signature themes (`src/lib/custom-themes/`) and a short pick of Skeleton's; the choice is saved
-  to the profile.
+- Eight chess themes, each made for light and dark (recipes in `scripts/custom-themes.js`, listed
+  in `$lib/themes.js`): Grandmaster (the default: ivory and felt green, ebony and brass at night),
+  Walnut, Marble, Royal, Blitz, Correspondence, Rosewood and Diagram. A saved theme that's gone
+  falls back to Grandmaster.
+- Premium touches every theme shares (`custom-themes/extras.css`): a soft pool of light from the
+  top of the page, cards lighter than the page with a hairline edge and layered shadow (a lit top
+  edge in dark mode), top-lit main buttons, boards (`[data-board]`) framed with a deep shadow.
+- The footer sits at the bottom of the screen on short pages (`+layout.svelte`).
 - Board coordinates sit above the pieces, small and in the square corners (`layout.css`), so a
   piece on the edge never hides them.
 - Header tabs on wider screens, a bottom bar on phones (`$lib/nav.ts`), toasts (`$lib/toaster`).

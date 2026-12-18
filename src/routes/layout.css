@@ -8,29 +8,18 @@
 
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton-svelte';
-/* The Skeleton themes the header's theme picker offers as "Classic" ($lib/themes.js
-   lists them). Add or remove one here and there together. */
-@import '@skeletonlabs/skeleton/themes/catppuccin';
-@import '@skeletonlabs/skeleton/themes/cerberus';
-@import '@skeletonlabs/skeleton/themes/hamlindigo';
-@import '@skeletonlabs/skeleton/themes/mona';
-@import '@skeletonlabs/skeleton/themes/rosepine';
-@import '@skeletonlabs/skeleton/themes/seafoam';
-@import '@skeletonlabs/skeleton/themes/vintage';
-/* The app's own themes (the picker's Custom section), plus their few extra touches */
+/* The app's chess themes ($lib/themes.js lists them; add or remove one in both places), plus
+   the premium touches every theme shares (extras.css) */
 @import '../lib/custom-themes/grandmaster.css';
-@import '../lib/custom-themes/staunton.css';
-@import '../lib/custom-themes/typewriter.css';
-@import '../lib/custom-themes/paper.css';
-@import '../lib/custom-themes/brutal.css';
-@import '../lib/custom-themes/clay.css';
-@import '../lib/custom-themes/mono.css';
-@import '../lib/custom-themes/abyss.css';
-@import '../lib/custom-themes/library.css';
-@import '../lib/custom-themes/sakura.css';
-@import '../lib/custom-themes/phantom.css';
+@import '../lib/custom-themes/walnut.css';
+@import '../lib/custom-themes/marble.css';
+@import '../lib/custom-themes/royal.css';
+@import '../lib/custom-themes/blitz.css';
+@import '../lib/custom-themes/correspondence.css';
+@import '../lib/custom-themes/rosewood.css';
+@import '../lib/custom-themes/diagram.css';
 @import '../lib/custom-themes/extras.css';
-@import '../lib/custom-themes/kit.css';
+
 /* The board (Lichess's chessground): layout, wood colors and cburnett pieces, all open source */
 @import 'chessground/assets/chessground.base.css';
 @import 'chessground/assets/chessground.brown.css';
@@ -44,8 +33,8 @@
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
 
 /* Long words and URLs wrap instead of widening the page on phones. At least
-   the screen's height, because the Signature themes draw their backgrounds
-   (grids, glows, scanlines in extras.css) on body: without this they stop
+   the screen's height, because the themes draw their backgrounds
+   (the glow in extras.css) on body: without this they stop
    where a short page's content ends. dvh follows phone toolbars; vh is the
    fallback for older browsers. */
 body {

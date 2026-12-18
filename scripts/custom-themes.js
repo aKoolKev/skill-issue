@@ -23,7 +23,6 @@ const BASE = fileURLToPath(
 const SERIF = `ui-serif, 'New York', 'Iowan Old Style', Georgia, serif`;
 const ROUNDED = `ui-rounded, 'SF Pro Rounded', system-ui, sans-serif`;
 const TYPEWRITER = `'American Typewriter', 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace`;
-const HEAVY = `'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
 
 // Lightness curves a recipe can pick instead of the default (see Ramps below)
 // BRIGHT: yellows and limes only look like themselves when light, so they stay light longer
@@ -39,10 +38,9 @@ export const CUSTOM_THEMES = [
 	{
 		id: 'grandmaster',
 		label: 'Grandmaster',
-		// The app's default. A championship hall: ivory and tournament-felt green by day; by
-		// night an ebony board room, deep and quiet, with brass and gold catching the light.
-		// Claret, like a leather scorebook, for the third color. Serif headings like a chess
-		// classic. Soft depth on cards and buttons and a framed board (extras.css)
+		// The default. A championship hall: ivory and tournament-felt green by day; by night an
+		// ebony board room with brass and gold catching the light. Claret, like a leather
+		// scorebook, for the third color. Serif headings like a chess classic
 		surface: { h: 70, c: [0.014, 0.012], void: true },
 		primary: { h: 160, c: 0.1 },
 		secondary: { h: 82, c: 0.12 },
@@ -59,243 +57,135 @@ export const CUSTOM_THEMES = [
 		}
 	},
 	{
-		id: 'staunton',
-		label: 'Staunton',
-		// The old default. A tournament set: ivory and maple squares by day, walnut and ebony
-		// by night, the green of a club board for the main color, walnut brown and brass for the
-		// rest, and serif headings like an old chess book. Calm in both modes, so it's the one
-		// every visitor sees first. A faint checkerboard sits behind the page (extras.css)
-		surface: { h: 82, c: [0.018, 0.012] },
-		primary: { h: 152, c: 0.11 },
-		secondary: { h: 55, c: 0.09 },
-		tertiary: { h: 85, c: 0.11 },
+		id: 'walnut',
+		label: 'Walnut',
+		// A wooden club set: maple and walnut, honey-amber varnish for the main color, and the
+		// green baize of the table
+		surface: { h: 60, c: [0.022, 0.02], deep: true },
+		primary: { h: 55, c: 0.12 },
+		secondary: { h: 85, c: 0.11 },
+		tertiary: { h: 150, c: 0.08 },
 		success: { h: 140, c: 0.12 },
 		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
 			'typo-heading--font-family': SERIF,
 			'typo-heading--font-weight': '700',
-			'typo-heading--letter-spacing': '0.01em',
 			'radius-base': '0.375rem',
 			'radius-container': '0.625rem'
 		}
 	},
 	{
-		id: 'typewriter',
-		label: 'Typewriter',
-		// A typist's desk: cream paper (carbon black in dark mode), typed letters, and the
-		// black-and-red ribbon. Spaced-out capital headings, underlined like on a typewriter
-		// Own curve: light mode stays cream paper; dark mode is a deep carbon black with
-		// clearly lighter charcoal cards and warm ivory type, like old typewriter keys
-		surface: {
-			h: 75,
-			c: 0.018,
-			l: [0.97, 0.93, 0.86, 0.76, 0.64, 0.52, 0.42, 0.34, 0.28, 0.22, 0.15]
-		},
-		primary: { h: 25, c: 0.17 },
-		secondary: { h: 255, c: 0.04 },
-		tertiary: { h: 245, c: 0.09 },
-		success: { h: 150, c: 0.1 },
-		warning: { h: 70, c: 0.12 },
+		id: 'marble',
+		label: 'Marble',
+		// A stone set: cool white and black marble, steel cyan, a slate and a rose vein. Crisp,
+		// tight type
+		surface: { h: 230, c: [0.006, 0.012], deep: true },
+		primary: { h: 210, c: 0.085 },
+		secondary: { h: 250, c: 0.06 },
+		tertiary: { h: 15, c: 0.09 },
+		success: { h: 155, c: 0.11 },
+		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-base--font-family': TYPEWRITER,
-			'typo-heading--font-family': TYPEWRITER,
-			'typo-heading--font-weight': '700',
-			'typo-heading--letter-spacing': '0.15em',
-			'typo-heading--text-transform': 'uppercase',
-			'typo-base--line-height': '1.6',
-			'radius-base': '0.125rem',
-			'radius-container': '0.25rem',
-			'corner-shape-base': 'square',
-			'corner-shape-container': 'square'
+			'typo-heading--font-weight': '600',
+			'typo-heading--letter-spacing': '-0.02em',
+			'radius-base': '0.625rem',
+			'radius-container': '1rem'
 		}
 	},
 	{
-		id: 'paper',
-		label: 'Paper',
-		// Light first: cream paper, fountain-pen blue, brick and forest, a serif like a notebook.
-		// By night: warm charcoal, not brown (the tint fades toward the dark end), with cards
-		// clearly lighter than the page
-		surface: {
-			h: 80,
-			c: [0.025, 0.008],
-			l: [0.97, 0.93, 0.86, 0.76, 0.64, 0.52, 0.42, 0.34, 0.28, 0.22, 0.155]
-		},
-		primary: { h: 262, c: 0.15 },
-		secondary: { h: 32, c: 0.15 },
-		tertiary: { h: 150, c: 0.11 },
-		success: { h: 145, c: 0.13 },
-		warning: { h: 70, c: 0.14 },
-		error: { h: 25, c: 0.18 },
+		id: 'royal',
+		label: 'Royal',
+		// The king and queen: royal purple, crown gold and a ruby, on a deep velvet night
+		surface: { h: 300, c: [0.012, 0.03], deep: true },
+		primary: { h: 300, c: 0.13 },
+		secondary: { h: 85, c: 0.13 },
+		tertiary: { h: 15, c: 0.15 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-base--font-family': SERIF,
 			'typo-heading--font-family': SERIF,
+			'typo-heading--font-weight': '600',
+			'typo-heading--letter-spacing': '0.01em',
+			'radius-base': '0.5rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'blitz',
+		label: 'Blitz',
+		// Bullet-fast: a charcoal night, an electric orange flag about to fall and a lightning
+		// yellow, with heavy headings
+		surface: { h: 265, c: [0.008, 0.018], void: true },
+		primary: { h: 40, c: 0.19 },
+		secondary: { h: 95, c: 0.17, l: BRIGHT },
+		tertiary: { h: 250, c: 0.14 },
+		success: { h: 150, c: 0.14 },
+		warning: { h: 80, c: 0.15 },
+		error: { h: 20, c: 0.19 },
+		vars: {
+			'typo-heading--font-weight': '800',
+			'typo-heading--letter-spacing': '-0.025em',
+			'radius-base': '0.5rem',
+			'radius-container': '0.75rem'
+		}
+	},
+	{
+		id: 'correspondence',
+		label: 'Correspondence',
+		// Postal chess: a cream scoresheet, fountain-pen ink blue and a red postage stamp, with
+		// typed headings
+		surface: { h: 85, c: [0.024, 0.012] },
+		primary: { h: 255, c: 0.12 },
+		secondary: { h: 25, c: 0.15 },
+		tertiary: { h: 140, c: 0.07 },
+		success: { h: 145, c: 0.11 },
+		warning: { h: 75, c: 0.12 },
+		error: { h: 25, c: 0.17 },
+		vars: {
+			'typo-heading--font-family': TYPEWRITER,
 			'typo-heading--font-weight': '700',
-			'typo-heading--letter-spacing': '-0.01em',
 			'radius-base': '0.25rem',
 			'radius-container': '0.375rem'
 		}
 	},
 	{
-		id: 'brutal',
-		label: 'Brutal',
-		// Light first: neubrutalism. Cream page, thick black outlines, hard offset shadows,
-		// electric violet, lemon and hot pink, and chunky black headings
-		surface: { h: 95, c: 0.015 },
-		primary: { h: 280, c: 0.22 },
-		secondary: { h: 105, c: 0.2, l: BRIGHT },
-		tertiary: { h: 350, c: 0.2 },
-		success: { h: 155, c: 0.16 },
-		warning: { h: 75, c: 0.16 },
-		error: { h: 25, c: 0.21 },
+		id: 'rosewood',
+		label: 'Rosewood',
+		// A boxwood and rosewood set: blush pink-red rosewood, pale boxwood gold, a sage green.
+		// Soft, rounded type
+		surface: { h: 20, c: [0.018, 0.022], deep: true },
+		primary: { h: 355, c: 0.12 },
+		secondary: { h: 80, c: 0.1 },
+		tertiary: { h: 160, c: 0.06 },
+		success: { h: 145, c: 0.12 },
+		warning: { h: 75, c: 0.13 },
+		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-heading--font-family': HEAVY,
-			'typo-heading--font-weight': '900',
-			'typo-heading--letter-spacing': '-0.02em',
-			'radius-base': '0.375rem',
-			'radius-container': '0.5rem',
-			'default-border-width': '2px',
-			'default-ring-width': '2px'
-		}
-	},
-	{
-		id: 'clay',
-		label: 'Clay',
-		// Light first: claymorphism. Soft lilac, peach and mint, everything puffy like it was
-		// pressed out of modelling clay, with light from the top left
-		surface: { h: 290, c: 0.025 },
-		primary: { h: 295, c: 0.14 },
-		secondary: { h: 45, c: 0.12 },
-		tertiary: { h: 170, c: 0.11 },
-		success: { h: 155, c: 0.13 },
-		warning: { h: 75, c: 0.14 },
-		error: { h: 20, c: 0.18 },
-		vars: {
-			'typo-base--font-family': ROUNDED,
 			'typo-heading--font-family': ROUNDED,
-			'typo-heading--font-weight': '800',
-			'radius-base': '1.25rem',
-			'radius-container': '2rem',
-			'corner-shape-base': 'round',
-			'corner-shape-container': 'squircle'
-		}
-	},
-	{
-		id: 'mono',
-		label: 'Mono',
-		// Minimal: pure greys, one weight of line, tight type; color only where it means
-		// something (done, due, errors)
-		surface: { h: 0, c: 0 },
-		primary: { h: 0, c: 0 },
-		secondary: { h: 0, c: 0 },
-		tertiary: { h: 0, c: 0 },
-		success: { h: 150, c: 0.12 },
-		warning: { h: 75, c: 0.12 },
-		error: { h: 25, c: 0.16 },
-		vars: {
-			'typo-heading--font-weight': '500',
-			'typo-heading--letter-spacing': '-0.03em',
-			'radius-base': '0.125rem',
-			'radius-container': '0.25rem',
-			'corner-shape-base': 'round',
-			'corner-shape-container': 'round'
-		}
-	},
-	{
-		id: 'abyss',
-		label: 'Abyss',
-		// The deep sea: blue-black water, glowing aqua, coral and jellyfish violet
-		// By day the water clears: a light, barely blue page
-		surface: { h: 235, c: [0.012, 0.045], deep: true },
-		primary: { h: 185, c: 0.14 },
-		secondary: { h: 30, c: 0.17 },
-		tertiary: { h: 300, c: 0.17 },
-		success: { h: 165, c: 0.14 },
-		warning: { h: 80, c: 0.15 },
-		error: { h: 15, c: 0.19 },
-		vars: {
-			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '-0.02em',
+			'typo-heading--font-weight': '700',
 			'radius-base': '0.75rem',
 			'radius-container': '1.25rem'
 		}
 	},
 	{
-		id: 'library',
-		label: 'Library',
-		// A library after hours: green-black shelves, a brass lamp, oxblood leather and ink
-		// blue, a serif with small-caps headings like the spine of an old book
-		// By day: old paper with a hint of green, not a green page
-		surface: { h: 150, c: [0.01, 0.025], deep: true },
-		primary: { h: 80, c: 0.13 },
-		secondary: { h: 20, c: 0.15 },
-		tertiary: { h: 255, c: 0.09 },
-		success: { h: 150, c: 0.12 },
+		id: 'diagram',
+		label: 'Diagram',
+		// A book diagram: black and white, one red for the arrow. Nothing else
+		surface: { h: 0, c: 0 },
+		primary: { h: 25, c: 0.17 },
+		secondary: { h: 0, c: 0 },
+		tertiary: { h: 250, c: 0.06 },
+		success: { h: 150, c: 0.11 },
 		warning: { h: 75, c: 0.13 },
 		error: { h: 25, c: 0.17 },
 		vars: {
-			'typo-base--font-family': SERIF,
 			'typo-heading--font-family': SERIF,
-			'typo-heading--font-weight': '600',
-			'typo-heading--letter-spacing': '0.04em',
-			'typo-base--line-height': '1.6',
+			'typo-heading--font-weight': '700',
 			'radius-base': '0.25rem',
 			'radius-container': '0.375rem'
-		}
-	},
-	{
-		id: 'sakura',
-		label: 'Sakura',
-		// Anime night sky: plum dusk, cherry-blossom pink, sky blue and lavender, bubbly shapes
-		// By day: a blush of pink, not a pink page
-		surface: { h: 320, c: [0.014, 0.035], deep: true },
-		primary: { h: 350, c: 0.16 },
-		secondary: { h: 230, c: 0.13 },
-		tertiary: { h: 295, c: 0.14 },
-		success: { h: 165, c: 0.14 },
-		warning: { h: 80, c: 0.15 },
-		error: { h: 15, c: 0.2 },
-		vars: {
-			'typo-base--font-family': ROUNDED,
-			'typo-heading--font-family': ROUNDED,
-			'typo-heading--font-weight': '800',
-			'radius-base': '1.25rem',
-			'radius-container': '2rem',
-			'default-ring-width': '2px',
-			'corner-shape-base': 'round',
-			'corner-shape-container': 'round'
-		}
-	},
-	{
-		id: 'phantom',
-		label: 'Phantom',
-		// A mischievous ghost: shadowy purple-black, ghost purple, glowing red eyes and a
-		// pale grin, chunky rounded type
-		// Its own curve: a near-black page (950) but clearly lighter cards (900) and
-		// borders (800), so cards don't sink into the background
-		surface: {
-			h: 300,
-			// By day: a faint lavender, the haze fades
-			c: [0.02, 0.05],
-			l: [0.97, 0.93, 0.86, 0.75, 0.62, 0.5, 0.4, 0.33, 0.28, 0.22, 0.13]
-		},
-		primary: { h: 305, c: 0.18 },
-		secondary: { h: 15, c: 0.23 },
-		tertiary: { h: 290, c: 0.05, l: BRIGHT },
-		success: { h: 160, c: 0.15 },
-		warning: { h: 80, c: 0.16 },
-		error: { h: 25, c: 0.22 },
-		vars: {
-			'typo-base--font-family': ROUNDED,
-			'typo-heading--font-family': ROUNDED,
-			'typo-heading--font-weight': '900',
-			'typo-heading--letter-spacing': '0.01em',
-			'radius-base': '1rem',
-			'radius-container': '1.5rem',
-			'default-ring-width': '2px',
-			'corner-shape-base': 'round',
-			'corner-shape-container': 'squircle'
 		}
 	}
 ];
