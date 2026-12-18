@@ -1,5 +1,5 @@
 # Node plus the project's packages, shared by ci.yml and deploy.yml. node_modules itself is
-# cached (keyed on the lockfile and Node version), so a run whose dependencies didn't change
+# cached (keyed on the lockfile and Node's major version), so a run whose dependencies didn't change
 # skips `npm ci` (about a minute) and restores it in seconds.
 name: Setup
 description: Node and node_modules, restored from cache when the lockfile is unchanged
@@ -9,12 +9,14 @@ runs:
     - id: node
       uses: actions/setup-node@v5
       with:
-        node-version: lts/*
+        # The Node the Netlify function runs on (adapter nodeVersion in vite.config.ts); pinned, so
+        # a new LTS release doesn't change the build or empty the node_modules cache
+        node-version: 24
     - id: modules
       uses: actions/cache@v4
       with:
         path: node_modules
-        key: node-modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+        key: node-modules-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
     - if: steps.modules.outputs.cache-hit != 'true'
       shell: bash
       run: npm ci
