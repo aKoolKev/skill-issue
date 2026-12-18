@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -22,6 +22,7 @@
 		RotateCcw,
 		Trash2,
 		Star,
+		StickyNote,
 		Tag,
 		Undo2,
 		Upload
@@ -206,6 +207,7 @@
 		path = played.path;
 		step += 1;
 		undo = null;
+		menuNote = '';
 	}
 
 	function deleteFromHere() {
@@ -227,6 +229,47 @@
 		path = undo.path;
 		step = undo.step;
 		undo = null;
+	}
+
+	// ── The move menu: right-click or long-press a move in the list (Write) ──
+	let moveMenuOpen = $state(false);
+	/** What the last menu action did, e.g. "Copied the position after Nf3." */
+	let menuNote = $state('');
+	let moveTarget = $state<{ base: LinePath; at: number; san: string } | null>(null);
+	/** Which move the press is on, read from its chip, before the menu opens */
+	function pickTarget(event: Event) {
+		const chip = (event.target as HTMLElement).closest<HTMLElement>('[data-move]');
+		moveTarget = chip?.dataset.move ? JSON.parse(chip.dataset.move) : null;
+	}
+	async function moveAction(action: string) {
+		const t = moveTarget;
+		if (!study || !t) return;
+		menuNote = '';
+		if (action === 'note') {
+			jump(t.base, t.at + 1);
+			await tick();
+			document.getElementById('study-note')?.focus();
+		} else if (action === 'branch') {
+			jump(t.base, t.at);
+			branchMade = '';
+			menuNote = `Now play another move instead of ${t.san} on the board.`;
+		} else if (action === 'name' || action === 'main') {
+			branchAction(action, t.base, lineOf(study.moves, t.base)[branchStart(t.base)]?.label ?? '');
+		} else if (action === 'copy') {
+			jump(t.base, t.at + 1);
+			await tick();
+			const fen = steps[step]?.fen;
+			try {
+				if (fen) await navigator.clipboard.writeText(fen);
+				menuNote = `Copied the position after ${t.san}.`;
+			} catch {
+				format = 'fen';
+				menuNote = 'Couldn’t copy: the position’s FEN is in the box below.';
+			}
+		} else if (action === 'delete') {
+			jump(t.base, t.at);
+			deleteFromHere();
+		}
 	}
 
 	/** The name of the line on the board: the last named branch it takes */
@@ -543,14 +586,97 @@
      replaces, in brackets like a book. Tap any move to go there. -->
 {#snippet moveList()}
 	{#if study?.moves.length}
-		<div
-			class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm"
-			role="list"
-			aria-label="Moves"
-		>
-			{@render branch(study.moves, [], 0)}
-		</div>
-		{#if hasBranches}
+		{#if mode === 'write'}
+			<!-- Right-click or long-press any move for what you can do with it -->
+			<Menu
+				open={moveMenuOpen}
+				onOpenChange={(d) => (moveMenuOpen = d.open && moveTarget !== null)}
+				onSelect={(d) => moveAction(d.value)}
+			>
+				<Menu.ContextTrigger>
+					{#snippet element(attributes)}
+						<div
+							{...attributes as Record<string, unknown>}
+							class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm [-webkit-touch-callout:none]"
+							role="list"
+							aria-label="Moves"
+							oncontextmenucapture={pickTarget}
+							onpointerdowncapture={pickTarget}
+						>
+							{@render branch(study.moves, [], 0)}
+						</div>
+					{/snippet}
+				</Menu.ContextTrigger>
+				<Portal>
+					<Menu.Positioner class="z-50!">
+						<Menu.Content class="card preset-filled-surface-100-900 p-1 shadow-xl">
+							{#if moveTarget}
+								<p class="px-2 py-1 font-mono text-xs font-semibold text-muted">
+									{moveTarget.san}
+								</p>
+								<Menu.Item
+									value="note"
+									class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+								>
+									<StickyNote class="size-4" /><Menu.ItemText>Write a note on it</Menu.ItemText>
+								</Menu.Item>
+								<Menu.Item
+									value="branch"
+									class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+								>
+									<GitBranch class="size-4" /><Menu.ItemText
+										>Play another move instead</Menu.ItemText
+									>
+								</Menu.Item>
+								{#if moveTarget.base.length}
+									<Menu.Item
+										value="name"
+										class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+									>
+										<Tag class="size-4" /><Menu.ItemText>Name this line</Menu.ItemText>
+									</Menu.Item>
+									<Menu.Item
+										value="main"
+										class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+									>
+										<Star class="size-4" /><Menu.ItemText>Make it the main line</Menu.ItemText>
+									</Menu.Item>
+								{/if}
+								<Menu.Item
+									value="copy"
+									class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+								>
+									<Copy class="size-4" /><Menu.ItemText>Copy the position (FEN)</Menu.ItemText>
+								</Menu.Item>
+								<Menu.Item
+									value="delete"
+									class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left text-danger"
+								>
+									<Trash2 class="size-4" /><Menu.ItemText>Delete from this move on</Menu.ItemText>
+								</Menu.Item>
+							{/if}
+						</Menu.Content>
+					</Menu.Positioner>
+				</Portal>
+			</Menu>
+		{:else}
+			<div
+				class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm"
+				role="list"
+				aria-label="Moves"
+			>
+				{@render branch(study.moves, [], 0)}
+			</div>
+		{/if}
+		{#if mode === 'write' && menuNote}
+			<p class="text-sm" role="status">{menuNote}</p>
+		{/if}
+		{#if mode === 'write'}
+			<p class="text-xs text-muted">
+				Tap a move to go there. Right-click it, or press and hold on a phone, for more: a note,
+				another move instead, delete.
+			</p>
+		{:else if hasBranches}
 			<p class="text-xs text-muted">Indented lines are branches. Tap a move to follow it.</p>
 		{/if}
 	{:else}
@@ -576,6 +702,7 @@
 						: 'preset-tonal'} {move.note.trim() ? 'underline decoration-dotted' : ''}"
 				aria-current={current ? 'step' : undefined}
 				title={move.note.trim() ? 'Has a note' : undefined}
+				data-move={JSON.stringify({ base, at, san: move.san })}
 				onclick={() => jump(base, at + 1)}>{move.san}</button
 			>
 		</span>
@@ -635,17 +762,23 @@
 								<Portal>
 									<Menu.Positioner class="z-50!">
 										<Menu.Content class="card preset-filled-surface-100-900 p-1 shadow-xl">
-											<Menu.Item value="name" class="flex items-center gap-2 px-2 py-1.5">
+											<Menu.Item
+												value="name"
+												class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+											>
 												<Tag class="size-4" /><Menu.ItemText>
 													{variation[0].label ? 'Rename this line' : 'Name this line'}
 												</Menu.ItemText>
 											</Menu.Item>
-											<Menu.Item value="main" class="flex items-center gap-2 px-2 py-1.5">
+											<Menu.Item
+												value="main"
+												class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left"
+											>
 												<Star class="size-4" /><Menu.ItemText>Make it the main line</Menu.ItemText>
 											</Menu.Item>
 											<Menu.Item
 												value="delete"
-												class="flex items-center gap-2 px-2 py-1.5 text-danger"
+												class="flex w-full items-center justify-start gap-2 px-2 py-1.5 text-left text-danger"
 											>
 												<Trash2 class="size-4" /><Menu.ItemText>Delete this line</Menu.ItemText>
 											</Menu.Item>
@@ -1010,7 +1143,8 @@
 							<p class="flex items-start gap-2 rounded-base preset-tonal p-3 text-sm">
 								<GitBranch class="mt-0.5 size-4 shrink-0 text-accent-icon" aria-hidden="true" />
 								<span>
-									To add a branch, play a different move on the board here. The line with
+									To add a branch (for either side), play a different move on the board here. The
+									line with
 									<strong class="font-mono">{line[step].san}</strong> stays as it is.
 								</span>
 							</p>

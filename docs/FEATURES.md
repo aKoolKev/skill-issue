@@ -211,6 +211,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     The move list is a tree: the main line in a row, each branch indented under the move it
     replaces. Where more than one move was noted, a "Next:" row picks which to follow. On a
     branch: Make this the main line (`promote`) and Delete this branch (`deleteFrom`, with Undo).
+  - **Move menu**: in Write, right-click a move or press and hold it on a phone (Skeleton
+    `Menu.ContextTrigger`, one menu for the whole list): Write a note on it, Play another move
+    instead (goes to just before it, so the next move branches), Name this line and Make it the
+    main line (in a branch), Copy the position (FEN), Delete from this move on (with Undo).
+    Branches work for either side's moves.
   - **Line names and menus**: each branch in the move list has a ⋮ menu (Write): Name this line
     (`label` on its first move, `withBranchLabel`), Make it the main line, Delete this line (with
     Undo). Names show at the top of the branch and above the note in Play through.
