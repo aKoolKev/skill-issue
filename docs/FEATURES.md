@@ -173,6 +173,15 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   Stockfish (Easy, Club, Strong: `strength()` from `$lib/rematch.ts`), from the start or a pasted
   FEN or PGN. Take back, flip, new game. The moves, PGN (with headers, and SetUp/FEN for a set-up
   position) and FEN update as you play, each one tap to copy.
+- **Woodpecker** (`/tools/woodpecker`, `$lib/woodpecker.ts`): the Woodpecker Method. Pick a
+  theme (any tactic, forks, pins, mate in 2...), difficulty and size (20/30/50); the set comes in
+  one request from Lichess's puzzle batch API (`puzzleBatch` in `$lib/puzzles.ts`) and is kept on
+  this device (IndexedDB `woodpecker`). Cycles solve it in order: your moves are checked along
+  the whole line (`isSolverMove`; any mate counts), the other side replies by itself; a wrong
+  move or Show me makes it a miss for that cycle. The clock runs only while a puzzle is up and
+  the page is in view. After each cycle: a table of every cycle's time (and % of the last) and
+  clean solves, and the aim for the next, half the last time (`targetMs`, never under 2 s a
+  puzzle or over the last time). New set asks first, since it replaces the cycles.
 - **Threat spotter** (`/tools/threats`, `$lib/puzzles.ts`): a Lichess puzzle seen from the side
   that just blundered (`lichess.org/api/puzzle/next`, no account). You play your opponent's best
   reply; right is the puzzle's move or any mate in one. Then step through the whole punishment

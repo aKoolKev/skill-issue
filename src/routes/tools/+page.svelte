@@ -7,6 +7,7 @@
 	import { pinnedFirst } from '$lib/pins';
 	import {
 		ArrowRight,
+		Bird,
 		BookOpenCheck,
 		Brain,
 		Crown,
@@ -31,6 +32,12 @@
 			icon: ShieldAlert,
 			title: 'Threat spotter',
 			text: 'You just played a move that loses something: find how your opponent punishes it before they do. Real positions from Lichess puzzles, so the check “what does my move allow?” becomes a habit.'
+		},
+		{
+			href: resolve('/tools/woodpecker'),
+			icon: Bird,
+			title: 'Woodpecker',
+			text: 'One set of puzzles, solved again and again, each round in about half the time. By the third pass you stop working tactics out and start seeing them. Your times and clean solves for every cycle.'
 		},
 		{
 			href: resolve('/tools/calculate'),
