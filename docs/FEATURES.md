@@ -72,6 +72,14 @@ flowchart TD
 - Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
   background, card edges and board. With the default board (Wood), the board takes the theme's
   squares (`--tb-light` / `--tb-dark`).
+- Search and link previews (`$lib/seo.ts`): every page's HTML gets a description, a canonical
+  link and Open Graph / Twitter tags from the server (`metaTags`, put in place of `%seo%` in
+  `app.html` by `hooks.server.js`), even pages drawn only in the browser; previews show
+  `static/og-image.png`. Topics use their summary, tools their Tools-page text (`$lib/tools.ts`,
+  shared with the Tools page). Signed-in and unknown pages get `noindex`. `/sitemap.xml` lists
+  the public pages; `robots.txt` points to it and keeps `/u/`, `/profile` and `/api/` out.
+  `/tools`, `/library` and `/library/[id]` are server-rendered (`ssr = true` in their
+  `+page.ts`) so their text is in the HTML; the drills stay browser-only.
 - Outage banner (`OutageBanner.svelte`, `$lib/outages.svelte.ts`, `$lib/services.ts`): when
   chess.com, Lichess or Lichess's master-games explorer is down or slow, a notice under the
   header names it, says what won't load, and that it's on their side. Two sources: on start-up
