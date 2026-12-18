@@ -25,6 +25,8 @@
 	import BoardEditor from '$lib/components/BoardEditor.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
+	import NoteEditor from '$lib/components/NoteEditor.svelte';
+	import NoteText from '$lib/components/NoteText.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
 	import { readLocal, writeLocal } from '$lib/storage';
@@ -585,16 +587,13 @@
 								? 'Note on the starting position'
 								: `Note after ${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${study.moves[step - 1].san}`}
 						</label>
-						<ClearableTextarea
+						<NoteEditor
 							id="study-note"
-							clearLabel="Clear the note"
 							placeholder={step === 0
 								? 'What’s going on here? What’s the plan?'
 								: 'Why this move? What does it threaten, what does it stop?'}
-							rows={4}
 							value={note}
-							oninput={(e) => setNote(e.currentTarget.value)}
-							onclear={() => setNote('')}
+							onchange={(text) => setNote(text)}
 						/>
 						<p class="text-xs text-muted">
 							Moves follow the rules, as in a game: play either side to add one. To move pieces
@@ -635,7 +634,7 @@
 								: `${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${study.moves[step - 1].san}`}
 						</p>
 						{#if note.trim()}
-							<p class="text-lg whitespace-pre-wrap">{note}</p>
+							<NoteText {note} class="text-lg" />
 						{:else}
 							<p class="text-muted">No note here.</p>
 						{/if}
@@ -680,7 +679,7 @@
 								<strong class="text-2xl tabular-nums">{firstTry} / {myMoves.length}</strong>
 								<span class="text-muted">found first try</span>
 							</p>
-							{#if lastNote.trim()}<p class="whitespace-pre-wrap">{lastNote}</p>{/if}
+							{#if lastNote.trim()}<NoteText note={lastNote} />{/if}
 							<button type="button" class="btn preset-accent" onclick={() => resetQuiz()}
 								><RotateCcw class="size-4" /> Again</button
 							>
@@ -700,9 +699,9 @@
 								{/if}
 							</p>
 							{#if showHint && noteAt(study, quizStep).trim()}
-								<p class="whitespace-pre-wrap">{noteAt(study, quizStep)}</p>
+								<NoteText note={noteAt(study, quizStep)} />
 							{:else if lastNote.trim()}
-								<p class="whitespace-pre-wrap text-muted">{lastNote}</p>
+								<NoteText note={lastNote} class="text-muted" />
 							{/if}
 							{#if yourMove}
 								<div class="flex flex-wrap gap-2">

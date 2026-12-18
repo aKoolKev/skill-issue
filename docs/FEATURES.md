@@ -179,6 +179,10 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     note (a hint) or Show me (the move as an arrow); first-try score at the end.
   - A FEN and PGN panel beside the board, live: the position being laid out in Set up; the PGN
     (notes as comments) or the shown step's FEN otherwise, one tap to copy.
+  - Formatted notes (`$lib/noteFormat.ts`, `NoteEditor.svelte`, `NoteText.svelte`): a toolbar
+    for bold, italic, headings and lists (⌘B / ⌘I too) and the move marks !! ! !? ?! ? ??, with
+    a live preview. Moves typed in a note (Nf3, exd5, O-O) stand out, coloured by the mark after
+    them. Parsed into pieces, never HTML, so a note can't inject anything.
   - Show legal moves switch (Write and Quiz, kept on this device): `Board.svelte`'s `dests`.
   - Haptics: a buzz for right, wrong and the line's last move in the quiz, a tick as pieces land.
   - Delete with a confirm. Kept in this browser
