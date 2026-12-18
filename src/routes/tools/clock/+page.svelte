@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
 	import {
 		ArrowLeft,
 		Pause,
@@ -137,9 +138,9 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		// Escape is the Dialog's own (it closes through onOpenChange)
 		if (!open || !clock) return;
-		if (event.key === 'Escape') close();
-		else if (event.key === ' ') {
+		if (event.key === ' ') {
 			// Space ends the turn of whoever's clock is running (or starts the game), even when a
 			// button has focus: stop the browser pressing that button too
 			event.preventDefault();
@@ -303,46 +304,55 @@
 	</section>
 </main>
 
-{#if open && clock}
-	<!-- The clock itself: the whole screen, above the app's bars -->
-	<div
-		class="fixed inset-0 z-50 flex flex-col gap-2 bg-surface-50-950 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] md:flex-row md:p-4"
-		role="dialog"
-		aria-modal="true"
-		aria-label="Chess clock, {label(minutes, increment)}"
-	>
-		{@render half(1)}
-		<div
-			class="flex shrink-0 items-center justify-center gap-2 md:flex-col"
-			role="toolbar"
-			aria-label="Clock controls"
-		>
-			<button
-				type="button"
-				class="btn-icon preset-tonal"
-				aria-label={clock.paused !== null ? 'Resume' : 'Pause'}
-				disabled={clock.paused === null && !running}
-				onclick={togglePause}
+<!-- The clock itself: the whole screen, above the app's bars, as a Skeleton Dialog (focus stays
+     inside; Escape closes and pauses it) -->
+<Dialog
+	open={open && clock !== null}
+	onOpenChange={(d) => !d.open && close()}
+	closeOnInteractOutside={false}
+>
+	<Portal>
+		<Dialog.Positioner class="fixed inset-0 z-50">
+			<Dialog.Content
+				class="flex size-full flex-col gap-2 bg-surface-50-950 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] md:flex-row md:p-4"
 			>
-				{#if clock.paused !== null}<Play class="size-5" />{:else}<Pause class="size-5" />{/if}
-			</button>
-			<button
-				type="button"
-				class="btn-icon preset-tonal"
-				aria-label="Reset the clock"
-				onclick={reset}
-			>
-				<RotateCcw class="size-5" />
-			</button>
-			<button
-				type="button"
-				class="btn-icon preset-tonal"
-				aria-label="Close the clock"
-				onclick={close}
-			>
-				<X class="size-5" />
-			</button>
-		</div>
-		{@render half(0)}
-	</div>
-{/if}
+				<Dialog.Title class="sr-only">Chess clock, {label(minutes, increment)}</Dialog.Title>
+				{#if clock}
+					{@render half(1)}
+					<div
+						class="flex shrink-0 items-center justify-center gap-2 md:flex-col"
+						role="toolbar"
+						aria-label="Clock controls"
+					>
+						<button
+							type="button"
+							class="btn-icon preset-tonal"
+							aria-label={clock.paused !== null ? 'Resume' : 'Pause'}
+							disabled={clock.paused === null && !running}
+							onclick={togglePause}
+						>
+							{#if clock.paused !== null}<Play class="size-5" />{:else}<Pause class="size-5" />{/if}
+						</button>
+						<button
+							type="button"
+							class="btn-icon preset-tonal"
+							aria-label="Reset the clock"
+							onclick={reset}
+						>
+							<RotateCcw class="size-5" />
+						</button>
+						<button
+							type="button"
+							class="btn-icon preset-tonal"
+							aria-label="Close the clock"
+							onclick={close}
+						>
+							<X class="size-5" />
+						</button>
+					</div>
+					{@render half(0)}
+				{/if}
+			</Dialog.Content>
+		</Dialog.Positioner>
+	</Portal>
+</Dialog>

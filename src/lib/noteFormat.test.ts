@@ -32,6 +32,11 @@ describe('parseNote', () => {
 		expect(blocks[1].kind === 'list' && blocks[1].items.length).toBe(2);
 		expect(blocks[2].kind === 'para' && blocks[2].lines.length).toBe(2);
 	});
+	it('reads callouts and evaluation signs', () => {
+		const [callout, para] = parseNote('> Key idea: trade queens\n> then push\nWhite is ± here');
+		expect(callout.kind === 'callout' && callout.lines.length).toBe(2);
+		expect(para.kind === 'para' && para.lines[0]).toContainEqual({ kind: 'eval', text: '±' });
+	});
 	it('gives nothing for an empty note', () => {
 		expect(parseNote('  \n\n')).toEqual([]);
 	});

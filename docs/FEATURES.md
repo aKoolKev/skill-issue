@@ -165,7 +165,7 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   own minutes and increment. Full screen, two tap halves (the far one upside down on a phone),
   Black's first tap starts White's clock, the increment is added after each move, tenths under
   20 seconds, pause, reset, Space on a keyboard, a buzz and sound when a flag falls, and a wake
-  lock so the screen stays on.
+  lock so the screen stays on. The running clock is a full-screen Skeleton Dialog.
 - **Notebook** (`/tools/notebook`, `$lib/notebook.ts`): your own studies. A study is a position,
   a line of moves from it and a note on every step.
   - **Set up**: drag pieces from the trays (`BoardEditor.svelte`), tap a tray piece to place it
@@ -180,8 +180,9 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   - A FEN and PGN panel beside the board, live: the position being laid out in Set up; the PGN
     (notes as comments) or the shown step's FEN otherwise, one tap to copy.
   - Formatted notes (`$lib/noteFormat.ts`, `NoteEditor.svelte`, `NoteText.svelte`): a toolbar
-    for bold, italic, headings and lists (⌘B / ⌘I too) and the move marks !! ! !? ?! ? ??, with
-    a live preview. Moves typed in a note (Nf3, exd5, O-O) stand out, coloured by the mark after
+    for bold, italic, headings, lists, a key-idea callout ("> "), Insert move (the move on the
+    board), the move marks !! ! !? ?! ? ?? and evaluation signs (+− ± ⩲ = ⩱ ∓ −+ ∞, a Skeleton
+    Menu); ⌘B / ⌘I too; a live preview. Moves typed in a note (Nf3, exd5, O-O) stand out, coloured by the mark after
     them. Parsed into pieces, never HTML, so a note can't inject anything.
   - Show legal moves switch (Write and Quiz, kept on this device): `Board.svelte`'s `dests`.
   - Haptics: a buzz for right, wrong and the line's last move in the quiz, a tick as pieces land.

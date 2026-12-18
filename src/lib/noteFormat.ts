@@ -6,17 +6,21 @@
 //   **bold**  *italic*
 //   Nf3  exd5  O-O  e8=Q+   moves stand out on their own
 //   Nf3!  Bxh7+!!  Qd2?  Ke2??  g4!?  h3?!   a mark right after a move colours it
+//   > Key idea           a line starting with "> " is a callout
+//   +−  ±  ⩲  ⩱  ∓  −+  ∞   the usual evaluation signs stand out too
 
 export type Glyph = '!!' | '!' | '!?' | '?!' | '?' | '??';
 export type Inline =
 	| { kind: 'text'; text: string }
 	| { kind: 'bold'; text: string }
 	| { kind: 'italic'; text: string }
-	| { kind: 'move'; text: string; glyph?: Glyph };
+	| { kind: 'move'; text: string; glyph?: Glyph }
+	| { kind: 'eval'; text: string };
 export type Block =
 	| { kind: 'heading'; inline: Inline[] }
 	| { kind: 'para'; lines: Inline[][] }
-	| { kind: 'list'; items: Inline[][] };
+	| { kind: 'list'; items: Inline[][] }
+	| { kind: 'callout'; lines: Inline[][] };
 
 /** What each mark means, for its title and colour */
 export const GLYPHS: Record<Glyph, string> = {
@@ -28,10 +32,22 @@ export const GLYPHS: Record<Glyph, string> = {
 	'??': 'Blunder'
 };
 
+/** The evaluation signs, as the toolbar offers them */
+export const EVALS = {
+	'+−': 'White is winning',
+	'±': 'White is clearly better',
+	'⩲': 'White is slightly better',
+	'=': 'Equal',
+	'⩱': 'Black is slightly better',
+	'∓': 'Black is clearly better',
+	'−+': 'Black is winning',
+	'∞': 'Unclear'
+} as const;
+
 // A move in SAN: castling, a piece move, a pawn capture or push (with promotion), then + or #
 const MOVE = String.raw`(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?`;
 const INLINE = new RegExp(
-	String.raw`\*\*(.+?)\*\*|\*(.+?)\*|(?<![\w-])(${MOVE})(!!|\?\?|!\?|\?!|!|\?)?(?![\w-])`,
+	String.raw`\*\*(.+?)\*\*|\*(.+?)\*|(?<![\w-])(${MOVE})(!!|\?\?|!\?|\?!|!|\?)?(?![\w-])|(\+−|−\+|[±∓⩲⩱∞])`,
 	'g'
 );
 
@@ -44,7 +60,9 @@ export function parseInline(line: string): Inline[] {
 		if (at > last) out.push({ kind: 'text', text: line.slice(last, at) });
 		if (match[1] !== undefined) out.push({ kind: 'bold', text: match[1] });
 		else if (match[2] !== undefined) out.push({ kind: 'italic', text: match[2] });
-		else out.push({ kind: 'move', text: match[3], glyph: match[4] as Glyph | undefined });
+		else if (match[3] !== undefined) {
+			out.push({ kind: 'move', text: match[3], glyph: match[4] as Glyph | undefined });
+		} else out.push({ kind: 'eval', text: match[5] });
 		last = at + match[0].length;
 	}
 	if (last < line.length) out.push({ kind: 'text', text: line.slice(last) });
@@ -63,7 +81,11 @@ export function parseNote(note: string): Block[] {
 		}
 		const heading = /^#{1,3}\s+(.*)$/.exec(line);
 		const item = /^\s*[-*•]\s+(.*)$/.exec(line);
-		if (heading) blocks.push({ kind: 'heading', inline: parseInline(heading[1]) });
+		const callout = /^>\s?(.*)$/.exec(line);
+		if (callout) {
+			if (top?.kind === 'callout') top.lines.push(parseInline(callout[1]));
+			else blocks.push({ kind: 'callout', lines: [parseInline(callout[1])] });
+		} else if (heading) blocks.push({ kind: 'heading', inline: parseInline(heading[1]) });
 		else if (item) {
 			if (top?.kind === 'list') top.items.push(parseInline(item[1]));
 			else blocks.push({ kind: 'list', items: [parseInline(item[1])] });
