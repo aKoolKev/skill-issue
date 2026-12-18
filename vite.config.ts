@@ -4,6 +4,11 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	// Which commit is deployed and when it was built, for /admin (GITHUB_SHA is set in Actions)
+	define: {
+		__BUILD_SHA__: JSON.stringify(process.env.GITHUB_SHA ?? 'local'),
+		__BUILD_TIME__: JSON.stringify(new Date().toISOString())
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({

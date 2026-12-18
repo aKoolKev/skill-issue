@@ -82,6 +82,19 @@ flowchart TD
   `+page.ts`) so their text is in the HTML; the drills stay browser-only.
 - Google Search Console verifies the site through `static/google14e35c4c32e41379.html`. Keep it
   (Google re-checks it) and leave its one line exactly as it is.
+- Admin dashboard (`/admin`, `$lib/server/admin.js`): for accounts with `profiles.is_admin`
+  (switched on by hand in the database, so no email lives in the code); anyone else gets a 404,
+  and Profile shows the link only to admins. People: accounts, new (day/week/30 days), active
+  (progress synced), chess.com vs Lichess, and a sign-ups-per-day chart. Traffic: views and
+  visits today and per day (chart), top pages this week. The stack: the deployed commit
+  (`__BUILD_SHA__`, vite.config.ts), Neon (round trip, size, rows per table, the period's
+  compute and transfer from Neon's API), chess.com and Lichess health (`$lib/server/status.js`,
+  shared with `/api/status`) and the latest GitHub Actions runs (public API, cached 5 minutes).
+  Each source fails on its own with its error.
+- Page view counts (`traffic` table, `$lib/server/traffic.js`, `/api/track`): after each
+  navigation the browser sends the route id ("/library/[id]", never the real path) and whether
+  it started a visit (first page in the tab). Counted per route per UTC day, with no cookie, IP
+  or user id; only real routes count; not in dev, on /admin, or with Do Not Track / GPC.
 - Outage banner (`OutageBanner.svelte`, `$lib/outages.svelte.ts`, `$lib/services.ts`): when
   chess.com, Lichess or Lichess's master-games explorer is down or slow, a notice under the
   header names it, says what won't load, and that it's on their side. Two sources: on start-up

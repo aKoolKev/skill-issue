@@ -16,6 +16,7 @@
 		LogOut,
 		Mail,
 		Palette,
+		ShieldCheck,
 		SlidersHorizontal,
 		Swords,
 		TriangleAlert,
@@ -164,6 +165,11 @@
 					<CalendarDays class="size-4 shrink-0" />
 					Member since {memberSince}
 				</p>
+			{/if}
+			{#if data.isAdmin}
+				<a href={resolve('/admin')} class="flex items-center gap-1.5 anchor text-sm">
+					<ShieldCheck class="size-4 shrink-0" aria-hidden="true" /> Admin dashboard
+				</a>
 			{/if}
 		</div>
 	</header>

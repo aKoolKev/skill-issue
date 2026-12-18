@@ -8,6 +8,7 @@
 	import BottomNav from '$lib/components/BottomNav.svelte';
 	import BackToTop from '$lib/components/BackToTop.svelte';
 	import { onMount } from 'svelte';
+	import { dev } from '$app/env';
 	import { loadBoard } from '$lib/boardTheme.svelte';
 	import { loadSound } from '$lib/sound.svelte';
 	import { applyPreferences } from '$lib/preferences.svelte';
@@ -84,6 +85,23 @@
 
 	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
 	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL
+	// Counts the page view for /admin ($lib/server/traffic.js): just the route id ("/library/[id]",
+	// never the real path) and whether it started a visit. No cookie, no id. Not in dev, and not
+	// for browsers that ask not to be tracked (Do Not Track, Global Privacy Control)
+	afterNavigate(({ type }) => {
+		if (dev || !page.route.id || page.route.id.startsWith('/admin')) return;
+		const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+		if (nav.doNotTrack === '1' || nav.globalPrivacyControl) return;
+		let visit = false;
+		try {
+			visit = type === 'enter' && !sessionStorage.getItem('counted');
+			sessionStorage.setItem('counted', '1');
+		} catch {
+			// Storage blocked: count the view, not the visit
+		}
+		navigator.sendBeacon?.('/api/track', JSON.stringify({ route: page.route.id, visit }));
+	});
+
 	// (afterNavigate also runs on the first load, once the router is ready for replaceState)
 	afterNavigate(() => {
 		if (page.url.pathname !== '/' || !page.url.searchParams.has('signed-out')) return;
