@@ -1,5 +1,13 @@
 import { resolve } from '$app/paths';
-import { CircleUserRound, House, Library, LogIn, Swords, Wrench } from '@lucide/svelte';
+import {
+	CircleUserRound,
+	House,
+	Library,
+	LogIn,
+	NotebookText,
+	Swords,
+	Wrench
+} from '@lucide/svelte';
 
 // The app's main destinations, shared by the mobile bottom bar and the desktop
 // header so both always show the same tabs. Plain functions: each component keeps
@@ -23,10 +31,13 @@ export interface NavLink {
 export function navLinks(signedIn: boolean, me?: string | null): NavLink[] {
 	const library = { label: 'Library', href: resolve('/library'), icon: Library };
 	const tools = { label: 'Tools', href: resolve('/tools'), icon: Wrench };
+	// Your own studies: something you come back to, so it has its own tab
+	const notebook = { label: 'Notebook', href: resolve('/notebook'), icon: NotebookText };
 	if (!signedIn) {
 		return [
 			{ label: 'Home', href: resolve('/'), icon: House },
 			library,
+			notebook,
 			tools,
 			{ label: 'Sign in', href: resolve('/login'), icon: LogIn }
 		];
@@ -42,6 +53,7 @@ export function navLinks(signedIn: boolean, me?: string | null): NavLink[] {
 	return [
 		mine,
 		library,
+		notebook,
 		tools,
 		{ label: 'Profile', href: resolve('/profile'), icon: CircleUserRound, avatar: true }
 	];

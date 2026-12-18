@@ -7,6 +7,8 @@
 //   Nf3  exd5  O-O  e8=Q+   moves stand out on their own
 //   Nf3!  Bxh7+!!  Qd2?  Ke2??  g4!?  h3?!   a mark right after a move colours it
 //   > Key idea           a line starting with "> " is a callout
+//   {red:text}  {green:text}  {gold:text}  {accent:text}   coloured text
+//   ==text==             highlighted, like a marker
 //   +−  ±  ⩲  ⩱  ∓  −+  ∞   the usual evaluation signs stand out too
 
 export type Glyph = '!!' | '!' | '!?' | '?!' | '?' | '??';
@@ -15,7 +17,9 @@ export type Inline =
 	| { kind: 'bold'; text: string }
 	| { kind: 'italic'; text: string }
 	| { kind: 'move'; text: string; glyph?: Glyph }
-	| { kind: 'eval'; text: string };
+	| { kind: 'eval'; text: string }
+	| { kind: 'color'; color: NoteColor; text: string }
+	| { kind: 'mark'; text: string };
 export type Block =
 	| { kind: 'heading'; inline: Inline[] }
 	| { kind: 'para'; lines: Inline[][] }
@@ -32,6 +36,15 @@ export const GLYPHS: Record<Glyph, string> = {
 	'??': 'Blunder'
 };
 
+/** Colours a note's text can take: names that mean the same in every theme */
+export const COLORS = {
+	red: 'Red',
+	green: 'Green',
+	gold: 'Gold',
+	accent: 'Theme colour'
+} as const;
+export type NoteColor = keyof typeof COLORS;
+
 /** The evaluation signs, as the toolbar offers them */
 export const EVALS = {
 	'+−': 'White is winning',
@@ -47,7 +60,7 @@ export const EVALS = {
 // A move in SAN: castling, a piece move, a pawn capture or push (with promotion), then + or #
 const MOVE = String.raw`(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?`;
 const INLINE = new RegExp(
-	String.raw`\*\*(.+?)\*\*|\*(.+?)\*|(?<![\w-])(${MOVE})(!!|\?\?|!\?|\?!|!|\?)?(?![\w-])|(\+−|−\+|[±∓⩲⩱∞])`,
+	String.raw`\{(red|green|gold|accent):(.+?)\}|==(.+?)==|\*\*(.+?)\*\*|\*(.+?)\*|(?<![\w-])(${MOVE})(!!|\?\?|!\?|\?!|!|\?)?(?![\w-])|(\+−|−\+|[±∓⩲⩱∞])`,
 	'g'
 );
 
@@ -58,11 +71,14 @@ export function parseInline(line: string): Inline[] {
 	for (const match of line.matchAll(INLINE)) {
 		const at = match.index ?? 0;
 		if (at > last) out.push({ kind: 'text', text: line.slice(last, at) });
-		if (match[1] !== undefined) out.push({ kind: 'bold', text: match[1] });
-		else if (match[2] !== undefined) out.push({ kind: 'italic', text: match[2] });
-		else if (match[3] !== undefined) {
-			out.push({ kind: 'move', text: match[3], glyph: match[4] as Glyph | undefined });
-		} else out.push({ kind: 'eval', text: match[5] });
+		const [, color, colored, marked, bold, italic, move, glyph, sign] = match;
+		if (color !== undefined) out.push({ kind: 'color', color: color as NoteColor, text: colored });
+		else if (marked !== undefined) out.push({ kind: 'mark', text: marked });
+		else if (bold !== undefined) out.push({ kind: 'bold', text: bold });
+		else if (italic !== undefined) out.push({ kind: 'italic', text: italic });
+		else if (move !== undefined)
+			out.push({ kind: 'move', text: move, glyph: glyph as Glyph | undefined });
+		else out.push({ kind: 'eval', text: sign });
 		last = at + match[0].length;
 	}
 	if (last < line.length) out.push({ kind: 'text', text: line.slice(last) });
@@ -103,8 +119,14 @@ export function applyFormat(
 	text: string,
 	start: number,
 	end: number,
-	format: { wrap: string } | { prefix: string } | { insert: string }
+	format: { wrap: string } | { prefix: string } | { insert: string } | { color: NoteColor }
 ): { text: string; start: number; end: number } {
+	if ('color' in format) {
+		const inner = text.slice(start, end) || 'text';
+		const open = `{${format.color}:`;
+		const next = text.slice(0, start) + open + inner + '}' + text.slice(end);
+		return { text: next, start: start + open.length, end: start + open.length + inner.length };
+	}
 	if ('wrap' in format) {
 		const { wrap } = format;
 		const inner = text.slice(start, end) || 'text';

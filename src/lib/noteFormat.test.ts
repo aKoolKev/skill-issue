@@ -25,6 +25,19 @@ describe('parseInline', () => {
 	});
 });
 
+describe('colours and highlights', () => {
+	it('reads coloured and highlighted text', () => {
+		expect(parseInline('{red:Danger} on ==the long diagonal==')).toEqual([
+			{ kind: 'color', color: 'red', text: 'Danger' },
+			{ kind: 'text', text: ' on ' },
+			{ kind: 'mark', text: 'the long diagonal' }
+		]);
+	});
+	it('wraps a selection in a colour', () => {
+		expect(applyFormat('a weak square', 2, 6, { color: 'gold' }).text).toBe('a {gold:weak} square');
+	});
+});
+
 describe('parseNote', () => {
 	it('splits headings, lists and paragraphs', () => {
 		const blocks = parseNote('# Plan\n- Ra7\n- then Kd8\n\nFirst line\nsecond line');

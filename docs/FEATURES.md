@@ -69,6 +69,14 @@ flowchart TD
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
+- Each theme has its own personality on top (`extras.css`): Walnut's wood grain and bevelled
+  cards, Marble's veined stone and frosted glass, Royal's gold rims and gold-lit headings, Blitz's
+  sharp corners, speed lines and italic capitals, Correspondence's ruled scoresheet and stamped
+  badges, Rosewood's pill buttons and blush glow, Diagram's flat ink outlines. With the default
+  board (Wood), the board takes the theme's squares (`--tb-light` / `--tb-dark`).
+- Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
+  in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
+  shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.
 - Eight chess themes, each made for light and dark (recipes in `scripts/custom-themes.js`, listed
   in `$lib/themes.js`): Grandmaster (the default: ivory and felt green, ebony and brass at night),
   Walnut, Marble, Royal, Blitz, Correspondence, Rosewood and Diagram. A saved theme that's gone
@@ -166,7 +174,8 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   Black's first tap starts White's clock, the increment is added after each move, tenths under
   20 seconds, pause, reset, Space on a keyboard, a buzz and sound when a flag falls, and a wake
   lock so the screen stays on. The running clock is a full-screen Skeleton Dialog.
-- **Notebook** (`/tools/notebook`, `$lib/notebook.ts`): your own studies. A study is a position,
+- **Notebook** (`/notebook`, its own nav tab; `/tools/notebook` links redirect; `$lib/notebook.ts`):
+  your own studies. A study is a position,
   a line of moves from it and a note on every step.
   - **Set up**: drag pieces from the trays (`BoardEditor.svelte`), tap a tray piece to place it
     square by square, the eraser, drag off to remove, side to move. Castling is allowed where king
@@ -182,7 +191,8 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   - Formatted notes (`$lib/noteFormat.ts`, `NoteEditor.svelte`, `NoteText.svelte`): a toolbar
     for bold, italic, headings, lists, a key-idea callout ("> "), Insert move (the move on the
     board), the move marks !! ! !? ?! ? ?? and evaluation signs (+− ± ⩲ = ⩱ ∓ −+ ∞, a Skeleton
-    Menu); ⌘B / ⌘I too; a live preview. Moves typed in a note (Nf3, exd5, O-O) stand out, coloured by the mark after
+    Menu), text colours (red, green, gold, the theme's: `{red:text}`, a Skeleton Menu) and
+    highlights (`==text==`); ⌘B / ⌘I too; a live preview. Moves typed in a note (Nf3, exd5, O-O) stand out, coloured by the mark after
     them. Parsed into pieces, never HTML, so a note can't inject anything.
   - Show legal moves switch (Write and Quiz, kept on this device): `Board.svelte`'s `dests`.
   - Haptics: a buzz for right, wrong and the line's last move in the quiz, a tick as pieces land.

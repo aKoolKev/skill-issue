@@ -1,12 +1,25 @@
 <script lang="ts">
 	import { Lightbulb } from '@lucide/svelte';
-	import { EVALS, GLYPHS, parseNote, type Glyph, type Inline } from '$lib/noteFormat';
+	import {
+		EVALS,
+		GLYPHS,
+		parseNote,
+		type Glyph,
+		type Inline,
+		type NoteColor
+	} from '$lib/noteFormat';
 
 	// A Notebook note, formatted ($lib/noteFormat.ts): headings, lists, bold, italic, and moves
 	// set apart, coloured by their mark (!, ?, !! ...). Built from parsed pieces, never raw HTML.
 	let { note, class: className = '' }: { note: string; class?: string } = $props();
 
 	const blocks = $derived(parseNote(note));
+	const HUE: Record<NoteColor, string> = {
+		red: 'text-tint-error',
+		green: 'text-tint-success',
+		gold: 'text-tint-warning',
+		accent: 'text-accent'
+	};
 	const TONE: Record<Glyph, string> = {
 		'!!': 'text-accent',
 		'!': 'text-tint-success',
@@ -27,6 +40,9 @@
 				title={part.glyph ? GLYPHS[part.glyph] : undefined}
 				>{part.text}{#if part.glyph}<span aria-label=" ({GLYPHS[part.glyph]})">{part.glyph}</span
 					>{/if}</span
+			>{:else if part.kind === 'color'}<span class="font-medium {HUE[part.color]}">{part.text}</span
+			>{:else if part.kind === 'mark'}<mark class="rounded-sm bg-warning-300/50 px-0.5 text-inherit"
+				>{part.text}</mark
 			>{:else if part.kind === 'eval'}<span
 				class="font-semibold text-accent"
 				title={EVALS[part.text as keyof typeof EVALS]}>{part.text}</span

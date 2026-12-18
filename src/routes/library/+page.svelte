@@ -37,7 +37,7 @@
 	<title>Library · Skill Issue</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
 	<header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div class="flex flex-col gap-1">
 			<h1 class="flex items-center gap-3 h2">

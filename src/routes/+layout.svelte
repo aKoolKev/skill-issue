@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { navigating, page } from '$app/state';
-	import { afterNavigate, replaceState } from '$app/navigation';
+	import { afterNavigate, onNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { CircleAlert, CircleCheck, Info, X } from '@lucide/svelte';
 	import { Toast } from '@skeletonlabs/skeleton-svelte';
@@ -47,6 +47,20 @@
 	});
 	// A tick on every button, menu item and nav tab on phones ($lib/haptics.ts)
 	onMount(hapticsEverywhere);
+
+	// Page changes cross-fade (the View Transitions API, where the browser has it; layout.css
+	// times it and turns it off with reduced motion). Not for a change of query or hash only.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+		if (document.documentElement.dataset.motion === 'reduce') return;
+		return new Promise((done) => {
+			document.startViewTransition(async () => {
+				done();
+				await navigation.complete;
+			});
+		});
+	});
 
 	// Signing out reloads the whole page (so nothing of the account stays in memory) and lands on
 	// /?signed-out (the signOut action, login/+page.server.js): say so once, then tidy the URL

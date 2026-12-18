@@ -16,7 +16,7 @@
 	// Small tools around the board, open to everyone: no account or linked games needed
 	const tools = [
 		{
-			href: resolve('/tools/notebook'),
+			href: resolve('/notebook'),
 			icon: NotebookText,
 			title: 'Notebook',
 			text: 'Set up any position by hand, play a line from it and write a note on every move. Then play it through like a lesson, or get quizzed: find your moves while the other side answers from your notes.'
@@ -70,7 +70,7 @@
 	<title>Tools · Skill Issue</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
 	<header class="flex flex-col gap-1">
 		<h1 class="flex items-center gap-3 h2">
 			<Wrench class="size-8 text-accent-icon" aria-hidden="true" /> Tools
