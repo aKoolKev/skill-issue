@@ -13,9 +13,11 @@
 		ChevronRight,
 		Copy,
 		Eye,
+		Eraser,
 		FlipVertical2,
 		GitBranch,
 		Lightbulb,
+		Pencil,
 		RotateCcw,
 		Trash2,
 		Star,
@@ -30,6 +32,7 @@
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
 	import NoteEditor from '$lib/components/NoteEditor.svelte';
 	import NoteText from '$lib/components/NoteText.svelte';
+	import { MARK_COLORS, toggleMark, type MarkColor } from '$lib/marks';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
 	import { readLocal, writeLocal } from '$lib/storage';
@@ -54,6 +57,8 @@
 		countMoves,
 		deleteFrom,
 		lineOf,
+		marksOn,
+		withMarksOn,
 		noteOn,
 		playOn,
 		promote,
@@ -178,7 +183,13 @@
 			revision += 1;
 			return;
 		}
+		const replaced = line[step];
 		if (played.study !== study) update(played.study);
+		const made = lineOf(played.study.moves, played.path)[step];
+		branchMade =
+			played.study !== study && replaced && made
+				? `New branch: ${made.san}. Your line with ${replaced.san} is still there.`
+				: '';
 		path = played.path;
 		step += 1;
 		undo = null;
@@ -213,6 +224,42 @@
 		path = p.path;
 	}
 
+	// ── Drawing: arrows and circles saved on each position ($lib/marks.ts) ──
+	// Right-click and drag draws on a computer any time in Write; Draw (for touch) makes taps
+	// draw: two squares for an arrow, the same square twice for a circle
+	let tool = $state<'move' | 'draw'>('move');
+	let drawColor = $state<MarkColor>(readLocal<MarkColor>('notebook-draw-color', 'green'));
+	let drawFrom = $state<string | null>(null);
+	const marks = $derived(study ? marksOn(study, path, step) : []);
+	const setMarks = (next: string[]) => study && update(withMarksOn(study, path, step, next));
+	function pickColor(color: MarkColor) {
+		drawColor = color;
+		writeLocal('notebook-draw-color', color);
+	}
+	function drawTap(square: string) {
+		if (!drawFrom) {
+			drawFrom = square;
+			return;
+		}
+		setMarks(toggleMark(marks, { from: drawFrom, to: square, color: drawColor }));
+		drawFrom = null;
+	}
+	$effect(() => {
+		void step;
+		void path;
+		drawFrom = null;
+	});
+	// The board's own pen colors (layout.css), not the theme's: the swatch shows what gets drawn
+	const SWATCH: Record<MarkColor, string> = {
+		green: 'bg-(--brush-green)',
+		red: 'bg-(--brush-red)',
+		blue: 'bg-(--brush-blue)',
+		yellow: 'bg-(--brush-yellow)'
+	};
+
+	/** Said once after a move starts a new branch, so it's clear the old line is still there */
+	let branchMade = $state('');
+
 	const note = $derived(study ? noteOn(study, path, step) : '');
 	const setNote = (text: string) => study && update(withNoteOn(study, path, step, text));
 
@@ -235,6 +282,7 @@
 	const go = (to: number) => {
 		step = Math.max(0, Math.min(last, to));
 		undo = null;
+		branchMade = '';
 	};
 	/** Jumps to a move in the move tree: that move's line, at that move */
 	const jump = (to: LinePath, at: number) => {
@@ -574,10 +622,15 @@
 					<Board
 						fen={position.fen}
 						orientation={study.orientation}
-						{movable}
+						movable={mode === 'write' && tool === 'draw' ? undefined : movable}
 						dests={showDests}
 						lastMove={position.lastMove}
-						{arrows}
+						arrows={drawFrom
+							? [...arrows, { from: drawFrom, to: drawFrom, color: drawColor }]
+							: arrows}
+						marks={mode === 'write' || mode === 'play' ? marks : []}
+						onmarks={mode === 'write' ? setMarks : undefined}
+						onselect={mode === 'write' && tool === 'draw' ? drawTap : undefined}
 						{revision}
 						onmove={mode === 'quiz' ? answer : record}
 						class="overflow-hidden rounded-container"
@@ -597,6 +650,63 @@
 						onclick={flip}><FlipVertical2 class="size-4" /></button
 					>
 				</div>
+				{#if mode === 'write'}
+					<!-- Draw on the board: arrows and circles, saved on this position -->
+					<div
+						class="flex flex-wrap items-center gap-2"
+						role="group"
+						aria-label="Draw on the board"
+					>
+						<button
+							type="button"
+							class="btn btn-sm {tool === 'draw' ? 'preset-accent' : 'preset-tonal'}"
+							aria-pressed={tool === 'draw'}
+							onclick={() => {
+								tool = tool === 'draw' ? 'move' : 'draw';
+								drawFrom = null;
+							}}><Pencil class="size-4" /> {tool === 'draw' ? 'Drawing' : 'Draw'}</button
+						>
+						<div class="flex items-center gap-1" role="radiogroup" aria-label="Pen colour">
+							{#each MARK_COLORS as color (color)}
+								<button
+									type="button"
+									role="radio"
+									aria-checked={drawColor === color}
+									aria-label={color}
+									title={color}
+									class="grid size-8 place-items-center rounded-full hover:preset-tonal"
+									onclick={() => {
+										pickColor(color);
+										tool = 'draw';
+									}}
+								>
+									<span
+										class="size-4 rounded-full {SWATCH[color]} {drawColor === color
+											? 'ring-2 ring-surface-950-50 ring-offset-2 ring-offset-surface-50-950'
+											: ''}"
+									></span>
+								</button>
+							{/each}
+						</div>
+						{#if marks.length}
+							<button
+								type="button"
+								class="btn btn-sm hover:preset-tonal"
+								onclick={() => setMarks([])}><Eraser class="size-4" /> Clear drawing</button
+							>
+						{/if}
+					</div>
+					<p class="text-xs text-muted">
+						{#if tool === 'draw'}
+							{drawFrom
+								? `From ${drawFrom}: tap where the arrow goes, or ${drawFrom} again for a circle.`
+								: 'Tap a square to start an arrow; tap it twice for a circle. Draw the same one again to erase it.'}
+						{:else}
+							Draw to add arrows and circles to this position. On a computer, right-click and drag
+							any time.
+						{/if}
+					</p>
+				{/if}
 				{#if mode === 'write' || mode === 'quiz'}
 					<Switch
 						class="flex items-center justify-between gap-4"
@@ -736,6 +846,20 @@
 						aria-label="The line"
 					>
 						{@render moveList()}
+						{#if branchMade}
+							<p class="flex items-start gap-2 rounded-base preset-tonal p-3 text-sm" role="status">
+								<GitBranch class="mt-0.5 size-4 shrink-0 text-accent-icon" aria-hidden="true" />
+								{branchMade}
+							</p>
+						{:else if step < line.length && tool === 'move'}
+							<p class="flex items-start gap-2 rounded-base preset-tonal p-3 text-sm">
+								<GitBranch class="mt-0.5 size-4 shrink-0 text-accent-icon" aria-hidden="true" />
+								<span>
+									To add a branch, play a different move on the board here. The line with
+									<strong class="font-mono">{line[step].san}</strong> stays as it is.
+								</span>
+							</p>
+						{/if}
 						{@render forkPicker()}
 						{#if undo}
 							<p class="flex flex-wrap items-center gap-2 text-sm" role="status">

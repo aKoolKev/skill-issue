@@ -204,6 +204,15 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     replaces. Where more than one move was noted, a "Next:" row picks which to follow. On a
     branch: Make this the main line (`promote`) and Delete this branch (`deleteFrom`, with Undo).
   - **Write**: play moves for either side (`playOn`). A note per position, saved as you type.
+    Stepping back shows how to branch ("play a different move here"); a new branch says the old
+    line is still there.
+  - **Drawing** (`$lib/marks.ts`): arrows and circles on any position, saved with it
+    (`marks` on a move, `startMarks` on the start; `withMarksOn`). Right-click and drag on a
+    computer; Draw for touch (tap two squares for an arrow, one twice for a circle; the same one
+    again erases it). Four pens in the board's own colors (`--brush-*` in layout.css), Clear
+    drawing. Shown in Play through. In PGN as Lichess's `[%cal …]` / `[%csl …]`, both ways.
+    `Board.svelte` takes `marks` / `onmarks` and ignores chessground wiping the drawing on a
+    plain click.
   - **Play through**: step with the buttons or ← → Home End, the note on each step, the
     "Next:" row at forks.
   - **Quiz**: pick a side; any move you noted counts, and the other side picks one of your noted

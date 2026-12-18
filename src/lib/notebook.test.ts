@@ -20,7 +20,9 @@ import {
 	noteOn,
 	playOn,
 	promote,
+	withMarksOn,
 	withNoteOn,
+	marksOn,
 	type LinePath
 } from './noteTree';
 
@@ -148,6 +150,19 @@ describe('branches', () => {
 			['c5', ''],
 			['Nf3', 'Open Sicilian']
 		]);
+	});
+});
+
+describe('drawings', () => {
+	it('keeps marks per position, through PGN too', () => {
+		let s = withMarksOn(study(['e2e4', 'e7e5']), [], 0, ['d5']);
+		s = withMarksOn(s, [], 1, ['r:e4d5', 'y:f7']);
+		expect(marksOn(s, [], 1)).toEqual(['r:e4d5', 'y:f7']);
+		expect(marksOn(s, [], 2)).toEqual([]);
+		const back = importText(studyPgn(s))!;
+		expect(back.startMarks).toEqual(['d5']);
+		expect(back.moves[0].marks).toEqual(['y:f7', 'r:e4d5']);
+		expect(back.moves[0].note).toBe('');
 	});
 });
 

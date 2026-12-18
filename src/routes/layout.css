@@ -511,6 +511,15 @@ html {
 	}
 }
 
+/* Chessground's pen colors for arrows and circles (its default brushes), so a color picker can
+   show exactly what the board will draw */
+:root {
+	--brush-green: #15781b;
+	--brush-red: #882020;
+	--brush-blue: #003088;
+	--brush-yellow: #e68f00;
+}
+
 /* Board colors unlocked by level ($lib/ranks.ts, $lib/boardTheme.svelte.ts): two flat colors in a
    checker (one 2x2 tile is a quarter of the board, light in the top-left like a8). Wood keeps
    chessground's own. */

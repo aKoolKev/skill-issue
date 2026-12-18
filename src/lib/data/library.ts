@@ -769,11 +769,5 @@ export const CONCEPTS: Concept[] = [
 
 export const byId = new Map(CONCEPTS.map((concept) => [concept.id, concept]));
 
-export type Mark = { from: string; to: string; color: 'green' | 'red' | 'blue' };
-
-/** "r:e2e4" → an arrow; "d5" → a circle (from = to) */
-export function parseMark(mark: string): Mark {
-	const [prefix, squares] = mark.includes(':') ? mark.split(':') : ['', mark];
-	const color = prefix === 'r' ? 'red' : prefix === 'b' ? 'blue' : 'green';
-	return { from: squares.slice(0, 2), to: squares.slice(2, 4) || squares.slice(0, 2), color };
-}
+// Marks ("r:e2e4" an arrow, "d5" a circle) are shared with the Notebook's drawings
+export { parseMark, type Mark } from '../marks.ts';
