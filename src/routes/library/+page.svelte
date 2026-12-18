@@ -100,7 +100,10 @@
 			</h1>
 			<p class="text-muted">
 				{#if section === 'topics'}
-					{CONCEPTS.length} ideas every player should know. {learnedCount} learned so far.
+					{CONCEPTS.length} ideas every player should know.
+					{learnedCount
+						? `${learnedCount} learned so far.`
+						: 'Get one right in Quiz me a few times and it counts as learned.'}
 				{:else}
 					{OPENINGS.length} openings and defences worth knowing first, and the idea behind each.
 				{/if}
