@@ -373,9 +373,16 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
 
 ## Library
 
-- `/library`: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz
-  (`$lib/data/library.ts`, `$lib/library.svelte.ts`). No username needed. `npm run library:check`
-  checks every puzzle.
+- `/library` has two sections, picked with a SegmentedControl at the top (`?section=openings`):
+  - **Topics**: chess ideas (tactics, strategy, endgames) with examples, puzzles and a quiz
+    (`$lib/data/library.ts`, `$lib/library.svelte.ts`), filtered by category chips. No username
+    needed. `npm run library:check` checks every puzzle.
+  - **Openings & defences** (`OpeningGuide.svelte`, `$lib/data/openingGuide.ts`): 20 openings
+    worth knowing first, grouped as Openings for White, Defences to 1.e4 and Defences to 1.d4.
+    Each has a small board after its main moves, the moves and the idea behind it, and **Drill
+    it** opens the opening drill on that family and side (`/tools/openings?family=…&color=…`).
+    Tests check every line is legal and every drill family is in the book.
+- Both searches use `ClearableInput`.
 - Lichess Practice lessons (`$lib/studies.ts`, `LichessStudy.svelte`): 15 concepts and the mate
   and fork bosses (on the fight's ready screen) offer a lesson from Lichess Practice, credited to
   its author with links to the study and their profile. It's Lichess's own embed
