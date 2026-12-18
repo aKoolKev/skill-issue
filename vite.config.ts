@@ -42,7 +42,13 @@ export default defineConfig({
 					'font-src': ['self', 'data:'],
 					// Lichess Practice lessons, embedded with credit ($lib/studies.ts)
 					'frame-src': ['https://lichess.org'],
-					'connect-src': ['self', 'https://api.chess.com', 'https://lichess.org'],
+					'connect-src': [
+						'self',
+						'https://api.chess.com',
+						'https://lichess.org',
+						// Master games for Guess the move ($lib/guess.ts)
+						'https://explorer.lichess.ovh'
+					],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],

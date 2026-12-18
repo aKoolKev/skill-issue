@@ -178,11 +178,11 @@
 			<p class="text-sm text-muted">
 				Drills for the skills that win games: spot the threat your last move allowed, calculate a
 				forcing line in your head, solve one puzzle set again and again until the tactics come on
-				sight (the Woodpecker Method), beat Stockfish in the endgames everyone should know, and play
-				openings against the book. Keep a notebook: set up any position, write why each move works,
-				then get quizzed on it, and it comes back for review just before you'd forget. Plus board
-				vision with a heatmap of the squares you miss, a board that writes the PGN, and a chess
-				clock. No account needed.
+				sight (the Woodpecker Method), guess the moves of a real master game, beat Stockfish in the
+				endgames everyone should know, and play openings against the book. Keep a notebook: set up
+				any position, write why each move works, then get quizzed on it, and it comes back for
+				review just before you'd forget. Plus board vision with a heatmap of the squares you miss, a
+				board that writes the PGN, and a chess clock. No account needed.
 			</p>
 		</div>
 	</a>
