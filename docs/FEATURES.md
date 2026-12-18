@@ -75,20 +75,19 @@ flowchart TD
 - Motion (all off with reduced motion): page changes cross-fade (View Transitions, `onNavigate`
   in `+layout.svelte`), pages rise in (`.page-enter`), cards lift on hover, a wrong quiz move
   shakes (`.shake`), the vision score pops, Notebook notes ease in as you step.
-- Twenty themes, each inspired by something different and made for light and dark (recipes in
+- 25 themes, each inspired by something different and made for light and dark (recipes in
   `scripts/custom-themes.js`, listed in `$lib/themes.js` with a `group`). The picker lists them
-  under six headings (`THEME_GROUPS`):
-  - **Clean & functional**: Forest (the default: moss and lichen), Paper (white paper and ink,
-    nothing else), Slate (a cool grey tool, a graph-paper dot grid).
-  - **Serious & classic**: Manuscript (parchment, gold rules, an illuminated first letter),
-    Tournament (navy and gold, spaced capitals, a navy band on cards), Frost (ice, frosted glass,
-    the aurora at night).
-  - **Nature & calm**: Matcha (rice paper, rounded type), Reef (teal, coral and sand).
-  - **Cool**: Nebula (a starfield), Midnight (city light, electric blue), Ember (a forge glow).
-  - **Pop culture**: Arcade (80s synthwave), Terminal (green phosphor, monospace), Noir (black
-    and white film, grain and a spotlight), Vaporwave (a 90s sunset grid).
-  - **Fun & silly**: Comic (halftone dots, ink panels), Bauhaus (poster shapes), Bubblegum
-    (bubbles, glossy pills), Picnic (a gingham tablecloth), Rubber Duck (bath bubbles).
+  under six headings (`THEME_GROUPS`). Ideas came from award-winning editorial sites, well-loved
+  code editor palettes, Pantone's colour of the year and current trends; each is our own take,
+  with its own fonts, corners, background, card style and board:
+  - **Clean & functional**: Forest (the default), Paper, Slate, Editorial (off-white and black,
+    one orange, huge serif headlines, rules over cards).
+  - **Serious & classic**: Manuscript, Tournament, Mocha (Mocha Mousse café tones).
+  - **Nature & calm**: Matcha, Reef, Fjord (arctic calm, after Nord).
+  - **Coder favourites**: Dusk Rose (after Rosé Pine), Groove (70s, after Gruvbox), Vampire
+    (after Dracula), Neon City (after Tokyo Night).
+  - **Pop culture**: Nebula, Arcade, Terminal, Noir, Vaporwave, Y2K (chrome and iridescence).
+  - **Fun & silly**: Comic, Bauhaus, Bubblegum, Picnic, Rubber Duck.
   - A saved theme that's gone falls back to Forest.
 - Premium touches every theme shares (`custom-themes/extras.css`): a soft pool of light from the
   top of the page, cards lighter than the page with a hairline edge and layered shadow (a lit top
