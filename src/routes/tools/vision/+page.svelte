@@ -208,7 +208,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="flex w-full max-w-2xl flex-col gap-4 card preset-filled-surface-100-900 p-5">
+		<div class="flex w-full flex-col gap-4 card preset-filled-surface-100-900 p-5">
 			{#if phase === 'done'}
 				<p class="flex items-center gap-2 h3">
 					{#if newBest}<Trophy class="size-7 text-accent-icon" aria-hidden="true" /> New best!{:else}Time’s
@@ -229,34 +229,39 @@
 				</p>
 			{/if}
 
-			<SegmentedControl value={mode} onValueChange={(d) => pickMode(d.value as VisionMode)}>
-				<SegmentedControl.Label class="sr-only">Drill</SegmentedControl.Label>
-				<SegmentedControl.Control class="w-full gap-1 p-1">
-					<SegmentedControl.Indicator class="preset-accent" />
-					{#each MODES as option (option.value)}
-						<SegmentedControl.Item value={option.value} class="btn-sm">
-							<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
-								{option.label}
-							</SegmentedControl.ItemText>
-							<SegmentedControl.ItemHiddenInput />
-						</SegmentedControl.Item>
-					{/each}
-				</SegmentedControl.Control>
-			</SegmentedControl>
-			<SegmentedControl value={side} onValueChange={(d) => pickSide(d.value as 'white' | 'black')}>
-				<SegmentedControl.Label class="sr-only">Board side</SegmentedControl.Label>
-				<SegmentedControl.Control class="w-full gap-1 p-1">
-					<SegmentedControl.Indicator class="preset-accent" />
-					{#each SIDES as option (option.value)}
-						<SegmentedControl.Item value={option.value} class="btn-sm">
-							<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
-								{option.label}
-							</SegmentedControl.ItemText>
-							<SegmentedControl.ItemHiddenInput />
-						</SegmentedControl.Item>
-					{/each}
-				</SegmentedControl.Control>
-			</SegmentedControl>
+			<div class="grid gap-3 md:grid-cols-2">
+				<SegmentedControl value={mode} onValueChange={(d) => pickMode(d.value as VisionMode)}>
+					<SegmentedControl.Label class="sr-only">Drill</SegmentedControl.Label>
+					<SegmentedControl.Control class="w-full gap-1 p-1">
+						<SegmentedControl.Indicator class="preset-accent" />
+						{#each MODES as option (option.value)}
+							<SegmentedControl.Item value={option.value} class="btn-sm">
+								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+									{option.label}
+								</SegmentedControl.ItemText>
+								<SegmentedControl.ItemHiddenInput />
+							</SegmentedControl.Item>
+						{/each}
+					</SegmentedControl.Control>
+				</SegmentedControl>
+				<SegmentedControl
+					value={side}
+					onValueChange={(d) => pickSide(d.value as 'white' | 'black')}
+				>
+					<SegmentedControl.Label class="sr-only">Board side</SegmentedControl.Label>
+					<SegmentedControl.Control class="w-full gap-1 p-1">
+						<SegmentedControl.Indicator class="preset-accent" />
+						{#each SIDES as option (option.value)}
+							<SegmentedControl.Item value={option.value} class="btn-sm">
+								<SegmentedControl.ItemText class="data-[state=checked]:text-on-accent">
+									{option.label}
+								</SegmentedControl.ItemText>
+								<SegmentedControl.ItemHiddenInput />
+							</SegmentedControl.Item>
+						{/each}
+					</SegmentedControl.Control>
+				</SegmentedControl>
+			</div>
 
 			<p class="text-sm text-muted">
 				{mode === 'find'

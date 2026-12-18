@@ -8,6 +8,7 @@
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
 	import { newStudy, titleOf, type Study } from '$lib/notebook';
+	import { countMoves, countNotes } from '$lib/noteTree';
 
 	// Your studies ($lib/notebook.ts): positions you laid out, the lines you played from them and
 	// your notes on each step. Newest first.
@@ -22,8 +23,7 @@
 		void goto(resolve('/notebook/[id]', { id: study.id }));
 	}
 
-	const notes = (s: Study) =>
-		(s.startNote.trim() ? 1 : 0) + s.moves.filter((m) => m.note.trim()).length;
+	const notes = (s: Study) => (s.startNote.trim() ? 1 : 0) + countNotes(s.moves);
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const when = (time: number) =>
 		new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -89,7 +89,7 @@
 						<div class="flex min-w-0 flex-col gap-1 py-1">
 							<h2 class="truncate font-sans text-base font-semibold">{titleOf(study)}</h2>
 							<p class="text-sm text-muted">
-								{plural(study.moves.length, 'move')} · {plural(notes(study), 'note')}
+								{plural(countMoves(study.moves), 'move')} · {plural(notes(study), 'note')}
 							</p>
 							<p class="mt-auto text-xs text-muted">Edited {when(study.updated)}</p>
 						</div>

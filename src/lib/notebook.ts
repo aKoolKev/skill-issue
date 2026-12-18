@@ -3,6 +3,7 @@
 // the way. You play through it step by step, or get quizzed on your side's moves.
 // Kept in this browser and, when signed in, on the account ($lib/notebook.svelte.ts).
 import { Chess } from 'chess.js';
+import { movetext, readMovetext } from './noteTree';
 
 export type Side = 'white' | 'black';
 
@@ -12,6 +13,8 @@ export interface NoteMove {
 	san: string;
 	/** The note on the position after this move */
 	note: string;
+	/** Other moves played instead of this one, each a line of its own ($lib/noteTree.ts) */
+	variations?: NoteMove[][];
 }
 
 export interface Study {
@@ -61,44 +64,6 @@ export function positions(study: Pick<Study, 'start' | 'moves'>) {
 		out.push({ fen: chess.fen(), lastMove: [move.uci.slice(0, 2), move.uci.slice(2, 4)] });
 	}
 	return out;
-}
-
-/** The note on a step: the start's, or the one after that move */
-export const noteAt = (study: Study, step: number) =>
-	step === 0 ? study.startNote : (study.moves[step - 1]?.note ?? '');
-
-/** The same study with the note on one step changed */
-export function withNote(study: Study, step: number, note: string): Study {
-	if (step === 0) return { ...study, startNote: note };
-	return {
-		...study,
-		moves: study.moves.map((move, i) => (i === step - 1 ? { ...move, note } : move))
-	};
-}
-
-/**
- * Plays `uci` from step `step`. The same move as the one already there just moves along; a
- * different one replaces it and drops the moves after it (returned, so they can be put back).
- */
-export function playAt(
-	study: Study,
-	step: number,
-	uci: string
-): { study: Study; dropped: NoteMove[] } | null {
-	const fen = positions(study)[step]?.fen;
-	if (!fen) return null;
-	const chess = new Chess(fen);
-	let san: string;
-	try {
-		san = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san;
-	} catch {
-		return null;
-	}
-	if (study.moves[step]?.uci === uci) return { study, dropped: [] };
-	return {
-		study: { ...study, moves: [...study.moves.slice(0, step), { uci, san, note: '' }] },
-		dropped: study.moves.slice(step)
-	};
 }
 
 /** Moves as "1. e4 e5 2. Nf3", numbered from the start position's move number */
@@ -158,8 +123,8 @@ export function positionProblem(fen: string): string | null {
 }
 
 /**
- * Reads a FEN, or a PGN with its moves and {comments} (comments become the notes). Null when
- * it's neither.
+ * Reads a FEN, or a PGN with its moves, {comments} (they become the notes) and (branches). Null
+ * when it's neither.
  */
 export function importText(text: string): Pick<Study, 'start' | 'startNote' | 'moves'> | null {
 	const trimmed = text.trim();
@@ -169,43 +134,23 @@ export function importText(text: string): Pick<Study, 'start' | 'startNote' | 'm
 			const chess = new Chess(trimmed);
 			return { start: chess.fen(), startNote: '', moves: [] };
 		}
-		const game = new Chess();
-		game.loadPgn(trimmed);
-		const comments = new Map(game.getComments().map((c) => [c.fen, c.comment]));
-		const history = game.history({ verbose: true });
-		const start = history[0]?.before ?? game.fen();
-		return {
-			start,
-			startNote: comments.get(start) ?? '',
-			moves: history.map((move) => ({
-				uci: move.from + move.to + (move.promotion ?? ''),
-				san: move.san,
-				note: comments.get(move.after) ?? ''
-			}))
-		};
+		const fen = trimmed.match(/\[FEN "([^"]+)"\]/)?.[1];
+		const start = fen ? new Chess(fen).fen() : START_FEN;
+		const read = readMovetext(trimmed, start);
+		if (!read || (!read.moves.length && !fen)) return null;
+		return { start, startNote: read.startNote, moves: read.moves };
 	} catch {
 		return null;
 	}
 }
 
-/** The study as PGN, its notes as {comments}, to paste into Lichess or chess.com */
+/** The study as PGN, its notes as {comments} and its branches as (variations), to paste into
+ *  Lichess or chess.com */
 export function studyPgn(study: Study) {
-	const chess = new Chess(study.start);
-	chess.setHeader('Event', titleOf(study));
-	if (study.start !== START_FEN) {
-		chess.setHeader('SetUp', '1');
-		chess.setHeader('FEN', study.start);
-	}
-	if (study.startNote.trim()) chess.setComment(study.startNote.trim());
-	for (const move of study.moves) {
-		try {
-			chess.move({ from: move.uci.slice(0, 2), to: move.uci.slice(2, 4), promotion: move.uci[4] });
-		} catch {
-			break;
-		}
-		if (move.note.trim()) chess.setComment(move.note.trim());
-	}
-	return chess.pgn();
+	const headers = [`[Event "${titleOf(study).replace(/"/g, "'")}"]`];
+	if (study.start !== START_FEN) headers.push('[SetUp "1"]', `[FEN "${study.start}"]`);
+	const start = study.startNote.trim() ? `{${study.startNote.trim().replace(/[{}]/g, '')}} ` : '';
+	return `${headers.join('\n')}\n\n${start}${movetext(study.moves, study.start)} *`.trim();
 }
 
 /** Whether a move played matches the study's (the board always promotes to a queen) */

@@ -5,21 +5,40 @@ import {
 	mergeStudies,
 	moveNumber,
 	newStudy,
-	noteAt,
-	playAt,
 	positionProblem,
 	positions,
 	setupFen,
 	studyPgn,
 	tombstone,
-	withNote
+	type Study
 } from './notebook';
+import {
+	branchesAt,
+	countMoves,
+	deleteFrom,
+	lineOf,
+	noteOn,
+	playOn,
+	promote,
+	withNoteOn,
+	type LinePath
+} from './noteTree';
 
-const study = (moves: string[] = []) => {
-	let s = newStudy(1, 'a');
-	for (const [i, uci] of moves.entries()) s = playAt(s, i, uci)!.study;
-	return s;
-};
+/** Plays moves along a path from a step, returning the study and where it ended */
+function play(s: Study, ucis: string[], path: LinePath = [], step = 0) {
+	for (const uci of ucis) {
+		const fen = positions({ start: s.start, moves: lineOf(s.moves, path) })[step].fen;
+		const next = playOn(s, path, step, fen, uci)!;
+		s = next.study;
+		path = next.path;
+		step += 1;
+	}
+	return { s, path, step };
+}
+const study = (moves: string[] = []) => play(newStudy(1, 'a'), moves).s;
+const sans = (moves: { san: string }[]) => moves.map((m) => m.san);
+const noteAt = (s: Study, step: number) => noteOn(s, [], step);
+const withNote = (s: Study, step: number, note: string) => withNoteOn(s, [], step, note);
 
 describe('setupFen', () => {
 	it('allows castling where king and rook are home', () => {
@@ -56,18 +75,12 @@ describe('playing and notes', () => {
 	});
 	it('moves along when the same move is played again', () => {
 		const s = withNote(study(['e2e4', 'e7e5']), 2, 'keep me');
-		const { study: next, dropped } = playAt(s, 0, 'e2e4')!;
-		expect(next).toBe(s);
-		expect(dropped).toEqual([]);
-		expect(noteAt(next, 2)).toBe('keep me');
-	});
-	it('replaces the rest of the line with a different move', () => {
-		const { study: next, dropped } = playAt(study(['e2e4', 'e7e5']), 0, 'd2d4')!;
-		expect(next.moves.map((m) => m.san)).toEqual(['d4']);
-		expect(dropped.map((m) => m.san)).toEqual(['e4', 'e5']);
+		const next = playOn(s, [], 0, START_FEN, 'e2e4')!;
+		expect(next.study).toBe(s);
+		expect(noteAt(next.study, 2)).toBe('keep me');
 	});
 	it('refuses an illegal move', () => {
-		expect(playAt(study(), 0, 'e2e5')).toBeNull();
+		expect(playOn(study(), [], 0, START_FEN, 'e2e5')).toBeNull();
 	});
 	it('notes the start and each move', () => {
 		const s = withNote(withNote(study(['e2e4']), 0, 'start'), 1, 'after e4');
@@ -76,6 +89,65 @@ describe('playing and notes', () => {
 	it('numbers moves from a set-up position', () => {
 		expect(moveNumber('8/8/8/3k4/8/8/8/K7 b - - 0 12', 0)).toEqual({ number: 12, white: false });
 		expect(moveNumber(START_FEN, 2)).toEqual({ number: 2, white: true });
+	});
+});
+
+describe('branches', () => {
+	// 1. e4 e5 2. Nf3, then 1... c5 as a branch, then 1... e6 as another
+	const base = study(['e2e4', 'e7e5', 'g1f3']);
+	const sicilian = play(base, ['c7c5', 'g1f3'], [], 1);
+	const both = play(sicilian.s, ['e7e6'], [], 1);
+
+	it('a different move starts a branch and keeps the main line', () => {
+		expect(sans(sicilian.s.moves)).toEqual(['e4', 'e5', 'Nf3']);
+		expect(sicilian.path).toEqual([[1, 0]]);
+		expect(sans(lineOf(sicilian.s.moves, sicilian.path))).toEqual(['e4', 'c5', 'Nf3']);
+	});
+	it('lists every move noted from a position', () => {
+		const at = branchesAt(both.s.moves, [], 1);
+		expect(at.map((b) => [b.san, b.main])).toEqual([
+			['e5', true],
+			['c5', false],
+			['e6', false]
+		]);
+		// From inside a branch, the same three, side by side
+		expect(sans(branchesAt(both.s.moves, sicilian.path, 1))).toEqual(['e5', 'c5', 'e6']);
+	});
+	it('a move already noted follows that branch', () => {
+		const again = playOn(both.s, [], 1, positions(both.s)[1].fen, 'c7c5')!;
+		expect(again.study).toBe(both.s);
+		expect(again.path).toEqual([[1, 0]]);
+	});
+	it('notes go on the branch', () => {
+		const s = withNoteOn(sicilian.s, sicilian.path, 2, 'Open Sicilian');
+		expect(noteOn(s, sicilian.path, 2)).toBe('Open Sicilian');
+		expect(noteOn(s, [], 2)).toBe('');
+	});
+	it('makes a branch the main line', () => {
+		const p = promote(both.s, sicilian.path, 1);
+		expect(sans(p.study.moves)).toEqual(['e4', 'c5', 'Nf3']);
+		expect(p.path).toEqual([]);
+		expect(sans(branchesAt(p.study.moves, [], 1))).toEqual(['c5', 'e5', 'e6']);
+		expect(countMoves(p.study.moves)).toBe(countMoves(both.s.moves));
+	});
+	it('deletes a whole branch, or the rest of a line', () => {
+		const gone = deleteFrom(both.s, sicilian.path, 1);
+		expect(sans(branchesAt(gone.study.moves, [], 1))).toEqual(['e5', 'e6']);
+		expect(gone.path).toEqual([]);
+		const cut = deleteFrom(both.s, [], 2);
+		expect(sans(cut.study.moves)).toEqual(['e4', 'e5']);
+		expect(branchesAt(cut.study.moves, [], 1)).toHaveLength(3);
+	});
+	it('writes and reads branches as PGN', () => {
+		const s = withNoteOn(sicilian.s, sicilian.path, 3, 'Open Sicilian');
+		const pgn = studyPgn(s);
+		expect(pgn).toContain('1. e4 e5 (1... c5 2. Nf3 {Open Sicilian}) 2. Nf3');
+		const back = importText(pgn)!;
+		expect(sans(back.moves)).toEqual(['e4', 'e5', 'Nf3']);
+		expect(back.moves[1].variations?.[0].map((m) => [m.san, m.note])).toEqual([
+			['c5', ''],
+			['Nf3', 'Open Sicilian']
+		]);
 	});
 });
 

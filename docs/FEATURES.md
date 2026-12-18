@@ -197,11 +197,20 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     square by square, the eraser, drag off to remove, side to move. Castling is allowed where king
     and rook are home (`setupFen`); `positionProblem` turns away missing kings, back-rank pawns and
     a side in check out of turn. Or paste a FEN, or a PGN whose {comments} become notes.
-  - **Write**: play moves for either side; a different move at a step replaces the rest of the
-    line, with Undo (`playAt`). A note per position, saved as you type.
-  - **Play through**: step with the buttons or ← → Home End, the note on each step.
-  - **Quiz**: pick a side; the other side answers from the study, you find your moves. Show the
-    note (a hint) or Show me (the move as an arrow); first-try score at the end.
+  - **Branches** (`$lib/noteTree.ts`): play a different move from any position and it starts a
+    branch; nothing is replaced. A move can carry `variations` (other moves played instead, the
+    PGN shape, so old studies read as they are); where you are is a path of forks plus a step.
+    The move list is a tree: the main line in a row, each branch indented under the move it
+    replaces. Where more than one move was noted, a "Next:" row picks which to follow. On a
+    branch: Make this the main line (`promote`) and Delete this branch (`deleteFrom`, with Undo).
+  - **Write**: play moves for either side (`playOn`). A note per position, saved as you type.
+  - **Play through**: step with the buttons or ← → Home End, the note on each step, the
+    "Next:" row at forks.
+  - **Quiz**: pick a side; any move you noted counts, and the other side picks one of your noted
+    replies at random, so each run can take a different branch. Show the note (a hint) or Show
+    me (the move as an arrow); first-try score at the end.
+  - PGN in and out keeps branches as (variations) (`movetext`, `readMovetext`; chess.js drops
+    them on import).
   - A FEN and PGN panel beside the board, live: the position being laid out in Set up; the PGN
     (notes as comments) or the shown step's FEN otherwise, one tap to copy.
   - Formatted notes (`$lib/noteFormat.ts`, `NoteEditor.svelte`, `NoteText.svelte`): a toolbar
