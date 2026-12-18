@@ -176,7 +176,7 @@
 		</div>
 	{/if}
 	<p class="text-xs text-muted">
-		**bold**, *italic*, ==highlight==, &#123;red:colour&#125;, “# ” a heading, “- ” a list, “> ” a
+		**bold**, *italic*, ==highlight==, colours from the palette, “# ” a heading, “- ” a list, “> ” a
 		key idea. Moves like Nf3 or exd5 stand out on their own; a mark right after one (Nf3!, Qd2?)
 		colours it.
 	</p>
