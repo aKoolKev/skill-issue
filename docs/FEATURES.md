@@ -72,6 +72,17 @@ flowchart TD
 - Each theme has its own personality on top (`extras.css`): its own fonts, corners, page
   background, card edges and board. With the default board (Wood), the board takes the theme's
   squares (`--tb-light` / `--tb-dark`).
+- Outage banner (`OutageBanner.svelte`, `$lib/outages.svelte.ts`, `$lib/services.ts`): when
+  chess.com, Lichess or Lichess's master-games explorer is down or slow, a notice under the
+  header names it, says what won't load, and that it's on their side. Two sources: on start-up
+  `/api/status` asks each service from the server (one small request each, identified with a
+  User-Agent; kept 90 s in memory and 2 min on the CDN, so visitors add no load; a 403 or 429
+  counts as "can't tell", not down), cached per tab for 3 minutes; and every real request
+  (`fetchWithRetry` after its retries, `watchedFetch` for puzzles and master games) reports a
+  5xx or no answer, and clears it on the next good answer. Not when the browser is offline.
+  Check again (at most one fresh server check per 20 s) and a close button per notice.
+- Footer: "Not affiliated with chess.com or Lichess", Share, then Terms · Privacy · Credits ·
+  Source; who made what lives on `/credits`.
 - Credits and licenses (`/credits`, linked as Credits in the footer next to Source): the app's
   GPL license and source, Stockfish, chessground, chess.js, each piece set's author and license,
   the data sources, the main libraries and a trademark note. Full license texts of every shipped

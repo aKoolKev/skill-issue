@@ -4,6 +4,7 @@
 // the other side (the solver) has a forcing line.
 import { Chess } from 'chess.js';
 import type { Color } from './games';
+import { watchedFetch } from './services';
 
 export type Difficulty = 'easier' | 'normal' | 'harder';
 export const DIFFICULTIES: { value: Difficulty; label: string }[] = [
@@ -98,7 +99,7 @@ export async function nextPuzzle(
 		difficulty: options.difficulty ?? 'normal'
 	});
 	for (let attempt = 0; attempt < 4; attempt++) {
-		const response = await fetch(`https://lichess.org/api/puzzle/next?${params}`, {
+		const response = await watchedFetch(`https://lichess.org/api/puzzle/next?${params}`, {
 			headers: { Accept: 'application/json' },
 			signal: options.signal
 		});
@@ -128,7 +129,7 @@ export async function puzzleBatch(options: {
 		difficulty: options.difficulty ?? 'normal'
 	});
 	const angle = encodeURIComponent(options.angle ?? 'mix');
-	const response = await fetch(`https://lichess.org/api/puzzle/batch/${angle}?${params}`, {
+	const response = await watchedFetch(`https://lichess.org/api/puzzle/batch/${angle}?${params}`, {
 		headers: { Accept: 'application/json' },
 		signal: options.signal
 	});
