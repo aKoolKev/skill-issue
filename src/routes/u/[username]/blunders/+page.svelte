@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
+	import { Dialog, Portal, Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import {
 		ChartPie,
 		Clock,
@@ -76,6 +76,9 @@
 	const pct = (chance: number) => `${Math.round(chance * 100)}%`;
 	const squares = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4) });
 	const boxOf = (card: Card) => player.progress[card.id]?.box;
+
+	// Clearing can't be undone and empties the account's copy too, so it asks first
+	let confirmClear = $state(false);
 </script>
 
 <section class="flex flex-col gap-6">
@@ -335,10 +338,7 @@
 				<button
 					type="button"
 					class="btn btn-sm hover:preset-tonal"
-					onclick={() => {
-						if (confirm('Delete every card and your progress for this player on this device?'))
-							player.clearBlunders();
-					}}
+					onclick={() => (confirmClear = true)}
 				>
 					<Trash2 class="size-4" /> Clear
 				</button>
@@ -413,3 +413,40 @@
 		</p>
 	{/if}
 </section>
+
+<Dialog open={confirmClear} onOpenChange={(d) => (confirmClear = d.open)} role="alertdialog">
+	<Portal>
+		<Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/60 backdrop-blur-xs" />
+		<Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+			<Dialog.Content
+				class="flex w-full max-w-sm flex-col gap-4 card preset-filled-surface-100-900 p-6 shadow-2xl"
+			>
+				<div class="flex flex-col gap-1">
+					<Dialog.Title class="h4">Clear every blunder card?</Dialog.Title>
+					<Dialog.Description class="text-muted">
+						{#if page.data.user}
+							Your {player.allCards.length} cards, flashcard progress and notes go from every device you
+							use. This can’t be undone.
+						{:else}
+							Your {player.allCards.length} cards, flashcard progress and notes go from this browser.
+							This can’t be undone.
+						{/if}
+					</Dialog.Description>
+				</div>
+				<div class="flex justify-end gap-2">
+					<Dialog.CloseTrigger class="btn-outline">Keep them</Dialog.CloseTrigger>
+					<button
+						type="button"
+						class="btn-danger"
+						onclick={() => {
+							player.clearBlunders();
+							confirmClear = false;
+						}}
+					>
+						<Trash2 class="size-4" /> Clear them
+					</button>
+				</div>
+			</Dialog.Content>
+		</Dialog.Positioner>
+	</Portal>
+</Dialog>
