@@ -34,6 +34,9 @@
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
 	import NoteEditor from '$lib/components/NoteEditor.svelte';
 	import NoteText from '$lib/components/NoteText.svelte';
+	import EvalBar from '$lib/components/EvalBar.svelte';
+	import EvalToggle from '$lib/components/EvalToggle.svelte';
+	import type { Score } from '$lib/engine';
 	import { MARK_COLORS, toggleMark, type MarkColor } from '$lib/marks';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
@@ -99,6 +102,11 @@
 		writeLocal('notebook-dests', on);
 	}
 	let revision = $state(0);
+	/** Stockfish's bar beside the board, in Write and Play through (not the quiz: it'd give it away) */
+	let showEval = $state(readLocal<boolean>('eval-bar', false));
+	let evalWhite = $state<Score | null>(null);
+	let evalThinking = $state(false);
+	const evalHere = $derived(showEval && (mode === 'write' || mode === 'play'));
 
 	onMount(() => {
 		void notebook.open(Boolean(page.data.user));
@@ -746,22 +754,34 @@
 						onchange={(b) => (layout = b)}
 					/>
 				{:else if position}
-					<Board
-						fen={position.fen}
-						orientation={study.orientation}
-						movable={mode === 'write' && tool === 'draw' ? undefined : movable}
-						dests={showDests}
-						lastMove={position.lastMove}
-						arrows={drawFrom
-							? [...arrows, { from: drawFrom, to: drawFrom, color: drawColor }]
-							: arrows}
-						marks={mode === 'write' || mode === 'play' ? marks : []}
-						onmarks={mode === 'write' ? setMarks : undefined}
-						onselect={mode === 'write' && tool === 'draw' ? drawTap : undefined}
-						{revision}
-						onmove={mode === 'quiz' ? answer : record}
-						class="overflow-hidden rounded-container"
-					/>
+					<div class="flex items-stretch gap-2">
+						{#if evalHere}
+							<EvalBar
+								fen={position.fen}
+								orientation={study.orientation}
+								bind:white={evalWhite}
+								bind:thinking={evalThinking}
+							/>
+						{/if}
+						<div class="min-w-0 flex-1">
+							<Board
+								fen={position.fen}
+								orientation={study.orientation}
+								movable={mode === 'write' && tool === 'draw' ? undefined : movable}
+								dests={showDests}
+								lastMove={position.lastMove}
+								arrows={drawFrom
+									? [...arrows, { from: drawFrom, to: drawFrom, color: drawColor }]
+									: arrows}
+								marks={mode === 'write' || mode === 'play' ? marks : []}
+								onmarks={mode === 'write' ? setMarks : undefined}
+								onselect={mode === 'write' && tool === 'draw' ? drawTap : undefined}
+								{revision}
+								onmove={mode === 'quiz' ? answer : record}
+								class="overflow-hidden rounded-container"
+							/>
+						</div>
+					</div>
 				{/if}
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					{#if mode === 'write' || mode === 'play'}
@@ -833,6 +853,14 @@
 							any time.
 						{/if}
 					</p>
+				{/if}
+				{#if mode === 'write' || mode === 'play'}
+					<EvalToggle
+						bind:on={showEval}
+						white={evalWhite}
+						thinking={evalThinking}
+						onchange={(on) => writeLocal('eval-bar', on)}
+					/>
 				{/if}
 				{#if mode === 'write' || mode === 'quiz'}
 					<Switch

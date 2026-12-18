@@ -238,6 +238,15 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
     deleted studies stay as stubs so the deletion reaches other devices (`mergeStudies`).
 - `Board.svelte` gained `onselect` (any square tapped) and `coordinates` (hide the a-h / 1-8).
 
+### Eval bar
+
+- A **Show evaluation** switch on the Board and notation tool and in the Notebook (Write and Play
+  through; never in the quiz, where it would give the answer away) puts Stockfish's bar beside
+  the board, with the score (+1.3, M3) next to the switch. Remembered on the device (`eval-bar`).
+- `EvalBar.svelte` runs its own engine, waits 250 ms after a move so stepping through doesn't
+  queue searches, drops stale results, and knows mate and draws without the engine. The fill uses
+  Lichess's win-chance curve (`$lib/evalBar.ts`), so big leads don't slam the bar shut.
+
 ## App icon
 
 - Added to a phone's home screen or the Mac Dock, the app shows its logo and opens in its own
