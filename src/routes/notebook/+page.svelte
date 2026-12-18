@@ -6,6 +6,9 @@
 	import { NotebookText, Plus, StickyNote } from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
+	import PinControls from '$lib/components/PinControls.svelte';
+	import { pins } from '$lib/pins.svelte';
+	import { pinnedFirst } from '$lib/pins';
 	import { notebook } from '$lib/notebook.svelte';
 	import { newStudy, titleOf, type Study } from '$lib/notebook';
 	import { countMoves, countNotes } from '$lib/noteTree';
@@ -16,6 +19,7 @@
 
 	onMount(() => {
 		void notebook.open(signedIn);
+		void pins.open(signedIn);
 	});
 
 	function create() {
@@ -23,11 +27,44 @@
 		void goto(resolve('/notebook/[id]', { id: study.id }));
 	}
 
+	// Your pinned studies first, in the order you arranged them
+	const sorted = $derived(pinnedFirst(notebook.studies, pins.list('studies'), (s) => s.id));
 	const notes = (s: Study) => (s.startNote.trim() ? 1 : 0) + countNotes(s.moves);
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const when = (time: number) =>
 		new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 </script>
+
+{#snippet row(study: Study)}
+	<li
+		class="relative flex h-full gap-4 card preset-filled-surface-100-900 p-3 transition-colors hover:preset-filled-surface-200-800"
+	>
+		<div class="pointer-events-none w-24 shrink-0" aria-hidden="true">
+			<Board
+				fen={study.start}
+				orientation={study.orientation}
+				coordinates={false}
+				class="overflow-hidden rounded-base"
+			/>
+		</div>
+		<div class="flex min-w-0 flex-1 flex-col gap-1 py-1">
+			<div class="flex items-start justify-between gap-1">
+				<h2 class="truncate font-sans text-base font-semibold">
+					<!-- The whole card is the link (its ::after covers the card); the pin buttons sit above it -->
+					<a
+						href={resolve('/notebook/[id]', { id: study.id })}
+						class="after:absolute after:inset-0 after:rounded-container">{titleOf(study)}</a
+					>
+				</h2>
+				<PinControls scope="studies" id={study.id} name={titleOf(study)} class="-mt-1" />
+			</div>
+			<p class="text-sm text-muted">
+				{plural(countMoves(study.moves), 'move')} · {plural(notes(study), 'note')}
+			</p>
+			<p class="mt-auto text-xs text-muted">Edited {when(study.updated)}</p>
+		</div>
+	</li>
+{/snippet}
 
 <svelte:head>
 	<title>Notebook · Skill Issue</title>
@@ -71,31 +108,17 @@
 			</button>
 		</div>
 	{:else}
+		{#if sorted.pinned.length}
+			<section class="flex flex-col gap-3" aria-labelledby="pinned-studies">
+				<h2 id="pinned-studies" class="text-sm font-semibold text-muted">Pinned</h2>
+				<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{#each sorted.pinned as study (study.id)}{@render row(study)}{/each}
+				</ul>
+			</section>
+			{#if sorted.rest.length}<h2 class="text-sm font-semibold text-muted">All studies</h2>{/if}
+		{/if}
 		<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-			{#each notebook.studies as study (study.id)}
-				<li>
-					<a
-						href={resolve('/notebook/[id]', { id: study.id })}
-						class="flex h-full gap-4 card preset-filled-surface-100-900 p-3 transition-colors hover:preset-filled-surface-200-800"
-					>
-						<div class="pointer-events-none w-24 shrink-0" aria-hidden="true">
-							<Board
-								fen={study.start}
-								orientation={study.orientation}
-								coordinates={false}
-								class="overflow-hidden rounded-base"
-							/>
-						</div>
-						<div class="flex min-w-0 flex-col gap-1 py-1">
-							<h2 class="truncate font-sans text-base font-semibold">{titleOf(study)}</h2>
-							<p class="text-sm text-muted">
-								{plural(countMoves(study.moves), 'move')} · {plural(notes(study), 'note')}
-							</p>
-							<p class="mt-auto text-xs text-muted">Edited {when(study.updated)}</p>
-						</div>
-					</a>
-				</li>
-			{/each}
+			{#each sorted.rest as study (study.id)}{@render row(study)}{/each}
 		</ul>
 	{/if}
 
