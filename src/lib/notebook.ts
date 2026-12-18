@@ -1,4 +1,4 @@
-// The Notebook (/tools/notebook): studies you build yourself. A study is a starting position you
+// The Notebook (/notebook): studies you build yourself. A study is a starting position you
 // set up by hand (or paste), a line of moves played from it, and a note on every position along
 // the way. You play through it step by step, or get quizzed on your side's moves.
 // Kept in this browser and, when signed in, on the account ($lib/notebook.svelte.ts).

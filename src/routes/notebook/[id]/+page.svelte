@@ -22,6 +22,7 @@
 	} from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
 	import { buzz } from '$lib/haptics';
+	import { rise } from '$lib/motion';
 	import BoardEditor from '$lib/components/BoardEditor.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import ClearableTextarea from '$lib/components/ClearableTextarea.svelte';
@@ -313,7 +314,7 @@
 	function deleteStudy() {
 		notebook.remove(id);
 		confirmDelete = false;
-		void goto(resolve('/tools/notebook'));
+		void goto(resolve('/notebook'));
 	}
 
 	const label = (i: number) => {
@@ -413,8 +414,8 @@
 	</div>
 {/snippet}
 
-<main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
-	<a href={resolve('/tools/notebook')} class="btn self-start btn-sm hover:preset-tonal">
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
+	<a href={resolve('/notebook')} class="btn self-start btn-sm hover:preset-tonal">
 		<ArrowLeft class="size-4" /> Notebook
 	</a>
 
@@ -424,7 +425,7 @@
 		<div class="flex flex-col items-start gap-3 card preset-filled-surface-100-900 p-6">
 			<h1 class="h3">This study isn’t here</h1>
 			<p class="text-muted">It may have been deleted, or saved on another device.</p>
-			<a href={resolve('/tools/notebook')} class="btn preset-accent">Back to the Notebook</a>
+			<a href={resolve('/notebook')} class="btn preset-accent">Back to the Notebook</a>
 		</div>
 	{:else}
 		<!-- After a click or tap, ← and → step through the moves instead of switching modes -->
@@ -635,7 +636,10 @@
 								: `${label(step - 1) || `${moveNumber(study.start, step - 1).number}…`} ${study.moves[step - 1].san}`}
 						</p>
 						{#if note.trim()}
-							<NoteText {note} class="text-lg" />
+							<!-- Each step's note eases in as you step to it -->
+							{#key step}
+								<div in:rise={{ y: 8 }}><NoteText {note} class="text-lg" /></div>
+							{/key}
 						{:else}
 							<p class="text-muted">No note here.</p>
 						{/if}
@@ -690,15 +694,18 @@
 							class="flex flex-col gap-3 card preset-filled-surface-100-900 p-5"
 							aria-live="polite"
 						>
-							<p class="font-semibold">
-								{#if yourMove}
-									{wrong
-										? 'Not the move in your notes. Try again.'
-										: 'Your move: what did you write?'}
-								{:else}
-									<span class="text-muted">The other side is moving…</span>
-								{/if}
-							</p>
+							<!-- Each wrong try shakes it again ({#key} on the board's revision) -->
+							{#key revision}
+								<p class="font-semibold {wrong ? 'shake text-tint-error' : ''}">
+									{#if yourMove}
+										{wrong
+											? 'Not the move in your notes. Try again.'
+											: 'Your move: what did you write?'}
+									{:else}
+										<span class="text-muted">The other side is moving…</span>
+									{/if}
+								</p>
+							{/key}
 							{#if showHint && noteAt(study, quizStep).trim()}
 								<NoteText note={noteAt(study, quizStep)} />
 							{:else if lastNote.trim()}

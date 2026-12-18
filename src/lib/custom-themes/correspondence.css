@@ -3,7 +3,7 @@
 [data-theme='correspondence'] {
 	--spacing: 0.25rem;
 	--text-scaling: 1;
-	--typo-base--font-family: system-ui;
+	--typo-base--font-family: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
 	--typo-base--font-size: inherit;
 	--typo-base--color-light: var(--color-surface-950);
 	--typo-base--color-dark: var(--color-surface-50);

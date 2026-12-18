@@ -7,6 +7,7 @@
 	import { readLocal, writeLocal } from '$lib/storage';
 	import { useFocus } from '$lib/focus.svelte';
 	import { buzz } from '$lib/haptics';
+	import { pop } from '$lib/motion';
 	import { bestKey, choicesFor, randomSquare, ROUND_SECONDS, type VisionMode } from '$lib/vision';
 
 	// Board vision ($lib/vision.ts): a round of ROUND_SECONDS on an empty board with no
@@ -120,7 +121,7 @@
 	</p>
 {/snippet}
 
-<main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
 	<a
 		href={resolve('/tools')}
 		class="btn self-start btn-sm hover:preset-tonal {phase === 'play' ? 'hidden md:flex' : ''}"
@@ -140,7 +141,10 @@
 						<p class="text-lg font-semibold">Which square is circled?</p>
 					{/if}
 					<p class="text-right text-sm text-muted tabular-nums">
-						<span class="text-2xl font-bold text-accent">{score}</span>
+						<!-- The score pops each time it goes up -->
+						{#key score}
+							<span class="inline-block text-2xl font-bold text-accent" in:pop>{score}</span>
+						{/key}
 						{#if misses}<span class="block">{misses} missed</span>{/if}
 					</p>
 				</div>

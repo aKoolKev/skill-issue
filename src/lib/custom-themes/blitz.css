@@ -67,8 +67,8 @@
 	--typo-anchor--focus--text-decoration-thickness: inherit;
 	--typo-anchor--focus--text-underline-offset: inherit;
 	--typo-anchor--focus--text-underline-position: inherit;
-	--radius-base: 0.5rem;
-	--radius-container: 0.75rem;
+	--radius-base: 0.125rem;
+	--radius-container: 0.25rem;
 	--default-border-width: 1px;
 	--default-outline-width: 1px;
 	--default-ring-width: 1px;

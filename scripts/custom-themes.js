@@ -128,8 +128,8 @@ export const CUSTOM_THEMES = [
 		vars: {
 			'typo-heading--font-weight': '800',
 			'typo-heading--letter-spacing': '-0.025em',
-			'radius-base': '0.5rem',
-			'radius-container': '0.75rem'
+			'radius-base': '0.125rem',
+			'radius-container': '0.25rem'
 		}
 	},
 	{
@@ -146,6 +146,7 @@ export const CUSTOM_THEMES = [
 		error: { h: 25, c: 0.17 },
 		vars: {
 			'typo-heading--font-family': TYPEWRITER,
+			'typo-base--font-family': SERIF,
 			'typo-heading--font-weight': '700',
 			'radius-base': '0.25rem',
 			'radius-container': '0.375rem'

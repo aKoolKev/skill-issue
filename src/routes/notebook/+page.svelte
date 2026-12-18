@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ArrowLeft, NotebookText, Plus, StickyNote } from '@lucide/svelte';
+	import { NotebookText, Plus, StickyNote } from '@lucide/svelte';
 	import Board from '$lib/components/Board.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { notebook } from '$lib/notebook.svelte';
@@ -19,7 +19,7 @@
 
 	function create() {
 		const study = notebook.put(newStudy());
-		void goto(resolve('/tools/notebook/[id]', { id: study.id }));
+		void goto(resolve('/notebook/[id]', { id: study.id }));
 	}
 
 	const notes = (s: Study) =>
@@ -33,11 +33,7 @@
 	<title>Notebook · Skill Issue</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 md:py-8">
-	<a href={resolve('/tools')} class="btn self-start btn-sm hover:preset-tonal">
-		<ArrowLeft class="size-4" /> Tools
-	</a>
-
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div class="flex flex-col gap-1">
 			<h1 class="flex items-center gap-3 h2">
@@ -48,9 +44,12 @@
 				quizzed on it.
 			</p>
 		</div>
-		<button type="button" class="btn preset-accent" onclick={create}>
-			<Plus class="size-4" /> New study
-		</button>
+		<!-- The empty state has its own button: one is enough -->
+		{#if notebook.studies.length}
+			<button type="button" class="btn preset-accent" onclick={create}>
+				<Plus class="size-4" /> New study
+			</button>
+		{/if}
 	</header>
 
 	{#if !notebook.ready}
@@ -76,7 +75,7 @@
 			{#each notebook.studies as study (study.id)}
 				<li>
 					<a
-						href={resolve('/tools/notebook/[id]', { id: study.id })}
+						href={resolve('/notebook/[id]', { id: study.id })}
 						class="flex h-full gap-4 card preset-filled-surface-100-900 p-3 transition-colors hover:preset-filled-surface-200-800"
 					>
 						<div class="pointer-events-none w-24 shrink-0" aria-hidden="true">

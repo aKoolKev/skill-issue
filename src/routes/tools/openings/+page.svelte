@@ -170,7 +170,7 @@
 	<title>Opening drill · Skill Issue</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
+<main class="page-enter mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 md:py-8">
 	<a href={resolve('/tools')} class="btn self-start btn-sm hover:preset-tonal">
 		<ArrowLeft class="size-4" /> Tools
 	</a>
