@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { Chess } from 'chess.js';
 	import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import {
@@ -30,6 +31,18 @@
 
 	let color = $state<Color>(readLocal<Color>('drill-color', 'white'));
 	let family = $state<string | null>(readLocal<string | null>('drill-family', null));
+	// The Library's "Drill it" links pick the opening and side: ?family=Sicilian+Defense&color=black
+	const linked = page.url.searchParams;
+	const linkedFamily = linked.get('family');
+	const linkedColor = linked.get('color');
+	if (linkedFamily) {
+		family = linkedFamily;
+		writeLocal('drill-family', linkedFamily);
+	}
+	if (linkedColor === 'white' || linkedColor === 'black') {
+		color = linkedColor;
+		writeLocal('drill-color', linkedColor);
+	}
 	let query = $state('');
 	let phase = $state<'setup' | 'play' | 'end'>('setup');
 
