@@ -5,4 +5,4 @@ Disallow: /u/
 Disallow: /profile
 Disallow: /api/
 
-Sitemap: https://skill-issues.netlify.app/sitemap.xml
+Sitemap: https://skill-issue-chess.netlify.app/sitemap.xml
