@@ -4,7 +4,7 @@
 // server away (rate limits, bot checks), which says nothing about whether they're up for users.
 
 // Lichess asks API clients to say who they are; chess.com turns away requests that don't
-const USER_AGENT = 'SkillIssue-status (+https://skill-issues.netlify.app)';
+const USER_AGENT = 'SkillIssue-status (+https://skill-issue-chess.netlify.app)';
 const TIMEOUT_MS = 5000;
 const SLOW_MS = 3500;
 

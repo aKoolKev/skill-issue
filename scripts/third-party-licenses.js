@@ -65,7 +65,7 @@ writeFileSync(
 https://github.com/aKoolKev/skill-issue
 
 It is built with the open-source packages below. Each one's license and notice follows.
-Credits for the engine, board, pieces and data: https://skill-issues.netlify.app/credits
+Credits for the engine, board, pieces and data: https://skill-issue-chess.netlify.app/credits
 
 ${sections.join('\n')}`
 );
