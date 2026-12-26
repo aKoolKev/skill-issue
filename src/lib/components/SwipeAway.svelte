@@ -1,9 +1,34 @@
 <script lang="ts" module>
-	let hinted = false; // this visit: they've seen that it moves, or already swiped one
+	/** Which card a swipe asks for */
+	export type Way = 'next' | 'previous';
+
+	/** Where a new card starts when the page is scrolled down: just under the header */
+	export const restingTop = () =>
+		(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 24;
+
+	let waitedAt: number | null = null; // where the next card was on screen as the last one was thrown
+
+	/** Scrolls back up to a new card, unless its top is already on screen */
+	export function showTop(card: HTMLElement) {
+		const by = card.getBoundingClientRect().top - restingTop();
+		if (by < 0 && scrollY > 0) scrollBy({ top: by, behavior: 'instant' });
+		if (waitedAt === null) return;
+		// A shorter page can't always scroll that far: then it slides the rest of the way
+		const off = waitedAt - card.getBoundingClientRect().top;
+		waitedAt = null;
+		if (Math.abs(off) < 1 || motionReduced()) return;
+		card.animate([{ transform: `translateY(${off}px)` }, { transform: 'none' }], {
+			duration: 250,
+			easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
+		});
+	}
+
+	// This visit: they've seen that it moves, or already swiped one. Cards and pages apart.
+	const hinted = { cards: false, pages: false };
 </script>
 
 <script lang="ts">
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy, tick, type Snippet } from 'svelte';
 	import { haptic } from '$lib/haptics';
 	import { motionReduced } from '$lib/preferences.svelte';
 
@@ -12,20 +37,26 @@
 	// a sideways swipe picks the card up. From then on it's exactly under the finger. Let go and it
 	// flies on the way it was thrown, at that speed, or springs back.
 	//
-	// The parent swaps the content in `onswipe` (usually with {#key}). What flies off is a copy, so
-	// the next card is ready at once. Always keep a button that does the same, for keyboards.
+	// A pile of cards goes on whichever way it's thrown. With `pages` it's like a book: left for the
+	// next page, right for the one before.
+	//
+	// The parent swaps the content in `onswipe`. What flies off is a copy, so the next card is ready
+	// at once. Always keep a button that does the same, for keyboards.
 	let {
 		enabled = true,
+		pages,
 		onswipe,
 		under,
 		mouseFrom,
 		children
 	}: {
 		enabled?: boolean;
-		/** Thrown: show the next one */
-		onswipe: () => void;
-		/** The next card. Sits exactly where the one on top does. */
-		under?: Snippet;
+		/** Like a book, and whether there's a page on that side. With none it only gives a little. */
+		pages?: Record<Way, boolean>;
+		/** Thrown: show that one. May take a moment (a page change): it waits for the promise. */
+		onswipe: (way: Way) => unknown;
+		/** The card that way. Sits exactly where the one on top does. */
+		under?: Snippet<[Way]>;
 		/** With a mouse, only drags that start inside this selector count, so text can be selected */
 		mouseFrom?: string;
 		children: Snippet;
@@ -37,11 +68,17 @@
 	const SLOP = 6; // pixels before it's a swipe and not a tap
 	const TILT = 0.03; // degrees it turns for each pixel across
 	const MAX_TILT = 8;
-	const TYPING = 'input, textarea, select, [contenteditable]';
+	// Not from here: typing, and things you drag yourself, like a board waiting for your move
+	const NOT_FROM = 'input, textarea, select, [contenteditable], [data-own-drag]';
 
 	type Point = { x: number; y: number };
 	let el: HTMLElement;
+	let outer: HTMLElement;
 	let lifted = $state(false); // off the page: it gets a background, and the next one shows
+	let ready = $state(false); // touched: time to draw the one underneath
+	let gone = $state(false); // thrown, and the next one isn't in its place yet
+	let way = $state<Way>('next');
+	let drop = $state(0); // how far down the next one waits, when the page is scrolled past the top
 	// x and y are the finger's place minus the card's, start is where the finger went down
 	let held: (Point & { id: number; start: Point }) | null = null;
 	let moved: Point = { x: 0, y: 0 };
@@ -51,6 +88,15 @@
 
 	const place = ({ x, y }: Point) =>
 		`translate(${x}px, ${y}px) rotate(${Math.max(-MAX_TILT, Math.min(MAX_TILT, x * TILT))}deg)`;
+
+	const wayOf = (x: number): Way => (pages && x > 0 ? 'previous' : 'next');
+	const can = (to: Way) => !pages || pages[to];
+	const kind = $derived(pages ? 'pages' : 'cards');
+
+	function lift() {
+		drop = Math.max(0, restingTop() - outer.getBoundingClientRect().top);
+		lifted = true;
+	}
 
 	/** Moves it by itself; a finger can catch it on the way */
 	function settle(frames: string[], options: KeyframeAnimationOptions) {
@@ -67,10 +113,11 @@
 
 	function down(e: PointerEvent) {
 		swiped = false;
-		if (!enabled || held || e.button !== 0) return;
+		if (!enabled || held || gone || e.button !== 0) return;
 		const target = e.target as Element;
-		if (target.closest(TYPING)) return;
+		if (target.closest(NOT_FROM)) return;
 		if (e.pointerType === 'mouse' && mouseFrom && !target.closest(mouseFrom)) return;
+		ready = true;
 		moved = { x: 0, y: 0 };
 		if (settling) {
 			const now = new DOMMatrix(getComputedStyle(el).transform);
@@ -96,11 +143,13 @@
 			if (Math.max(across, along) < SLOP) return;
 			if (along > across) return cancel(); // scrolling
 			swiped = true;
-			lifted = true;
-			hinted = true;
+			lift();
+			hinted[kind] = true;
 			el.setPointerCapture(e.pointerId); // only now, or a tap would never reach a button
 		}
 		moved = { x: e.clientX - held.x, y: e.clientY - held.y };
+		way = wayOf(moved.x);
+		if (!can(way)) moved = { x: moved.x * 0.15, y: 0 }; // the first or last page
 		el.style.transform = place(moved);
 		trail = [
 			...trail.filter(({ time }) => e.timeStamp - time < HELD),
@@ -120,7 +169,8 @@
 		// Sideways, like it was picked up. A flick back toward the start means they changed their mind.
 		const flicked = Math.abs(thrown.x) > FAST;
 		const off = flicked ? thrown.x * moved.x > 0 : Math.abs(moved.x) > el.clientWidth * FAR;
-		if (off) away(flicked ? thrown : { x: moved.x, y: 0 }, Math.hypot(thrown.x, thrown.y));
+		if (off && can(way))
+			away(flicked ? thrown : { x: moved.x, y: 0 }, Math.hypot(thrown.x, thrown.y));
 		else back();
 	}
 
@@ -143,12 +193,25 @@
 		});
 	}
 
-	function away(way: Point, speed: number) {
+	async function away(to: Point, speed: number) {
 		haptic();
-		if (!motionReduced()) fly(way, speed);
-		onswipe();
-		// Only if the parent kept this one instead of making a new card
+		if (!motionReduced()) fly(to, speed);
 		el.style.transform = '';
+		waitedAt = outer.getBoundingClientRect().top + drop;
+		const swap = onswipe(way);
+		if (swap instanceof Promise) {
+			// Until then the next one shows from underneath
+			gone = true;
+			await swap.catch(() => {});
+		}
+		await tick();
+		if (!outer?.isConnected) {
+			waitedAt = null; // the parent made a new card, which has shown itself
+			return;
+		}
+		// Move the page so it's where it waited
+		showTop(outer);
+		gone = false;
 		lifted = false;
 	}
 
@@ -163,6 +226,7 @@
 		copy.style.cssText += `position:absolute;margin:0;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;will-change:transform`;
 		const sky = document.createElement('div');
 		sky.style.cssText = 'position:fixed;inset:0;overflow:clip;pointer-events:none;z-index:40';
+		sky.dataset.flying = ''; // the root layout skips its cross-fade then
 		sky.inert = true;
 		sky.ariaHidden = 'true';
 		sky.append(copy);
@@ -186,16 +250,30 @@
 		flight.onfinish = flight.oncancel = () => sky.remove();
 	}
 
-	// Once a visit, on touch screens: it leans to the right and comes back, to show it can be swiped
+	// Once a visit, on touch screens: it leans to the side and comes back, to show it can be swiped
 	$effect(() => {
-		if (!enabled || hinted || motionReduced() || !matchMedia('(pointer: coarse)').matches) return;
+		const right = !pages?.next;
+		if (
+			!enabled ||
+			hinted[kind] ||
+			(pages && !pages.next && !pages.previous) ||
+			motionReduced() ||
+			!matchMedia('(pointer: coarse)').matches
+		)
+			return;
 		const wait = setTimeout(() => {
-			if (held || settling) return;
-			hinted = true;
-			lifted = true;
+			if (held || settling || gone) return;
+			hinted[kind] = true;
+			ready = true;
+			way = right && pages ? 'previous' : 'next';
+			lift();
 			el.style.transformOrigin = '50% 20rem';
 			settle(
-				[place({ x: 0, y: 0 }), place({ x: el.clientWidth * 0.2, y: 0 }), place({ x: 0, y: 0 })],
+				[
+					place({ x: 0, y: 0 }),
+					place({ x: el.clientWidth * (right ? 0.2 : -0.2), y: 0 }),
+					place({ x: 0, y: 0 })
+				],
 				{ duration: 1000, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }
 			);
 		}, 900);
@@ -205,12 +283,16 @@
 	onDestroy(() => settling?.cancel());
 </script>
 
-<div class="relative">
-	{#if under && enabled}
-		<!-- sticky: when the page is scrolled down, the next card waits at the top of the screen, which
-		     is also where it lands -->
-		<div class="absolute inset-0 {lifted ? '' : 'invisible'}" inert aria-hidden="true">
-			<div class="sticky top-20">{@render under()}</div>
+<div bind:this={outer} class="relative">
+	{#if under && (enabled || gone) && ready}
+		<!-- When the page is scrolled down, the next card waits at the top of the screen (drop), which is
+		     also where it lands. Clipped at rest, so a longer one doesn't make the page longer. -->
+		<div
+			class="absolute inset-0 {lifted || gone ? '' : 'invisible overflow-clip'}"
+			inert
+			aria-hidden="true"
+		>
+			<div style:margin-top="{drop}px">{@render under(way)}</div>
 		</div>
 	{/if}
 	<!-- Up and down is left to the browser, for scrolling. Capture: a swipe that starts on a button
@@ -218,8 +300,11 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		bind:this={el}
-		class="relative {enabled ? 'touch-pan-y touch-pinch-zoom' : ''} {lifted ? 'lifted' : ''}"
-		ontouchstartcapture={(e) => enabled && e.stopPropagation()}
+		class="relative {enabled ? 'touch-pan-y touch-pinch-zoom' : ''} {lifted ? 'lifted' : ''} {gone
+			? 'invisible'
+			: ''}"
+		ontouchstartcapture={(e) =>
+			enabled && !(e.target as Element).closest(NOT_FROM) && e.stopPropagation()}
 		onpointerdowncapture={down}
 		onpointermove={move}
 		onpointerup={up}

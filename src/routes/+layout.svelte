@@ -107,6 +107,8 @@
 		if (!document.startViewTransition) return;
 		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
 		if (document.documentElement.dataset.motion === 'reduce') return;
+		// Swiped here (SwipeAway.svelte): that's the animation
+		if (document.querySelector('[data-flying]')) return;
 		return new Promise((done) => {
 			document.startViewTransition(async () => {
 				done();

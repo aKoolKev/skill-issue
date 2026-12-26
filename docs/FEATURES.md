@@ -450,9 +450,12 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   the board (`CardDrill.svelte`). Each new card scrolls back into view.
 - Swipe to the next card: once a blunder card is answered, a sideways swipe throws it off the
   screen and the next one is waiting underneath (`SwipeAway.svelte`, which holds any content).
-  Not before the answer, when dragging moves the pieces. Up and down still scrolls, Next still
-  works, and with a mouse you drag the board so text stays selectable. On touch screens the first
-  answered card of a visit leans to the side to show it.
+  The same goes for opening steps in Today, the Library quiz, the Threat spotter and the
+  Calculation drill (their next puzzle is already loaded underneath). Library topics turn like
+  pages: left for the next one, right for the one before.
+  Not before the answer, when dragging moves the pieces (`data-own-drag` on the board). Up and
+  down still scrolls, Next still works, and with a mouse you drag the board so text stays
+  selectable. On touch screens the first card of a visit leans to the side to show it.
 - Board coordinates are sized from the board (a CSS size container in `layout.css`).
 - A back-to-top arrow shows after scrolling down (`BackToTop.svelte`).
 - On touch screens every button, icon button and chip has a 44px tap area: an invisible `::after`
