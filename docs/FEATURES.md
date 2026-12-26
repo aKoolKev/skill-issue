@@ -34,6 +34,7 @@ flowchart TD
 ## Sign in and accounts
 
 - Email and password through Neon Auth. Sign-up asks for a name and a username.
+- Password fields have an eye button that shows what was typed (`ClearableInput`).
 - `hooks.server.js` reads the session on every request, sends signed-out visitors away from
   `PROTECTED` paths, and makes the `profiles` row on the first visit (`ensureProfile`).
 - After signing in, people go back to where they were headed (`$lib/server/destination.js`, which
