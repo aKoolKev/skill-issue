@@ -188,6 +188,7 @@
      before chessground reads it -->
 <div
 	data-board
+	data-own-drag={movable || onmarks || onselect ? '' : undefined}
 	class="aspect-square w-full {className}"
 	onpointerdowncapture={(e) => {
 		board?.state.dom.bounds.clear();

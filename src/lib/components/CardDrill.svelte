@@ -16,7 +16,7 @@
 	import { grade as gradeMove, type Verdict } from '$lib/grade';
 	import Spinner from './Spinner.svelte';
 	import Self from './CardDrill.svelte';
-	import SwipeAway from './SwipeAway.svelte';
+	import SwipeAway, { showTop } from './SwipeAway.svelte';
 	import { shortDate } from '$lib/games';
 	import type { Card } from '$lib/analysis';
 	import { blunderType, gamePhase, isMissedWin, PHASES, TYPES } from '$lib/tactics';
@@ -53,9 +53,7 @@
 	// A new card (the parent re-keys this) starts with its board on screen, not scrolled past or
 	// partly under the header
 	onMount(() => {
-		const top = parseFloat(getComputedStyle(root).scrollMarginTop);
-		if (!waiting && root.getBoundingClientRect().top < Math.min(top, scrollY))
-			root.scrollIntoView({ block: 'start' });
+		if (!waiting) showTop(root);
 	});
 	/** A move the engine is checking (not its own, not the game's) */
 	let checking = $state('');
@@ -168,7 +166,7 @@
 
 {#snippet drill()}
 	<!-- On phones the board shrinks on short screens, so the question and its buttons fit under it -->
-	<div bind:this={root} class="grid scroll-mt-20 gap-3 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-6">
+	<div bind:this={root} class="grid gap-3 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-6">
 		<Board
 			class="mx-auto max-w-[max(16rem,calc(100dvh-21rem))] md:max-w-none"
 			fen={shownFen}

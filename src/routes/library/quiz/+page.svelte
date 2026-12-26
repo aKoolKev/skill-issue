@@ -6,6 +6,7 @@
 	import { ArrowLeft, ArrowRight, Check, PartyPopper, RotateCcw, X } from '@lucide/svelte';
 	import { CATEGORIES, type Category, type Concept } from '$lib/data/library';
 	import { buildQuiz, library, type Question } from '$lib/library.svelte';
+	import SwipeAway from '$lib/components/SwipeAway.svelte';
 	import ConceptPuzzle from '$lib/components/ConceptPuzzle.svelte';
 
 	// Ten questions mixing three kinds: pick the name for a definition, pick the definition for
@@ -57,8 +58,8 @@
 		solved = null;
 	}
 
-	const optionClass = (option: Concept) => {
-		if (!answered) return 'preset-tonal hover:preset-filled-surface-200-800';
+	const optionClass = (question: Question, option: Concept, done: boolean) => {
+		if (!done) return 'preset-tonal hover:preset-filled-surface-200-800';
 		if (option.id === question.concept.id) return 'bg-success-500/15';
 		if (option.id === picked) return 'bg-error-500/15';
 		return 'preset-tonal opacity-60';
@@ -115,52 +116,67 @@
 			</Progress.Track>
 		</Progress>
 
-		{#key index}
-			{#if question.kind === 'puzzle' && question.concept.puzzle}
-				<section class="flex flex-col gap-3">
-					<h1 class="h4">Puzzle: {question.concept.name}</h1>
-					<ConceptPuzzle
-						puzzle={question.concept.puzzle}
-						onresult={(right) => {
-							solved = right;
-							record(right);
-						}}
-					/>
-				</section>
-			{:else if question.kind !== 'puzzle'}
-				<section class="flex max-w-2xl flex-col gap-4">
-					<p class="text-sm text-muted">
-						{question.kind === 'name' ? 'What’s this called?' : 'What does this mean?'}
-					</p>
-					<h1 class="h3 text-balance">
-						{question.kind === 'name' ? question.concept.summary : question.concept.name}
-					</h1>
-					<ul class="flex flex-col gap-2">
-						{#each question.options as option (option.id)}
-							<li>
-								<button
-									type="button"
-									class="btn h-auto w-full justify-start py-3 text-left whitespace-normal {optionClass(
-										option
-									)}"
-									disabled={answered}
-									onclick={() => choose(option)}
-								>
-									{#if answered && option.id === question.concept.id}
-										<Check class="size-4 shrink-0" />
-									{:else if answered && option.id === picked}
-										<X class="size-4 shrink-0" />
-									{/if}
-									{question.kind === 'name' ? option.name : option.summary}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
-		{/key}
+		<!-- Once answered, swipe it away for the next question -->
+		<SwipeAway enabled={answered} onswipe={next} mouseFrom="div[data-board]">
+			{#key index}{@render ask(question)}{/key}
+			{#snippet under()}
+				{@const after = questions[index + 1]}
+				{#if after}{@render ask(after, true)}{/if}
+			{/snippet}
+		</SwipeAway>
+	{/if}
+</main>
 
-		{#if answered}
+<!-- waiting: the next question, seen underneath while this one is swiped away -->
+{#snippet ask(question: Question, waiting = false)}
+	{@const done = answered && !waiting}
+	<div class="flex flex-col gap-5">
+		{#if question.kind === 'puzzle' && question.concept.puzzle}
+			<section class="flex flex-col gap-3">
+				<h1 class="h4">Puzzle: {question.concept.name}</h1>
+				<ConceptPuzzle
+					puzzle={question.concept.puzzle}
+					onresult={(right) => {
+						solved = right;
+						record(right);
+					}}
+				/>
+			</section>
+		{:else if question.kind !== 'puzzle'}
+			<section class="flex max-w-2xl flex-col gap-4">
+				<p class="text-sm text-muted">
+					{question.kind === 'name' ? 'What’s this called?' : 'What does this mean?'}
+				</p>
+				<h1 class="h3 text-balance">
+					{question.kind === 'name' ? question.concept.summary : question.concept.name}
+				</h1>
+				<ul class="flex flex-col gap-2">
+					{#each question.options as option (option.id)}
+						<li>
+							<button
+								type="button"
+								class="btn h-auto w-full justify-start py-3 text-left whitespace-normal {optionClass(
+									question,
+									option,
+									done
+								)}"
+								disabled={done}
+								onclick={() => choose(option)}
+							>
+								{#if done && option.id === question.concept.id}
+									<Check class="size-4 shrink-0" />
+								{:else if done && option.id === picked}
+									<X class="size-4 shrink-0" />
+								{/if}
+								{question.kind === 'name' ? option.name : option.summary}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if done}
 			<div class="flex max-w-2xl flex-col gap-3">
 				{#if question.kind !== 'puzzle'}
 					<p class="text-sm text-muted">{question.concept.body[0]}</p>
@@ -177,5 +193,5 @@
 				</div>
 			</div>
 		{/if}
-	{/if}
-</main>
+	</div>
+{/snippet}

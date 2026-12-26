@@ -14,6 +14,7 @@
 	} from '@lucide/svelte';
 	import { player } from '$lib/player.svelte';
 	import { buildSession, currentStreak, doneToday, type Step } from '$lib/daily';
+	import SwipeAway from '$lib/components/SwipeAway.svelte';
 	import CardDrill from '$lib/components/CardDrill.svelte';
 	import LessonPlayer from '$lib/components/LessonPlayer.svelte';
 	import ComboMeter from '$lib/components/ComboMeter.svelte';
@@ -221,32 +222,40 @@
 				/>
 			{:else}
 				{@const { line, color } = step}
-				<div class="flex flex-col gap-1">
-					<p class="text-sm text-muted">
-						Opening practice · {line.family} as {color === 'white' ? 'White' : 'Black'}
-					</p>
-					<h2 class="h4">{line.variation}</h2>
-					<p class="text-sm text-muted">Play your side of the line from memory.</p>
-				</div>
-				<LessonPlayer
-					{line}
-					{color}
-					startMode="practice"
-					onfinish={(mistakes) => {
-						if (lineDone) return; // only the first run counts
-						player.answerLine(color, line.id, mistakes === 0);
-						if (mistakes === 0) linesClean += 1;
-						lineDone = true;
-					}}
-				/>
-				<div class="flex flex-wrap gap-2">
-					<button type="button" class="btn preset-accent" disabled={!lineDone} onclick={next}>
-						Next
-					</button>
-					{#if !lineDone}
-						<button type="button" class="btn preset-tonal" onclick={next}>Skip</button>
-					{/if}
-				</div>
+				{@const after = steps[index + 1]}
+				<SwipeAway enabled={lineDone} onswipe={next} mouseFrom="div[data-board]">
+					<div class="flex flex-col gap-5">
+						<div class="flex flex-col gap-1">
+							<p class="text-sm text-muted">
+								Opening practice · {line.family} as {color === 'white' ? 'White' : 'Black'}
+							</p>
+							<h2 class="h4">{line.variation}</h2>
+							<p class="text-sm text-muted">Play your side of the line from memory.</p>
+						</div>
+						<LessonPlayer
+							{line}
+							{color}
+							startMode="practice"
+							onfinish={(mistakes) => {
+								if (lineDone) return; // only the first run counts
+								player.answerLine(color, line.id, mistakes === 0);
+								if (mistakes === 0) linesClean += 1;
+								lineDone = true;
+							}}
+						/>
+						<div class="flex flex-wrap gap-2">
+							<button type="button" class="btn preset-accent" disabled={!lineDone} onclick={next}>
+								Next
+							</button>
+							{#if !lineDone}
+								<button type="button" class="btn preset-tonal" onclick={next}>Skip</button>
+							{/if}
+						</div>
+					</div>
+					{#snippet under()}
+						{#if after?.kind === 'card'}<CardDrill card={after.card} waiting />{/if}
+					{/snippet}
+				</SwipeAway>
 			{/if}
 		{/key}
 	{/if}
