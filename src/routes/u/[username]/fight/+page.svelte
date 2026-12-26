@@ -245,7 +245,12 @@
 		{@render bossPanel(true)}
 		<ComboMeter run={player.run} />
 		{#key index}
-			<CardDrill {card} onanswer={answer} onnext={next} />
+			<CardDrill
+				{card}
+				upcoming={hearts > 0 ? queue[index + 1] : undefined}
+				onanswer={answer}
+				onnext={next}
+			/>
 		{/key}
 	{/if}
 </section>

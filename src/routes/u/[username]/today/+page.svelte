@@ -209,8 +209,10 @@
 		{#key index}
 			{#if step.kind === 'card'}
 				{@const card = step.card}
+				{@const after = steps[index + 1]}
 				<CardDrill
 					{card}
+					upcoming={after?.kind === 'card' ? after.card : undefined}
 					onanswer={(right) => {
 						player.answer(card, right);
 						if (right) cardsRight += 1;
