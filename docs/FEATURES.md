@@ -448,6 +448,11 @@ Open to everyone at `/tools` (a Tools tab in the nav), no account needed.
   time control and tabs (`$lib/focus.svelte.ts`, `useFocus`). Progress, combo and hearts share one
   row, the board shrinks on short screens, and after an answer the verdict and Next sit right under
   the board (`CardDrill.svelte`). Each new card scrolls back into view.
+- Swipe to the next card: once a blunder card is answered, a sideways swipe throws it off the
+  screen and the next one is waiting underneath (`SwipeAway.svelte`, which holds any content).
+  Not before the answer, when dragging moves the pieces. Up and down still scrolls, Next still
+  works, and with a mouse you drag the board so text stays selectable. On touch screens the first
+  answered card of a visit leans to the side to show it.
 - Board coordinates are sized from the board (a CSS size container in `layout.css`).
 - A back-to-top arrow shows after scrolling down (`BackToTop.svelte`).
 - On touch screens every button, icon button and chip has a 44px tap area: an invisible `::after`

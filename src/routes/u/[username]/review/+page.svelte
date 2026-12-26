@@ -138,7 +138,12 @@
 		</Progress>
 
 		{#key `${index}:${card.id}`}
-			<CardDrill {card} onanswer={answered} onnext={() => (index += 1)} />
+			<CardDrill
+				{card}
+				upcoming={queue[index + 1]}
+				onanswer={answered}
+				onnext={() => (index += 1)}
+			/>
 		{/key}
 	{/if}
 </section>
