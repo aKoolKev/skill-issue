@@ -59,7 +59,12 @@ flowchart TD
 
 ## Profile
 
-- Change name (stored by Neon Auth) and username (unique, in `profiles`).
+- Change name (stored by Neon Auth) and username (unique, in `profiles`). Each is a compact row,
+  the value and a pencil, that opens its form in place (`EditableField.svelte`, from doneable).
+  `/profile#username` opens the username's form.
+- Sections are listed beside the page on wide screens, lighting the one in view, and as a row of links
+  on phones (`SectionNav.svelte`, `$lib/sectionSpy.ts`, from doneable). A new section needs an `id`
+  and a line in `sections`.
 - Delete account: password plus typing DELETE. Neon Auth's own delete-user is switched off for
   managed auth (it answered "User not found"), so the server checks the password by signing in
   with it, then deletes the user through Neon's API (`$lib/server/neonAdmin.js`, needs

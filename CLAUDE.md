@@ -8,7 +8,8 @@ already decided: build the app's own features, don't re-decide these.
 - SvelteKit (Svelte 5 runes), JavaScript with JSDoc on the server, TypeScript in `$lib` helpers.
 - Neon Postgres through Drizzle (`src/lib/server/db/schema.js`), Neon Auth for accounts.
 - Tailwind 4 + Skeleton (`@skeletonlabs/skeleton-svelte`) for every component; Lucide icons.
-- Hosted on Netlify, built on GitHub Actions (`deploy.yml`), so Netlify build minutes aren't used.
+- Hosted on Netlify, which builds each push to `main` (`netlify.toml`); docs-only pushes and pull
+  requests are skipped to save build minutes. `deploy.yml` is a spare, started by hand.
   PRs run `ci.yml`: lint, check, test, library check, build.
 
 ## The chess side
