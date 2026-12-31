@@ -12,6 +12,8 @@ flowchart TD
     HOME -- No --> WEL[Welcome page]
     WEL --> LOGIN[Sign up / Sign in]
     WEL --> LEGAL[Terms + Privacy]
+    LOGIN --> RESET[Forgot password: emailed code]
+    RESET --> LINKED
     LOGIN --> LINKED{Chess account linked? optional at sign-up}
     HOME -- Yes --> LINKED
     LINKED -- No --> LINK[Home: link chess.com or Lichess]
@@ -35,6 +37,9 @@ flowchart TD
 
 - Email and password through Neon Auth. Sign-up asks for a name and a username.
 - Password fields have an eye button that shows what was typed (`ClearableInput`).
+- Reset password: Forgot password? on the sign-in page, or Reset password on Profile. Neon Auth
+  emails a code; the code and a new password sign you in (`/reset-password`,
+  `$lib/server/passwordReset.js`). It never says whether an email has an account.
 - `hooks.server.js` reads the session on every request, sends signed-out visitors away from
   `PROTECTED` paths, and makes the `profiles` row on the first visit (`ensureProfile`).
 - After signing in, people go back to where they were headed (`$lib/server/destination.js`, which

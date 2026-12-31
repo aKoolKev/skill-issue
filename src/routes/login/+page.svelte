@@ -45,6 +45,9 @@
 		return `?${keep}/${isSignUp ? 'signUp' : 'signIn'}`;
 	});
 
+	// "Forgot password?" keeps it too
+	const search = $derived(page.url.search);
+
 	// use:enhance submits without a full page reload; this drives the button's spinner and text
 	/** @type {import('$app/forms').SubmitFunction} */
 	const submit = async ({ cancel }) => {
@@ -146,6 +149,10 @@
 			/>
 			{#if isSignUp}
 				<p id="login-password-hint" class="text-sm text-muted">At least 8 characters.</p>
+			{:else}
+				<a class="-my-1 self-start py-2 anchor text-sm" href="{resolve('/reset-password')}{search}"
+					>Forgot password?</a
+				>
 			{/if}
 		</div>
 
@@ -181,7 +188,7 @@
 			</p>
 		{/if}
 
-		<button class="btn-primary" disabled={loading}>
+		<button class="btn-primary max-sm:min-h-11" disabled={loading}>
 			<!-- delay 0: the text changes straight away, so the spinner should too -->
 			{#if loading}<Spinner label="" delay={0} />
 				{isSignUp ? 'Creating account…' : 'Signing in…'}{:else if isSignUp}<UserRoundPlus
@@ -192,7 +199,7 @@
 
 	<button
 		type="button"
-		class="btn-ghost btn-sm"
+		class="btn-ghost btn-sm max-sm:min-h-11"
 		onclick={() => (mode = isSignUp ? 'signin' : 'signup')}
 	>
 		{isSignUp ? 'Have an account? Sign in' : 'No account? Sign up'}

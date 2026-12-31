@@ -14,6 +14,7 @@
 		Accessibility,
 		AtSign,
 		CalendarDays,
+		KeyRound,
 		LogOut,
 		Mail,
 		Palette,
@@ -248,6 +249,17 @@
 						maxlength: 31
 					}}
 				/>
+				<!-- Reset with an emailed code, then back here -->
+				<div class="flex items-center gap-3">
+					<KeyRound class="size-4 shrink-0 text-muted" aria-hidden="true" />
+					<span class="flex-1 text-sm text-muted">Password</span>
+					<a
+						class="btn-outline btn-sm max-sm:min-h-11"
+						href="{resolve('/reset-password')}?redirectTo=/profile"
+					>
+						Reset password
+					</a>
+				</div>
 			</div>
 		</section>
 
