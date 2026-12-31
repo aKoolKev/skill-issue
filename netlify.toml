@@ -1,9 +1,21 @@
-# The site is built on GitHub Actions and uploaded with `netlify deploy --build`
-# (.github/workflows/deploy.yml), so Netlify's own builds (and build minutes) aren't used.
-# Turn them off in Netlify: Site configuration → Build & deploy → Continuous deployment → Stop builds.
+# Each push to main is built and published by Netlify. Pull requests aren't built, to save build
+# minutes: the checks run on GitHub instead (ci.yml).
+# .github/workflows/deploy.yml does the same on GitHub, started by hand, as a spare.
 [build]
   command = "npm run build"
   publish = "build"
+  # Skipped (exit 0) when only docs changed since the last build. The two are the same when there was
+  # none, and then it does build.
+  ignore = "[ $CACHED_COMMIT_REF != $COMMIT_REF ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!docs' ':!*.md' ':!.claude' ':!.github'"
+
+[build.environment]
+  NODE_VERSION = "24" # like the function's (adapter nodeVersion in vite.config.ts)
+
+[context.deploy-preview]
+  ignore = "exit 0"
+[context.branch-deploy]
+  ignore = "exit 0"
+
 
 # The engine (1.8 MB) and piece sets don't change between deploys, so browsers keep them for a week
 # instead of asking again on every visit. A new engine version gets a new file name.

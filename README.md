@@ -16,7 +16,7 @@ that device. Signing in (Neon Auth) saves progress to the account too, so it fol
 other devices, and adds a profile and a saved theme.
 
 Built on the shell template ([aKoolKev/sveltekit-starter](https://github.com/aKoolKev/sveltekit-starter)):
-SvelteKit, Skeleton, Neon Postgres and Neon Auth, hosted on Netlify and built on GitHub Actions.
+SvelteKit, Skeleton, Neon Postgres and Neon Auth, hosted on Netlify, which builds each push to `main`.
 `CLAUDE.md` has the rules, `docs/FEATURES.md` the map of every feature.
 
 ## How it works
@@ -82,8 +82,10 @@ consider a Neon branch for local work (`neon.ts` makes new branches expire after
 
 ## Deploying
 
-- Every push to `main` runs `.github/workflows/deploy.yml`: build on GitHub Actions, upload with
-  the Netlify CLI. The app's own secrets live in Netlify's environment variables.
+- Netlify builds and publishes every push to `main` (`netlify.toml`). The app's secrets live in
+  Netlify's environment variables.
+- Out of Netlify build minutes? Run the Deploy workflow by hand from GitHub's Actions tab
+  (`.github/workflows/deploy.yml`): it builds there and uploads the result.
 - Netlify also needs `NEON_API_KEY` and `NEON_PROJECT_ID` (see `.env.example`), or deleting an
   account fails: Neon Auth's own delete is switched off, so the server deletes through Neon's API.
 - Run `npm run db:migrate` against production before merging a change that adds a table or

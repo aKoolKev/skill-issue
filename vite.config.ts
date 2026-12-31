@@ -4,9 +4,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	// Which commit is deployed and when it was built, for /admin (GITHUB_SHA is set in Actions)
+	// Which commit is deployed and when it was built, for /admin (COMMIT_REF is set in Netlify's builds, GITHUB_SHA in Actions)
 	define: {
-		__BUILD_SHA__: JSON.stringify(process.env.GITHUB_SHA ?? 'local'),
+		__BUILD_SHA__: JSON.stringify(process.env.COMMIT_REF ?? process.env.GITHUB_SHA ?? 'local'),
 		__BUILD_TIME__: JSON.stringify(new Date().toISOString())
 	},
 	plugins: [
@@ -18,9 +18,8 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Pinned to Netlify (not adapter-auto): the site is built on GitHub Actions and uploaded
-			// with the Netlify CLI (.github/workflows/deploy.yml), where adapter-auto can't tell
-			// it's a Netlify build.
+			// Pinned to Netlify (not adapter-auto): the spare deploy builds on GitHub Actions
+			// (.github/workflows/deploy.yml), where adapter-auto can't tell it's a Netlify build.
 			// Node 24 for the function, the same Node CI builds with (.github/actions/setup)
 			adapter: adapter({ nodeVersion: 'nodejs24.x' }),
 
